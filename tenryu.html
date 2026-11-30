@@ -1036,6 +1036,22 @@ function openPlan(){
     renderPlan();
   }).catch(function(e){ $('planTbl').innerHTML = '<div class="empty">読み込めませんでした：'+esc(e.message)+'</div>'; });
 }
+// 注文数・製造・配送の表を自動で新しくする（1分ごとに聞いて、中身が変わった時だけ描き直す）
+// エクセルを保存すると、パソコンが5分以内に送る → ここで1分以内に表に出る。入力中・選んでいる途中は描き直さない
+function planRefresh(){
+  if (!KEY || document.hidden || !PLAN || !document.body.classList.contains('planOn')) { return; }
+  var ae = document.activeElement;
+  if (ae && $('plan').contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) { return; }
+  call('tenryuPlanGet').then(function(r){
+    r = r || { days: {}, nd: [] };
+    if (JSON.stringify(r) === JSON.stringify(PLAN)) { return; }
+    var tw = $('planTbl').querySelector('.tw'), sl = tw ? tw.scrollLeft : 0, sy = window.scrollY;
+    PLAN = r; renderPlan();
+    var tw2 = $('planTbl').querySelector('.tw'); if (tw2) { tw2.scrollLeft = sl; } window.scrollTo(0, sy);
+  }).catch(function(){});
+}
+setInterval(planRefresh, 60000);
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') { planRefresh(); } });
 function renderPlan(){
   if (!PLAN) { return; }
   if (PLAN_TAB === 'mfg') { renderMfg(); return; }
