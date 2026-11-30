@@ -7,6 +7,10 @@ async function cacheText(name) {
 }
 async function seenList() { try { return JSON.parse(await cacheText('seen') || '[]'); } catch (e) { return []; } }
 async function saveSeen(list) { try { const c = await caches.open('nyk-push'); await c.put('seen', new Response(JSON.stringify(list.slice(-SEEN_MAX)))); } catch (e) {} }
+async function setBadge(n) {
+  try { const c = await caches.open('nyk-push'); await c.put('badge', new Response(String(n))); } catch (e) {}
+  try { if (n > 0 && self.navigator.setAppBadge) { await self.navigator.setAppBadge(n); } else if (self.navigator.clearAppBadge) { await self.navigator.clearAppBadge(); } } catch (e) {}
+}
 async function onPush() {
   const key = await cacheText('key'), api = await cacheText('api');
   let list = [];
@@ -22,6 +26,8 @@ async function onPush() {
     return self.registration.showNotification('NYKインフォメーション', { body: 'お知らせがあります。開いて確かめてください', tag: 'nyk-generic', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: 'info.html' } });
   }
   await saveSeen(seen.concat(show.map(function (m) { return m.id; })));
+  // ホーム画面のアイコンに、まだ見ていない通知の数を出す（アプリを開くと 0 に戻す）
+  if (fresh.length) { await setBadge((+(await cacheText('badge')) || 0) + fresh.length); }
   return Promise.all(show.map(function (m) {
     return self.registration.showNotification(m.title || 'NYKインフォメーション', { body: m.body || '', tag: m.kind === 'ty' ? 'nyk-ty' : 'nyk-' + m.id, renotify: m.kind === 'ty', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: m.url || 'info.html' } });
   }));
@@ -29,6 +35,7 @@ async function onPush() {
 self.addEventListener('push', function (e) { e.waitUntil(onPush()); });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  e.waitUntil(setBadge(0));
   const url = new URL((e.notification.data && e.notification.data.url) || 'info.html', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ws) {
     for (const w of ws) { if (w.url.indexOf('info.html') >= 0 && 'focus' in w) { return w.focus(); } }

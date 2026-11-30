@@ -1799,9 +1799,16 @@
   function b64uToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '==='.slice((s.length + 3) % 4); var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); } return u; }
   // sw.js が使う「かぎ」と窓口を渡しておく（sw.js は localStorage を読めないため）
   function pushShare() { if (!PUSH.ok || !window.caches) { return; } caches.open('nyk-push').then(function (c) { c.put('key', new Response(S.key || '')); c.put('api', new Response(window.NYK_API)); }).catch(function () {}); }
+  // ホーム画面のアイコンの数字（まだ見ていない通知の数）：アプリを開いたら消す
+  function badgeClear() {
+    if (!PUSH.ok) { return; }
+    try { if (navigator.clearAppBadge) { navigator.clearAppBadge().catch(function () {}); } } catch (e) {}
+    try { if (window.caches) { caches.open('nyk-push').then(function (c) { c.put('badge', new Response('0')); }).catch(function () {}); } } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { badgeClear(); } });
   function pushInit() {
     if (!PUSH.ok) { return; }
-    pushShare();
+    pushShare(); badgeClear();
     navigator.serviceWorker.register('sw.js').then(function (reg) { PUSH.reg = reg; return reg.pushManager.getSubscription(); }).then(function (sub) {
       PUSH.sub = sub;
       if (!sub) { return; }
