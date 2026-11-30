@@ -465,6 +465,106 @@
   .lbl { font-weight: 800; font-size: 14px; margin: 14px 0 6px; text-align: left; }
   /* 使い方 */
   .hph { display: flex; align-items: center; gap: 8px; margin: 2px 2px 6px; }
+  /* 📋 記録（肉の解凍 条件記録表） */
+  .recb { margin-left: auto; margin-right: 6px; }
+  .recb + .me { margin-left: 0; }
+  .recb.on { background: #fff; color: var(--navy); }
+  .rkd { display: flex; gap: 6px; margin-bottom: 8px; }
+  .rkd button { border: 2px solid var(--navy); background: var(--navy); color: #fff; border-radius: 16px; padding: 5px 12px; font-size: 13.5px; font-weight: 800; }
+  .rmn { display: flex; align-items: center; gap: 10px; margin: 4px 2px 8px; }
+  .rmn b { font-size: 18px; font-weight: 900; }
+  .rmn button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 18px; font-weight: 900; color: var(--text); }
+  .rmn button:disabled { opacity: .3; }
+  .rcn { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--faint); background: var(--soft); border-radius: 10px; padding: 3px 9px; }
+  .rxl { font-size: 12.5px; font-weight: 700; color: #1f4f7a; background: #eef5fc; border: 1px solid #c9dcf0; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; line-height: 1.55; }
+  .rxl small { color: var(--faint); font-weight: 500; }
+  .rtd { margin-bottom: 10px; }
+  .ktw { overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .ktb { border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 100%; }
+  .ktb th, .ktb td { padding: 6px 7px; border-bottom: 1px solid var(--soft); text-align: center; white-space: nowrap; }
+  .ktb thead th { background: #eef1f4; font-size: 11px; font-weight: 800; color: #3c4f61; line-height: 1.3; border-bottom: 1px solid var(--line); }
+  .ktb thead th.g1 { background: #e3f0e8; } .ktb thead th.g2 { background: #e6eefa; }
+  .ktb td.g1 { background: #f6fbf8; } .ktb td.g2 { background: #f6f9fe; }
+  .ktb .kd { position: sticky; left: 0; z-index: 1; background: #fff; font-weight: 800; box-shadow: 1px 0 0 var(--line); }
+  .ktb thead .kd { background: #eef1f4; z-index: 2; }
+  .ktb td small { font-size: 10px; color: var(--faint); margin-left: 1px; }
+  .ktb .km { text-align: left; min-width: 120px; white-space: normal; }
+  .ktb tbody tr { cursor: pointer; }
+  .ktb tr.ksun .kd, .ktb tr.ksun td:nth-child(2) { color: var(--red); } .ktb tr.ksat .kd, .ktb tr.ksat td:nth-child(2) { color: var(--blue); }
+  .ktb tr.ktoday td, .ktb tr.ktoday .kd { background: #fff6d6; }
+  .ktb tr.kfut { color: #b8c0c8; cursor: default; }
+  .ktb tr.khas .kd::after { content: " ✓"; color: var(--green); }
+  .ktdlg { max-width: 440px; }
+  .kcp { width: auto; padding: 0 0 8px; text-align: left; }
+  .kr { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--soft); }
+  .kr > span:first-child { flex: 1; font-size: 13.5px; font-weight: 800; }
+  .kin { display: inline-flex; align-items: center; gap: 4px; }
+  .kin input { width: 96px; height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 16px; font-weight: 800; text-align: right; padding: 0 8px; }
+  .kin input[type=time] { width: 120px; text-align: center; }
+  .kin i { font-style: normal; font-size: 12px; color: var(--faint); width: 18px; }
+  .kmr input { flex: 1.4; min-width: 0; height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 15px; padding: 0 8px; }
+  .kseg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .kseg button { border: 0; background: #fff; padding: 8px 11px; font-size: 14px; font-weight: 800; color: var(--faint); }
+  .kseg button + button { border-left: 1px solid var(--line); }
+  .kseg button.on { background: var(--navy); color: #fff; }
+  .kwg { border: 1px solid var(--line); border-radius: 10px; padding: 2px 10px; margin: 8px 0; }
+  .kwt { font-size: 13px; font-weight: 900; color: var(--accent); padding: 6px 0 2px; }
+  .kwg .kr:first-of-type { border-top: 0; }
+  .kdb { margin-top: 10px; }
+  /* 解凍記録 v2：必須・自動の色、ゲージ、外気温、設定 */
+  .ktb .kx { text-align: left; min-width: 150px; white-space: normal; }
+  .ktt { font-size: 11.5px; } .ktt small { display: block; }
+  .klg { font-size: 11.5px; color: var(--faint); margin: -2px 0 6px; }
+  .bq, .ba { font-style: normal; font-size: 10.5px; font-weight: 900; border-radius: 6px; padding: 1px 5px; margin-left: 5px; color: #fff; vertical-align: 1px; }
+  .bq { background: #e07b12; } .ba { background: var(--blue); }
+  .klg .bq, .klg .ba { margin: 0 3px 0 0; }
+  .kr.kauto { background: #eaf3fc; margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 8px; }
+  .kr.kreq > span:first-child { color: #9a4a00; }
+  .kr.kmiss { background: #fff1e0; margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 8px; box-shadow: inset 0 0 0 2px #e07b12; }
+  .kr.kcol { flex-wrap: wrap; }
+  .kr.kcol > span:first-child { flex-basis: 100%; }
+  .kr select { height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 15px; font-weight: 800; background: #fff; padding: 0 8px; min-width: 110px; }
+  .kr input[type=time] { height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 16px; font-weight: 800; padding: 0 8px; }
+  .kauto input, .kauto select { background: #f4f9ff; border-color: #9cc3ea; }
+  .kend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+  .kend small, .kpe small { color: var(--muted, #667); font-size: 11px; }
+  .kpe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; margin: 2px 0 6px; }
+  .kpe input { width: auto; }
+  .kgauge { display: flex; width: 100%; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 4px; }
+  .kgauge button { flex: 1; border: 0; padding: 10px 0; font-size: 16px; font-weight: 900; background: #fff; color: var(--faint); }
+  .kgauge button + button { border-left: 1px solid var(--line); }
+  .kgauge button:nth-child(1) { background: #fde8e4; } .kgauge button:nth-child(2) { background: #fdf2ea; } .kgauge button:nth-child(3) { background: #f4f6f8; } .kgauge button:nth-child(4) { background: #eaf1fa; } .kgauge button:nth-child(5) { background: #dfeaf8; }
+  .kgauge button.on { background: var(--navy); color: #fff; }
+  .kgl { display: flex; justify-content: space-between; width: 100%; font-size: 11px; font-weight: 800; color: var(--faint); margin-top: 2px; }
+  .ktmp { display: flex; flex-direction: column; gap: 1px; width: 100%; font-size: 13.5px; font-weight: 700; max-height: 210px; overflow-y: auto; background: #fafbfc; border-radius: 8px; padding: 6px 8px; margin-top: 4px; }
+  .ktmp small { color: var(--faint); font-weight: 500; }
+  .ktget { width: auto; padding: 4px 0 0; }
+  .kerr { color: #b3261e; font-size: 13px; font-weight: 800; background: #fdecea; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .kcf { padding: 0; margin-top: 12px; }
+  .kcfh { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 11px 12px; text-align: left; }
+  .kcfh b { font-size: 15px; } .kcfh small { color: var(--faint); font-weight: 700; font-size: 11.5px; flex: 1; } .kcfh span { color: var(--faint); font-size: 11px; }
+  .kcfn { font-size: 12px; color: var(--faint); padding: 0 12px 8px; line-height: 1.6; }
+  .kcft { padding: 0 12px; }
+  .kcr { display: grid; grid-template-columns: 1fr 1.3fr 58px 58px; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--soft); font-size: 13px; font-weight: 700; }
+  .kcr.kch { font-size: 11px; color: var(--faint); font-weight: 800; border-top: 0; }
+  .kcr select, .kcr input { height: 34px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13.5px; padding: 0 6px; width: 100%; min-width: 0; background: #fff; }
+  .kcr .kin input { width: 70px; }
+  .kcg { font-size: 12px; font-weight: 900; color: var(--accent); padding: 8px 0 2px; border-top: 1px solid var(--line); }
+  .ksw { width: 100%; border: 1px solid var(--line); background: #fff; color: var(--faint); border-radius: 8px; padding: 6px 0; font-size: 12px; font-weight: 900; }
+  .ksw.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .ksw.rq.on { background: #e07b12; border-color: #e07b12; }
+  .ksw:disabled { opacity: .35; }
+  .kcp2 { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; }
+  .kcp2 input { flex: 1; min-width: 80px; }
+  .kcp2 button { border: 1px solid var(--blue); background: #fff; color: var(--blue); border-radius: 8px; padding: 5px 8px; font-weight: 800; font-size: 12px; }
+  .kcp2 small { flex-basis: 100%; color: var(--faint); }
+  .kcna { color: var(--faint); font-size: 11px; }
+  .ktdlg .kr > input { flex: 1.4; min-width: 0; height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 15px; padding: 0 8px; }
+  .kneg { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 34px; height: 38px; font-size: 16px; font-weight: 900; color: var(--faint); }
+  .kcfs { font-size: 12px; font-weight: 800; color: var(--blue); padding: 8px 12px 12px; }
+  .ktdlg .b2 { display: flex; gap: 8px; }
+  .ktdlg .b2 button { flex: 1; border-radius: 10px; padding: 11px 0; font-weight: 800; border: 2px solid var(--line); background: #fff; }
+  .ktdlg .b2 .ok { background: var(--accent); border-color: var(--accent); color: #fff; }
   /* 🐔 鶏ももの在庫の動き（すべて） */
   .lkb { border: 0; background: none; padding: 0; cursor: pointer; }
   .saf { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 10px; margin-bottom: 10px; }
@@ -533,7 +633,7 @@
 <body>
 <div class="app" id="app">
   <div class="top">
-    <div class="bar"><span class="logo-en">NYK</span><span class="logo-jp">インフォメーション</span><button type="button" class="me" id="me" hidden></button></div>
+    <div class="bar"><span class="logo-en">NYK</span><span class="logo-jp">インフォメーション</span><button type="button" class="me recb" id="recb" hidden>📋 記録（テスト）</button><button type="button" class="me" id="me" hidden></button></div>
     <nav class="tabs" id="tabs" hidden>
       <button type="button" data-tab="home"><em>🏠</em>ホーム</button>
       <button type="button" data-tab="ord"><em>🥩</em>注文</button>
@@ -1605,6 +1705,7 @@
       sec('🔔', '更新のお知らせ', ul(['議事録やカレンダーが新しくなると、開いたときに画面の真ん中に <b>「インフォメーションが更新されました」</b> が出ます', '<b>「確認しました」</b>で消えます。「議事録を見る」でその日の議事録へ', 'ページを開いたまま（画面を1回でも触ったあと）だと、更新されたときに <b>ポロン♪</b> と音が鳴ります。音量はスマホの音量・マナーモードに従います'])) +
       sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
       sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」'])) +
+      sec('📋', '記録（肉の解凍 条件記録表）', ul(['右上の名前の左の「<b>📋 記録</b>」を押すと、その月の表が出ます（エクセルの肉の解凍記録と同じ並び）', '「＋ 今日の記録を入れる」か、表の行を押すと、その日の記録を入れたり直したりできます。「前の日と同じにする」で前の日の設定を写せます', '入れたものはすぐ全員で共有されます。‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「肉の解凍記録_2026年11月.xlsx」のように自動で書き出します（パソコンの電源が入っている時）'])) +
       sec('🔔', 'スマホに通知を受け取る',
         '<b>はじめての設定（1人1回・スマホごと）</b>' +
         ol(['iPhone は Safari で <b>https://nyk230915-cmyk.github.io/nyk-voice-record/info.html</b> を開き、下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」（Android は Chrome で開くだけで可）',
@@ -1724,6 +1825,223 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     toast('エクセルに出力しました（' + rows.length + '件）');
   }
+  // ============================================================
+  // 📋 記録：肉の解凍 条件記録表（1日1行。行の日付＝カットした日）
+  //  項目の並び：朝の肉の状態・カット時芯温・前日解凍終了時間・[第1作業場][第2作業場]（解凍数・換気扇・扇風機台数・扇風機風量・
+  //  暖房設定温度・暖房風量・暖房風向き）・1カゴのパック数・備考・外気温（ネットの天気データから1時間ごと）
+  //  表の下の「入力の設定」で、項目ごとに 固定の内容・自動入力する／しない・必須 を決める（全員共通）
+  //  1か月分終わったら、パソコンが翌月1日にエクセルへ自動で書き出す（kaitou-export.js）
+  // ============================================================
+  var KT_W2 = [
+    { k: 'n', l: '解凍数', t: 'num', u: 'c/s', int: 3 },
+    { k: 'vent', l: '換気扇', t: 'sel', o: ['ON', 'OFF'] },
+    { k: 'fan', l: '扇風機台数', t: 'num', u: '台', int: 1 },
+    { k: 'fanW', l: '扇風機風量', t: 'sel', o: ['弱', '中', '強'] },
+    { k: 'ht', l: '暖房設定温度', t: 'num', u: '℃', int: 2 },
+    { k: 'heatW', l: '暖房風量', t: 'sel', o: ['弱', '中', '強'] },
+    { k: 'heatDir', l: '暖房風向き', t: 'sel', o: ['スイング', '上向き', '中向き', '下向き'] }
+  ];
+  var KT_COND = ['溶けすぎ', '', '', '', '硬すぎ'];
+  // 項目の一覧（表・入力・設定・エクセルの並び）
+  var KT_F = [
+    { k: 'cond', l: '朝の肉の状態', t: 'gauge' },
+    { k: 'core', l: 'カット時芯温', t: 'num', u: '℃', int: 2, dec: 1 },
+    { k: 'prevEnd', l: '前日解凍終了時間', t: 'time' }
+  ].concat(['w1', 'w2'].reduce(function (a, g) { return a.concat(KT_W2.map(function (w) { return { k: g + '.' + w.k, l: w.l, g: g, t: w.t, u: w.u, o: w.o, int: w.int }; })); }, [])).concat([
+    { k: 'pack', l: '1カゴのパック数', t: 'sel', o: ['4p入り', '6p入り'] },
+    { k: 'memo', l: '備考', t: 'text' },
+    { k: 'temps', l: '外気温', t: 'temps' }
+  ]);
+  var KT_G = { w1: '第1作業場', w2: '第2作業場' };
+  function ktGetV(v, k) { var p = k.split('.'); return p.length === 2 ? ((v[p[0]] || {})[p[1]] || '') : (v[k] == null ? '' : v[k]); }
+  function ktSetV(v, k, val) { var p = k.split('.'); if (p.length === 2) { v[p[0]] = v[p[0]] || {}; v[p[0]][p[1]] = val; } else { v[k] = val; } }
+  function ktConf(k) { return ((S.ktConf && S.ktConf.f) || {})[k] || {}; }
+  function ktEmpty(f, v) { var x = ktGetV(v, f.k); return f.t === 'temps' ? !(x && x.length) : String(x || '').trim() === ''; }
+  function ktLabel(f) { return (f.g ? KT_G[f.g] + ' ' : '') + f.l; }
+  function ktShow(f, x) {
+    if (x == null || x === '' || (f.t === 'temps' && !x.length)) { return ''; }
+    if (f.t === 'gauge') { return esc(x) + (KT_COND[+x - 1] ? '<small>' + KT_COND[+x - 1] + '</small>' : ''); }
+    if (f.t === 'temps') { var lo = x.reduce(function (m, y) { return Math.min(m, +y[1]); }, 99); return '<span class="ktt">' + esc(x[0][0]) + ' ' + esc(x[0][1]) + '℃〜' + esc(x[x.length - 1][0]) + ' ' + esc(x[x.length - 1][1]) + '℃<small>最低' + lo + '℃・' + x.length + '件</small></span>'; }
+    return esc(x) + (f.u ? '<small>' + f.u + '</small>' : '');
+  }
+  function recOpen() { S.screen = 'rec'; S.ktMonth = S.ktMonth || today().slice(0, 7); render(); recLoad(); }
+  function recLoad() {
+    var m = S.ktMonth; S.ktLoading = true;
+    Promise.all([api('kaitouGet', [S.key, m]), S.ktConf ? Promise.resolve(S.ktConf) : api('kaitouConfGet', [S.key])]).then(function (a) {
+      if (S.ktMonth !== m) { return; } S.kt = a[0]; S.ktConf = a[1] || { f: {}, place: {} }; S.ktLoading = false; if (S.screen === 'rec') { render(); }
+    }).catch(function () { S.ktLoading = false; toast('読み込めませんでした', true); });
+  }
+  function ktDays(m) { var y = +m.slice(0, 4), mo = +m.slice(5, 7), n = new Date(y, mo, 0).getDate(), out = []; for (var d = 1; d <= n; d++) { out.push(m + '-' + pad(d)); } return out; }
+  function recHtml() {
+    var m = S.ktMonth, kt = S.kt && S.kt.month === m ? S.kt : null, recs = kt ? kt.recs : {}, t = today();
+    var y = +m.slice(0, 4), mo = +m.slice(5, 7), cnt = Object.keys(recs).length;
+    var prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
+    var h = '<div class="hph"><div class="hpm">📋 記録</div><button type="button" class="hpx" data-rec="close">閉じる ✕</button></div>' +
+      '<div class="rkd"><button type="button" class="on">🧊 肉の解凍 条件記録表</button></div>' +
+      '<div class="rmn"><button type="button" data-ktm="' + prev + '" aria-label="前の月">‹</button><b>' + y + '年' + mo + '月分</b><button type="button" data-ktm="' + next + '"' + (next > t.slice(0, 7) ? ' disabled' : '') + ' aria-label="次の月">›</button>' +
+      '<span class="rcn">' + cnt + '日 記録</span></div>';
+    var expd = kt && kt.exported;
+    h += '<div class="rxl">' + (expd ? '✅ エクセルに書き出し済み（' + esc(expd.at) + '）' + (expd.file ? '<br><small>' + esc(expd.file) + '</small>' : '') :
+      m < t.slice(0, 7) ? '⏳ この月は終わりました。パソコンが自動でエクセルに書き出します' : '📄 1か月分終わったら、翌月1日にパソコンが自動でエクセルに書き出します') + '</div>';
+    if (m === t.slice(0, 7)) { h += '<button type="button" class="btn rtd" data-ktd="' + t + '">' + (recs[t] ? '✎ 今日（' + md(t) + '）の記録を直す' : '＋ 今日（' + md(t) + '）の記録を入れる') + '</button>'; }
+    if (!kt) { return h + '<div class="empty">' + (S.ktLoading ? '読み込み中…' : '') + '</div>'; }
+    var top = KT_F.filter(function (f) { return !f.g; }), head3 = top.slice(0, 3), tail = top.slice(3);
+    var th = function (f, rs) { return '<th' + (rs ? ' rowspan="2"' : '') + (f.k === 'memo' ? ' class="km"' : f.k === 'temps' ? ' class="kx"' : '') + '>' + esc(f.l) + '</th>'; };
+    h += '<div class="ktw"><table class="ktb"><thead><tr><th rowspan="2" class="kd">日</th><th rowspan="2">曜</th>' + head3.map(function (f) { return th(f, 1); }).join('') +
+      '<th colspan="7" class="g1">第1作業場</th><th colspan="7" class="g2">第2作業場</th>' + tail.map(function (f) { return th(f, 1); }).join('') + '</tr><tr>' +
+      KT_F.filter(function (f) { return f.g; }).map(function (f) { return '<th class="' + (f.g === 'w1' ? 'g1' : 'g2') + '">' + esc(f.l) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    ktDays(m).forEach(function (d) {
+      var r = recs[d], wd = wday(d), fut = d > t;
+      h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日</th><td>' + WD[wd] + '</td>' +
+        KT_F.map(function (f) { return '<td class="' + (f.g ? (f.g === 'w1' ? 'g1' : 'g2') : f.k === 'memo' ? 'km' : f.k === 'temps' ? 'kx' : '') + '">' + (r ? ktShow(f, ktGetV(r, f.k)) : '') + '</td>'; }).join('') + '</tr>';
+    });
+    h += '</tbody></table></div><div class="note">行を押すと、その日の記録を入れたり直したりできます（行の日付＝カットした日。前日解凍終了時間はその前の日の時間です）。</div>';
+    return h + ktConfHtml();
+  }
+  // ⚙ 入力の設定（表の下）：固定の内容・自動入力・必須
+  function ktCtl(f, val, attr) {
+    if (f.t === 'sel') { return '<select ' + attr + '><option value="">—</option>' + f.o.map(function (o) { return '<option' + (val === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'; }
+    if (f.t === 'gauge') { return '<select ' + attr + '><option value="">—</option>' + [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (String(val) === String(n) ? ' selected' : '') + '>' + n + (KT_COND[n - 1] ? '（' + KT_COND[n - 1] + '）' : '') + '</option>'; }).join('') + '</select>'; }
+    if (f.t === 'time') { return '<input type="time" ' + attr + ' value="' + esc(String(val || '').replace(/^(\d):/, '0$1:')) + '">'; }
+    if (f.t === 'text') { return '<input ' + attr + ' value="' + esc(val || '') + '">'; }
+    // 芯温はマイナスもあるので「±」ボタン（スマホの数字キーボードにはマイナスが無いため）
+    return '<span class="kin">' + (f.dec && /data-ktf=/.test(attr) ? '<button type="button" class="kneg" data-ktneg="' + f.k + '" aria-label="プラス・マイナスを切り替え">±</button>' : '') + '<input inputmode="decimal" ' + attr + ' value="' + esc(val || '') + '" placeholder="' + (f.ph || '') + '">' + (f.u ? '<i>' + f.u + '</i>' : '') + '</span>';
+  }
+  function ktConfHtml() {
+    if (!S.ktConf) { return ''; }
+    var open = S.ktConfOpen, pl = S.ktConf.place || {};
+    var h = '<div class="sec kcf"><button type="button" class="kcfh" data-ktc="toggle"><b>⚙ 入力の設定</b><small>固定の内容・自動入力・必須（全員共通）</small><span>' + (open ? '▲' : '▼') + '</span></button>';
+    if (!open) { return h + '</div>'; }
+    h += '<div class="kcfn">「自動」にした項目は、記録を入れるときに固定の内容が最初から入ります（青）。「必須」の項目が空だと保存できません（オレンジ）。</div>' +
+      '<div class="kcft"><div class="kcr kch"><span>項目</span><span>固定の内容</span><span>自動</span><span>必須</span></div>';
+    var lastG = '';
+    KT_F.forEach(function (f) {
+      var c = ktConf(f.k);
+      if (f.g && f.g !== lastG) { h += '<div class="kcg">' + KT_G[f.g] + '</div>'; } if (!f.g && lastG) { h += '<div class="kcg">共通</div>'; } lastG = f.g || '';
+      var fix = f.t === 'temps' ? '<span class="kcp2">地点：<input data-ktpl value="' + esc(pl.name || '') + '" placeholder="例：東京都調布市"><button type="button" data-ktc="place">探す</button>' + (pl.lat ? '<small>' + esc(pl.label || '') + '</small>' : '') + '</span>' :
+        f.k === 'memo' || f.k === 'prevEnd' ? (f.k === 'memo' ? ktCtl(f, c.fix, 'data-ktfx="' + f.k + '"') : '<small class="kcna">日ごとに変わるので固定なし</small>') : ktCtl(f, c.fix, 'data-ktfx="' + f.k + '"');
+      h += '<div class="kcr"><span>' + (f.k === 'prevEnd' ? '解凍終了時間<small class="kcna">その日に入れる→翌日の前日解凍終了時間</small>' : esc(f.l)) + '</span><span>' + fix + '</span>' +
+        '<span><button type="button" class="ksw' + (c.auto ? ' on' : '') + '" data-ktsw="auto" data-k="' + f.k + '"' + (f.k === 'prevEnd' ? ' disabled' : '') + '>' + (c.auto ? '自動' : '—') + '</button></span>' +
+        '<span><button type="button" class="ksw rq' + (c.req ? ' on' : '') + '" data-ktsw="req" data-k="' + f.k + '">' + (c.req ? '必須' : '—') + '</button></span></div>';
+    });
+    return h + '</div><div class="kcfs">' + (S.ktConfMsg ? esc(S.ktConfMsg) : '変えるとすぐ保存されます') + '</div></div>';
+  }
+  function ktConfSave(msg) {
+    S.ktConfMsg = '保存しています…'; render();
+    api('kaitouConfSet', [S.key, S.ktConf, S.name]).then(function (c) { S.ktConf = c; S.ktConfMsg = msg || '✓ 保存しました'; render(); }).catch(function () { S.ktConfMsg = '保存できませんでした'; render(); });
+  }
+  // 外気温：Open-Meteo（無料・登録不要の天気データ）から、前日解凍終了時間の時刻〜カットした日の10:00 を1時間ごとに
+  function ktTemps(d, prevEnd) {
+    var pl = (S.ktConf && S.ktConf.place) || {};
+    if (!pl.lat || !/^\d{1,2}:\d{2}$/.test(prevEnd || '')) { return Promise.resolve(null); }
+    var pd = addDays(d, -1), h0 = +prevEnd.split(':')[0];
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + pl.lat + '&longitude=' + pl.lon + '&hourly=temperature_2m&timezone=Asia%2FTokyo&start_date=' + pd + '&end_date=' + d;
+    if (d < addDays(today(), -60)) { url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + pl.lat + '&longitude=' + pl.lon + '&hourly=temperature_2m&timezone=Asia%2FTokyo&start_date=' + pd + '&end_date=' + d; }
+    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      var ts = (j.hourly || {}).time || [], vs = (j.hourly || {}).temperature_2m || [], out = [];
+      ts.forEach(function (tm, i) { var day = tm.slice(0, 10), hh = +tm.slice(11, 13); if (vs[i] == null) { return; } if ((day === pd && hh >= h0) || (day === d && hh <= 10)) { out.push([tm.slice(11, 16).replace(/^0/, ''), String(Math.round(vs[i]))]); } });
+      return out.length ? out : null;
+    }).catch(function () { return null; });
+  }
+  // 1日分を入れる窓
+  function ktEdit(d) {
+    var recs = (S.kt && S.kt.recs) || {}, r = recs[d], v = {}, autos = {};
+    if (r) { v = JSON.parse(JSON.stringify(r)); delete v.at; delete v.by; }
+    // 前の日に「今日の解凍終了時間」を入れると、この日の記録は前日解凍終了時間だけ入った形でできる → まだ入れていない扱い（自動入力する）
+    var bare = !r || KT_F.every(function (f) { return f.k === 'prevEnd' || f.k === 'temps' || ktEmpty(f, v); });
+    if (bare) { KT_F.forEach(function (f) { var c = ktConf(f.k); if (c.auto && c.fix != null && c.fix !== '' && f.t !== 'temps') { ktSetV(v, f.k, c.fix); autos[f.k] = 1; } }); }
+    // 今日の解凍終了時間＝翌日の記録の前日解凍終了時間（月末なら翌月1日の分をサーバーから）
+    var nd = addDays(d, 1), end = nd.slice(0, 7) === d.slice(0, 7) ? ktGetV(recs[nd] || {}, 'prevEnd') : ((S.kt && S.kt.nextEnd) || '');
+    S.ktEdit = { d: d, v: v, autos: autos, isNew: bare, end: end };
+    ktDraw();
+    // 外気温：前日解凍終了時間があって、まだ取っていない（または時刻が変わった）ときは取る
+    var pe = ktGetV(v, 'prevEnd'), tp = v.temps || [];
+    if (ktConf('temps').auto && /^\d{1,2}:\d{2}$/.test(pe) && (!tp.length || +String(tp[0][0]).split(':')[0] !== +pe.split(':')[0])) { ktFetchTemps(); }
+  }
+  function ktDraw(msg) {
+    var e = S.ktEdit, d = e.d, V = e.v, pd = addDays(d, -1);
+    var row = function (f) {
+      var c = ktConf(f.k), val = ktGetV(V, f.k), auto = c.auto && (e.autos[f.k] || f.t === 'temps'), miss = c.req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, V)) && e.tried;
+      var lab = f.k === 'prevEnd' ? '今日（' + md(d) + '）の解凍終了時間' : f.l;
+      var ctl;
+      if (f.k === 'prevEnd') { ctl = '<span class="kend">' + ktCtl(f, e.end, 'data-ktend') + '<small>→ 明日（' + md(addDays(d, 1)) + '）の「前日解凍終了時間」に入ります</small></span>'; }
+      else if (f.t === 'gauge') { ctl = '<span class="kgauge">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-ktg="' + f.k + '" data-v="' + n + '" class="' + (String(val) === String(n) ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</span><span class="kgl"><span>溶けすぎ</span><span>硬すぎ</span></span>'; }
+      else if (f.t === 'temps') { ctl = '<div class="kpe">前日（' + md(pd) + '）の解凍終了時間：' + ktCtl(KT_F[2], ktGetV(V, 'prevEnd'), 'data-ktf="prevEnd"') + '<small>前の日に入れた時間です</small></div><div class="ktmp">' + (val && val.length ? val.map(function (x) { return '<span>' + esc(x[0]) + '、' + esc(x[1]) + '℃</span>'; }).join('') : '<small>' + ((S.ktConf.place || {}).lat ? '前日解凍終了時間を入れると、ネットから自動で入ります' : '表の下の「入力の設定」で地点を決めてください') + '</small>') + '</div><button type="button" class="link ktget" data-kt="temps">↻ ネットから取り直す</button>'; }
+      else { ctl = ktCtl(f, val, 'data-ktf="' + f.k + '"'); }
+      return '<div class="kr' + (auto ? ' kauto' : '') + (c.req ? ' kreq' : '') + (miss ? ' kmiss' : '') + (f.t === 'gauge' || f.t === 'temps' || f.k === 'prevEnd' ? ' kcol' : '') + '"><span>' + lab + (c.req ? '<em class="bq">必須</em>' : '') + (auto ? '<em class="ba">自動</em>' : '') + '</span>' + ctl + '</div>';
+    };
+    var top = KT_F.filter(function (f) { return !f.g; });
+    $('layer').innerHTML = '<div class="mask"><div class="kdw ktdlg"><div class="kgtt"><b>🧊 ' + mdLong(d) + ' カットの解凍記録</b><button type="button" class="x" data-kt="cancel" aria-label="閉じる">✕</button></div>' +
+      '<div class="klg"><em class="bq">必須</em>入れないと保存できません　<em class="ba">自動</em>設定の内容が入っています</div>' +
+      top.slice(0, 3).map(row).join('') +
+      ['w1', 'w2'].map(function (g) { return '<div class="kwg"><div class="kwt">' + KT_G[g] + '</div>' + KT_F.filter(function (f) { return f.g === g; }).map(row).join('') + '</div>'; }).join('') +
+      top.slice(3).map(row).join('') +
+      (msg ? '<div class="kerr">' + esc(msg) + '</div>' : '') +
+      '<div class="b2 kdb"><button type="button" data-kt="cancel">やめる</button><button type="button" class="ok" data-kt="save">入力完了</button></div></div></div>';
+  }
+  function ktInput(el) {
+    var e = S.ktEdit; if (!e) { return; }
+    var k = el.getAttribute('data-ktf'), f = KT_F.filter(function (x) { return x.k === k; })[0]; if (!f) { return; }
+    var v = el.value;
+    if (f.t === 'num') { v = ktNum(f, v, true); el.value = v; }
+    ktSetV(e.v, k, v); delete e.autos[k];
+    var r = el.closest('.kr'); if (r) { r.classList.remove('kauto', 'kmiss'); var b = r.querySelector('.ba'); if (b) { b.remove(); } }
+    if (k === 'prevEnd' && ktConf('temps').auto) { ktFetchTemps(); }
+  }
+  function ktFetchTemps() {
+    var e = S.ktEdit; if (!e) { return; }
+    ktTemps(e.d, ktGetV(e.v, 'prevEnd')).then(function (x) { if (S.ktEdit !== e) { return; } if (x) { e.v.temps = x; } ktDraw(x ? '' : '外気温を取れませんでした（前日解凍終了時間と地点を確かめてください）'); });
+  }
+  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktf')) { ktInput(el); } });
+  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktend')) { S.ktEdit.end = el.value; var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); } } });
+  // 数の欄：半角にして、決まった桁より多くは打てないようにする
+  //  解凍数＝整数3桁まで・扇風機台数＝整数1桁・暖房設定温度＝整数2桁・芯温＝整数2桁＋小数第1位（マイナス可）
+  function ktNum(f, v, done) {
+    v = String(v || '').normalize('NFKC').replace(/[ー－−]/g, '-');
+    var neg = f.dec && /^-/.test(v);
+    v = v.replace(/[^\d.]/g, '');
+    if (!f.dec) { v = v.replace(/\./g, '').slice(0, f.int || 3); }
+    else {
+      var p = v.split('.'), ip = p[0].slice(0, f.int || 2), dp = p.length > 1 ? p.slice(1).join('').slice(0, f.dec) : null;
+      v = ip + (dp != null ? '.' + dp : '');
+      if (done && v !== '' && v !== '.') { v = (+v).toFixed(f.dec); }
+    }
+    return v === '' ? '' : (neg ? '-' : '') + v;
+  }
+  document.addEventListener('input', function (ev) {
+    var el = ev.target; if (!el.hasAttribute || el.tagName !== 'INPUT' || el.type === 'time') { return; }
+    var k = el.getAttribute('data-ktf') || el.getAttribute('data-ktfx'); if (!k) { return; }
+    var f = KT_F.filter(function (x) { return x.k === k; })[0];
+    if (f && f.t === 'num') { var nv = ktNum(f, el.value, false); if (nv !== el.value) { el.value = nv; } }
+    if (S.ktEdit && el.hasAttribute('data-ktf')) { ktSetV(S.ktEdit.v, k, el.value); }
+  });
+  function ktSave() {
+    var e = S.ktEdit; if (!e) { return; }
+    var miss = KT_F.filter(function (f) { return ktConf(f.k).req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, e.v)); });
+    if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
+    var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+    api('kaitouSet', [S.key, e.d, e.v, S.name, e.end || '']).then(function (r) { S.kt = r; S.ktEdit = null; $('layer').innerHTML = ''; toast(md(e.d) + 'の解凍記録を保存しました'); render(); })
+      .catch(function () { if (btn) { btn.disabled = false; btn.textContent = '入力完了'; } toast('保存できませんでした。電波を確認してください', true); });
+  }
+  // 設定：固定の内容を変えたら保存
+  document.addEventListener('change', function (ev) {
+    var el = ev.target; if (!el.hasAttribute || !el.hasAttribute('data-ktfx') || !S.ktConf) { return; }
+    var k = el.getAttribute('data-ktfx'), f = KT_F.filter(function (x) { return x.k === k; })[0], v = el.value;
+    if (f && f.t === 'num') { v = ktNum(f, v, true); el.value = v; }
+    S.ktConf.f = S.ktConf.f || {}; (S.ktConf.f[k] = S.ktConf.f[k] || {}).fix = v; ktConfSave();
+  });
+  // 外気温の地点：住所（例：東京都調布市）から緯度・経度を探す（国土地理院の住所検索。送るのは地名だけ）
+  function ktPlace() {
+    var inp = document.querySelector('[data-ktpl]'), name = inp ? inp.value.trim() : ''; if (!name) { return; }
+    S.ktConfMsg = '探しています…'; render();
+    fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(name)).then(function (r) { return r.json(); }).then(function (j) {
+      var x = (j || [])[0];
+      if (!x) { S.ktConfMsg = '「' + name + '」が見つかりませんでした（例：東京都調布市）'; render(); return; }
+      var c = x.geometry.coordinates;
+      S.ktConf.place = { name: name, lat: Math.round(c[1] * 100) / 100, lon: Math.round(c[0] * 100) / 100, label: x.properties.title || name };
+      ktConfSave('✓ 地点を ' + S.ktConf.place.label + ' にしました');
+    }).catch(function () { S.ktConfMsg = '探せませんでした。電波を確認してください'; render(); });
+  }
   function showHelp() {
     S.screen = 'help';
     if (S.data) { render(); } else { $('lock').hidden = true; $('view').hidden = false; $('view').innerHTML = helpHtml(); }
@@ -1743,10 +2061,11 @@
   function render() {
     if (!S.data) { return; }
     var named = S.screen === 'name1' || S.screen === 'name';
-    var over = S.screen === 'help' || S.screen === 'stock';   // 使い方・在庫の動き（すべて）はタブの中身の代わりに出す
+    var over = S.screen === 'help' || S.screen === 'stock' || S.screen === 'rec';   // 使い方・在庫の動き（すべて）はタブの中身の代わりに出す
     var tyIn = !named && !over && S.tab === 'ord' && !!window.NYK_API;
     tyShow(tyIn); $('view').hidden = tyIn;
     $('me').hidden = !S.name; $('me').textContent = '👤 ' + (S.name || '');
+    $('recb').hidden = !S.name || S.screen === 'name1'; $('recb').classList.toggle('on', S.screen === 'rec');
     $('tabs').hidden = S.screen === 'name1';
     document.querySelectorAll('#tabs button').forEach(function (b) {
       var tab = b.getAttribute('data-tab');
@@ -1770,6 +2089,7 @@
     if (named) { v.innerHTML = nameHtml(S.screen === 'name1'); return; }
     if (S.screen === 'help') { strip.hidden = true; document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.remove('on'); }); v.innerHTML = helpHtml(); return; }
     if (S.screen === 'stock') { strip.hidden = true; v.innerHTML = stockAllHtml(); return; }
+    if (S.screen === 'rec') { strip.hidden = true; v.innerHTML = recHtml(); return; }
     if (S.tab === 'min') { store.set('nykMinSeen', minStamp()); document.querySelector('#tabs [data-tab="min"]').classList.remove('dot'); }
     v.innerHTML = S.tab === 'home' ? homeHtml() : S.tab === 'ord' ? (tyIn ? '' : ordLinkHtml()) : S.tab === 'min' ? minHtml() : S.tab === 'cal' ? calHtml() : searchHtml();
   }
@@ -1859,6 +2179,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
+    { id: 'rec-1130', d: '2026-11-30', t: '📋 記録（肉の解凍 条件記録表）', s: '右上の名前の左の「📋 記録」で、肉の解凍の条件（終了時間・パック数・作業場ごとの解凍数・扇風機・暖房・夜中の外気温）を毎日入れられます。1か月分終わると、パソコンが翌月1日にエクセル（肉の解凍記録）へ自動で書き出します' },
     { id: 'push-1128', d: '2026-11-28', t: 'スマホに通知', s: '右上の「👤 名前」→「🔔 通知を受け取る」で、議事録の更新・要発注・天柳事業所の集計（18時以降）・今日の作業の残り・システムの改修をスマホに通知します（iPhoneはホーム画面に追加したアイコンから）' },
     { id: 'kd-1124', d: '2026-11-24', t: '店舗直送の入力', s: '「今日の納品数」の「✎編集」で、からやま各店への直送の数を入れられます', man: 'kd' },
     { id: 'mv-1124', d: '2026-11-24', t: '在庫の動きの直し方', s: '鶏もものボードを押して出る「在庫の動き」の「✎編集」で、解凍・仕入・アメスク納品などの数を直せます（カレンダーの文字も変わります）', man: 'mv' },
@@ -2085,6 +2406,7 @@
   // ============================================================
   $('tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) { go(b.getAttribute('data-tab')); } });
   $('me').addEventListener('click', function () { showName(false); });
+  $('recb').addEventListener('click', function () { if (S.screen === 'rec') { S.screen = ''; render(); } else { recOpen(); } window.scrollTo(0, 0); });
   // 右上のメニュー（天柳事業所管理を開く）
   // 店舗直送の入力（選んだ店舗・数を覚える。合計だけ書き直す）
   function mvInput(ev) {
@@ -2104,6 +2426,8 @@
   document.addEventListener('input', kdInput);
   document.addEventListener('change', kdInput);
   document.addEventListener('click', function (ev) {
+    var ktr = S.screen === 'rec' && ev.target.closest && ev.target.closest('tr[data-ktd]');
+    if (ktr) { ktEdit(ktr.getAttribute('data-ktd')); return; }
     var b = ev.target.closest('button');
     if (!b && S.data && !ev.target.closest('.tyin')) { var sb = ev.target.closest('[data-stock]'); if (sb) { var sn0 = sb.getAttribute('data-stock'); S.stockOpen = S.stockOpen === sn0 ? '' : sn0; render(); return; } }
     if (!b && ev.target.classList && ev.target.classList.contains('mnimg')) { ev.target.classList.toggle('zm'); return; }
@@ -2124,6 +2448,14 @@
     if (b.hasAttribute('data-push')) { var pa = b.getAttribute('data-push'); if (pa === 'on') { pushOn(); } else if (pa === 'off') { pushOff(); } else if (pa === 'test') { pushTest(); } else if (pa === 'set') { PUSH.msg = ''; showName(false); } else if (pa === 'hide') { store.set('nykPushHide', '1'); render(); } return; }
     if (b.hasAttribute('data-pushk')) { pushPref(b.getAttribute('data-pushk')); return; }
     if (b.hasAttribute('data-gotab')) { go(b.getAttribute('data-gotab')); return; }
+    if (b.hasAttribute('data-rec')) { S.screen = ''; render(); window.scrollTo(0, 0); return; }
+    if (b.hasAttribute('data-ktm')) { S.ktMonth = b.getAttribute('data-ktm'); S.kt = null; render(); recLoad(); return; }
+    if (b.hasAttribute('data-ktd')) { ktEdit(b.getAttribute('data-ktd')); return; }
+    if (b.hasAttribute('data-ktneg') && S.ktEdit) { var nk = b.getAttribute('data-ktneg'), ni = document.querySelector('[data-ktf="' + nk + '"]'); if (ni) { ni.value = /^-/.test(ni.value) ? ni.value.slice(1) : '-' + (ni.value || ''); ktInput(ni); } return; }
+    if (b.hasAttribute('data-ktg') && S.ktEdit) { var gk = b.getAttribute('data-ktg'), gv = b.getAttribute('data-v'), gon = !b.classList.contains('on'); ktSetV(S.ktEdit.v, gk, gon ? gv : ''); delete S.ktEdit.autos[gk]; ktDraw(); return; }
+    if (b.hasAttribute('data-kt')) { var ka = b.getAttribute('data-kt'); if (ka === 'cancel') { S.ktEdit = null; $('layer').innerHTML = ''; } else if (ka === 'save') { ktSave(); } else if (ka === 'temps') { ktFetchTemps(); } return; }
+    if (b.hasAttribute('data-ktc')) { var kc = b.getAttribute('data-ktc'); if (kc === 'toggle') { S.ktConfOpen = !S.ktConfOpen; render(); } else if (kc === 'place') { ktPlace(); } return; }
+    if (b.hasAttribute('data-ktsw')) { var sk = b.getAttribute('data-k'), sw = b.getAttribute('data-ktsw'); S.ktConf.f = S.ktConf.f || {}; var cf = S.ktConf.f[sk] = S.ktConf.f[sk] || {}; cf[sw] = !cf[sw]; ktConfSave(); return; }
     if (b.hasAttribute('data-sa')) { var sa = b.getAttribute('data-sa'); if (sa === 'open') { stockAllOpen(b.getAttribute('data-n')); } else if (sa === 'close') { S.screen = ''; render(); window.scrollTo(0, 0); } else if (sa === 'xlsx') { stockAllXlsx(); } return; }
     if (b.hasAttribute('data-sai')) { S.saItem = b.getAttribute('data-sai'); render(); return; }
     if (b.hasAttribute('data-sam')) { S.saMonth = b.getAttribute('data-sam'); render(); return; }
