@@ -527,8 +527,9 @@
   .kwg .kr:first-of-type { border-top: 0; }
   .kdb { margin-top: 10px; }
   /* 解凍記録 v2：必須・自動の色、ゲージ、外気温、設定 */
-  .ktb .kx { text-align: left; min-width: 150px; white-space: normal; }
-  .ktt { font-size: 11.5px; } .ktt small { display: block; }
+  .ktb .kx { text-align: left; min-width: 250px; white-space: normal; }
+  .ktt { display: grid; grid-template-columns: repeat(3, auto); gap: 1px 10px; font-size: 11.5px; justify-content: start; }
+  .ktt span { white-space: nowrap; }
   .klg { font-size: 11.5px; color: var(--faint); margin: -2px 0 6px; }
   .bq, .ba { font-style: normal; font-size: 10.5px; font-weight: 900; border-radius: 6px; padding: 1px 5px; margin-left: 5px; color: #fff; vertical-align: 1px; }
   .bq { background: #e07b12; } .ba { background: var(--blue); }
@@ -551,8 +552,9 @@
   .kgauge button:nth-child(1) { background: #fde8e4; } .kgauge button:nth-child(2) { background: #fdf2ea; } .kgauge button:nth-child(3) { background: #f4f6f8; } .kgauge button:nth-child(4) { background: #eaf1fa; } .kgauge button:nth-child(5) { background: #dfeaf8; }
   .kgauge button.on { background: var(--navy); color: #fff; }
   .kgl { display: flex; justify-content: space-between; width: 100%; font-size: 11px; font-weight: 800; color: var(--faint); margin-top: 2px; }
-  .ktmp { display: flex; flex-direction: column; gap: 1px; width: 100%; font-size: 13.5px; font-weight: 700; max-height: 210px; overflow-y: auto; background: #fafbfc; border-radius: 8px; padding: 6px 8px; margin-top: 4px; }
-  .ktmp small { color: var(--faint); font-weight: 500; }
+  .ktmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; width: 100%; font-size: 13.5px; font-weight: 700; background: #fafbfc; border-radius: 8px; padding: 6px 8px; margin-top: 4px; }
+  .ktmp small { color: var(--faint); font-weight: 500; grid-column: 1 / -1; }
+  .ktmp .kerr { grid-column: 1 / -1; }
   .ktget { width: auto; padding: 4px 0 0; }
   .kerr { color: #b3261e; font-size: 13px; font-weight: 800; background: #fdecea; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
   .kcf { padding: 0; margin-top: 12px; }
@@ -1876,7 +1878,7 @@
   function ktShow(f, x) {
     if (x == null || x === '' || (f.t === 'temps' && !x.length)) { return ''; }
     if (f.t === 'gauge') { return esc(x) + (KT_COND[+x - 1] ? '<small>' + KT_COND[+x - 1] + '</small>' : ''); }
-    if (f.t === 'temps') { var lo = x.reduce(function (m, y) { return Math.min(m, +y[1]); }, 99); return '<span class="ktt">' + esc(x[0][0]) + ' ' + esc(x[0][1]) + '℃〜' + esc(x[x.length - 1][0]) + ' ' + esc(x[x.length - 1][1]) + '℃<small>最低' + lo + '℃・' + x.length + '件</small></span>'; }
+    if (f.t === 'temps') { return '<span class="ktt">' + x.map(function (y) { return '<span>' + esc(y[0]) + '、' + esc(y[1]) + '℃</span>'; }).join('') + '</span>'; }
     return esc(x) + (f.u ? '<small>' + f.u + '</small>' : '');
   }
   function recOpen() { S.screen = 'rec'; S.ktMonth = S.ktMonth || today().slice(0, 7); render(); recLoad(); }
