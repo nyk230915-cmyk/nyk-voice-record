@@ -490,10 +490,12 @@
   .rxl { font-size: 12.5px; font-weight: 700; color: #1f4f7a; background: #eef5fc; border: 1px solid #c9dcf0; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; line-height: 1.55; }
   .rxl small { color: var(--faint); font-weight: 500; }
   .rtd { margin-bottom: 10px; }
-  .ktw { overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; max-height: calc(100vh - var(--ktop, 106px) - 14px); max-height: calc(100dvh - var(--ktop, 106px) - 14px); scroll-margin-top: calc(var(--ktop, 106px) + 6px); background: #fff; border: 1px solid var(--line); border-radius: 12px; }
-  .ktb thead th { position: sticky; top: 0; z-index: 2; }
-  .ktb thead tr + tr th { top: var(--kth1, 27px); }
+  .ktw { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .ktb thead th { position: relative; z-index: 2; will-change: transform; }   /* 見出しはページのスクロールに合わせて ktStick() が下にずらす */
+  .ktb thead th.kd { position: sticky; left: 0; }
   .ktb thead th.kd { z-index: 4; }
+  .ktb thead.kfl th { box-shadow: 0 2px 3px rgba(0,0,0,.12); }
+  .ktb thead.kfl th.kd { box-shadow: 1px 2px 3px rgba(0,0,0,.12); }
   .ktb thead tr:first-child th[colspan] { text-align: left; padding-left: 10px; }
   .ktb { border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 100%; }
   .ktb th, .ktb td { padding: 6px 7px; border-bottom: 1px solid var(--soft); text-align: center; white-space: nowrap; }
@@ -1915,14 +1917,21 @@
     h += '</tbody></table></div><div class="note">行を押すと、その日の記録を入れたり直したりできます（行の日付＝カットした日。前日解凍終了時間はその前の日の時間です）。</div>';
     return h + ktConfHtml();
   }
-  // 表の見出し（2段）を縦にスクロールしても上に残す：2段目は1段目の高さぶん下に止める
+  // 表の見出し（2段）を、ページを下にスクロールしても上のバーの下に残す
+  //  表の中だけ縦にスクロールさせると、iPhone でページが動かなくなる（指が表の上だと表だけが動く）ため、
+  //  スクロールはページ1つにして、見出しのほうを下にずらして付いてこさせる（横スクロールと日の列の固定はそのまま）
+  var ktStickRaf = 0;
   function ktStick() {
-    var w = document.querySelector('.ktw'), r1 = w && w.querySelector('thead tr'); if (!r1) { return; }
-    var h = 0; [].forEach.call(r1.children, function (th) { if (th.rowSpan === 1) { h = Math.max(h, th.getBoundingClientRect().height); } });
-    w.style.setProperty('--kth1', h + 'px');
-    // 表の枠は、上のバー（ロゴ・タブ）の下にちょうど収まる高さに
-    var tp = document.querySelector('.top'); w.style.setProperty('--ktop', (tp ? tp.offsetHeight : 106) + 'px');
+    var w = document.querySelector('.ktw'), hd = w && w.querySelector('thead'); if (!hd) { return; }
+    var tp = document.querySelector('.top'), barB = tp ? tp.getBoundingClientRect().bottom : 0;
+    var r = w.getBoundingClientRect(), hh = hd.getBoundingClientRect().height;
+    var dy = Math.max(0, Math.min(barB - r.top, r.height - hh - 4));
+    var v = dy > 0 ? 'translateY(' + dy + 'px)' : '';
+    [].forEach.call(hd.querySelectorAll('th'), function (th) { if (th.style.transform !== v) { th.style.transform = v; } });
+    hd.classList.toggle('kfl', dy > 0);
   }
+  window.addEventListener('scroll', function () { if (S.screen !== 'rec' || ktStickRaf) { return; } ktStickRaf = requestAnimationFrame(function () { ktStickRaf = 0; ktStick(); }); }, { passive: true });
+  window.addEventListener('resize', function () { if (S.screen === 'rec') { ktStick(); } });
   // ⚙ 入力の設定（表の下）：固定の内容・自動入力・必須
   function ktCtl(f, val, attr) {
     if (f.t === 'sel') { return '<select ' + attr + '><option value="">—</option>' + f.o.map(function (o) { return '<option' + (val === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'; }
