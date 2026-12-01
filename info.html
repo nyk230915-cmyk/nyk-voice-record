@@ -465,7 +465,7 @@
   .lbl { font-weight: 800; font-size: 14px; margin: 14px 0 6px; text-align: left; }
   /* 使い方 */
   .hph { display: flex; align-items: center; gap: 8px; margin: 2px 2px 6px; }
-  /* 📋 記録（肉の解凍 条件記録表） */
+  /* 📋 記録（鶏もも解凍記録） */
   .recb { margin-left: auto; margin-right: 6px; }
   .recb + .me { margin-left: 0; }
   /* スマホ：記録ボタンと名前が画面に収まるように（ロゴの日本語は縮めて、入りきらなければ「…」） */
@@ -518,7 +518,7 @@
   .kin { display: inline-flex; align-items: center; gap: 4px; }
   .kin input { width: 96px; height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 16px; font-weight: 800; text-align: right; padding: 0 8px; }
   .kin input[type=time] { width: 120px; text-align: center; }
-  .kin i { font-style: normal; font-size: 12px; color: var(--faint); width: 18px; }
+  .kin i { font-style: normal; font-size: 12px; color: var(--faint); min-width: 18px; white-space: nowrap; }
   .kmr input { flex: 1.4; min-width: 0; height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 15px; padding: 0 8px; }
   .kseg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
   .kseg button { border: 0; background: #fff; padding: 8px 11px; font-size: 14px; font-weight: 800; color: var(--faint); }
@@ -1724,7 +1724,7 @@
       sec('🔔', '更新のお知らせ', ul(['議事録やカレンダーが新しくなると、開いたときに画面の真ん中に <b>「インフォメーションが更新されました」</b> が出ます', '<b>「確認しました」</b>で消えます。「議事録を見る」でその日の議事録へ', 'ページを開いたまま（画面を1回でも触ったあと）だと、更新されたときに <b>ポロン♪</b> と音が鳴ります。音量はスマホの音量・マナーモードに従います'])) +
       sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
       sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」'])) +
-      sec('📋', '記録（肉の解凍 条件記録表）', ul(['右上の名前の左の「<b>📋 記録</b>」を押すと、その月の表が出ます（エクセルの肉の解凍記録と同じ並び）', '「＋ 今日の記録を入れる」か、表の行を押すと、その日の記録を入れたり直したりできます。「前の日と同じにする」で前の日の設定を写せます', '入れたものはすぐ全員で共有されます。‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「肉の解凍記録_2026年11月.xlsx」のように自動で書き出します（パソコンの電源が入っている時）'])) +
+      sec('📋', '記録（鶏もも解凍記録）', ul(['右上の名前の左の「<b>📋 記録</b>」を押すと、その月の表が出ます（エクセルに書き出すときも同じ並び）', '「＋ 今日の記録を入れる」か、表の行を押すと、その日の記録を入れたり直したりできます。「前の日と同じにする」で前の日の設定を写せます', '入れたものはすぐ全員で共有されます。‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（パソコンの電源が入っている時）'])) +
       sec('🔔', 'スマホに通知を受け取る',
         '<b>はじめての設定（1人1回・スマホごと）</b>' +
         ol(['iPhone は Safari で <b>https://nyk230915-cmyk.github.io/nyk-voice-record/info.html</b> を開き、下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」（Android は Chrome で開くだけで可）',
@@ -1845,7 +1845,7 @@
     toast('エクセルに出力しました（' + rows.length + '件）');
   }
   // ============================================================
-  // 📋 記録：肉の解凍 条件記録表（1日1行。行の日付＝カットした日）
+  // 📋 記録：鶏もも解凍記録（1日1行。行の日付＝カットした日）
   //  項目の並び：朝の肉の状態・カット時芯温・前日解凍終了時間・[第1作業場][第2作業場]（解凍数・換気扇・扇風機台数・扇風機風量・
   //  暖房設定温度・暖房風量・暖房風向き）・1カゴのパック数・備考・外気温（ネットの天気データから1時間ごと）
   //  表の下の「入力の設定」で、項目ごとに 固定の内容・自動入力する／しない・必須 を決める（全員共通）
@@ -1857,6 +1857,7 @@
     { k: 'fan', l: '扇風機台数', t: 'num', u: '台', int: 1 },
     { k: 'fanW', l: '扇風機風量', t: 'sel', o: ['弱', '中', '強'] },
     { k: 'ht', l: '暖房設定温度', t: 'num', u: '℃', int: 2 },
+    { k: 'timer', l: 'タイマー', t: 'num', u: '時間後OFF', int: 2 },
     { k: 'heatW', l: '暖房風量', t: 'sel', o: ['弱', '中', '強'] },
     { k: 'heatDir', l: '暖房風向き', t: 'sel', o: ['スイング', '上向き', '中向き', '下向き'] }
   ];
@@ -1896,7 +1897,7 @@
     var y = +m.slice(0, 4), mo = +m.slice(5, 7), cnt = Object.keys(recs).length;
     var prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
     var h = '<div class="hph"><div class="hpm">📋 記録</div><button type="button" class="hpx" data-rec="close">閉じる ✕</button></div>' +
-      '<div class="rkd"><button type="button" class="on">🧊 肉の解凍 条件記録表</button></div>' +
+      '<div class="rkd"><button type="button" class="on">🧊 鶏もも解凍記録</button></div>' +
       '<div class="rmn"><button type="button" data-ktm="' + prev + '" aria-label="前の月">‹</button><b>' + y + '年' + mo + '月分</b><button type="button" data-ktm="' + next + '"' + (next > t.slice(0, 7) ? ' disabled' : '') + ' aria-label="次の月">›</button>' +
       '<span class="rcn">' + cnt + '日 記録</span></div>';
     var expd = kt && kt.exported;
@@ -1907,7 +1908,7 @@
     var top = KT_F.filter(function (f) { return !f.g; }), head3 = top.slice(0, 3), tail = top.slice(3);
     var th = function (f, rs) { return '<th' + (rs ? ' rowspan="2"' : '') + (f.k === 'memo' ? ' class="km"' : f.k === 'temps' ? ' class="kx"' : '') + '>' + esc(f.l) + '</th>'; };
     h += '<div class="ktw"><table class="ktb"><thead><tr><th rowspan="2" class="kd">日</th><th rowspan="2">曜</th>' + head3.map(function (f) { return th(f, 1); }).join('') +
-      '<th colspan="7" class="g1">第1作業場</th><th colspan="7" class="g2">第2作業場</th>' + tail.map(function (f) { return th(f, 1); }).join('') + '</tr><tr>' +
+      '<th colspan="' + KT_W2.length + '" class="g1">第1作業場</th><th colspan="' + KT_W2.length + '" class="g2">第2作業場</th>' + tail.map(function (f) { return th(f, 1); }).join('') + '</tr><tr>' +
       KT_F.filter(function (f) { return f.g; }).map(function (f) { return '<th class="' + (f.g === 'w1' ? 'g1' : 'g2') + '">' + esc(f.l) + '</th>'; }).join('') + '</tr></thead><tbody>';
     ktDays(m).forEach(function (d) {
       var r = recs[d], wd = wday(d), fut = d > t;
@@ -2067,6 +2068,8 @@
   });
   function ktSave() {
     var e = S.ktEdit; if (!e) { return; }
+    // タイマーは暖房を使ったときだけ：暖房設定温度が空の作業場はタイマーも空にする
+    ['w1', 'w2'].forEach(function (g) { if (!String(ktGetV(e.v, g + '.ht')).trim()) { ktSetV(e.v, g + '.timer', ''); } });
     var miss = KT_F.filter(function (f) { return ktConf(f.k).req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, e.v)); });
     if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
     var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
@@ -2229,7 +2232,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
-    { id: 'rec-1130', d: '2026-11-30', t: '📋 記録（肉の解凍 条件記録表）', s: '右上の名前の左の「📋 記録」で、肉の解凍の条件（終了時間・パック数・作業場ごとの解凍数・扇風機・暖房・夜中の外気温）を毎日入れられます。1か月分終わると、パソコンが翌月1日にエクセル（肉の解凍記録）へ自動で書き出します' },
+    { id: 'rec-1130', d: '2026-11-30', t: '📋 記録（鶏もも解凍記録）', s: '右上の名前の左の「📋 記録」で、肉の解凍の条件（終了時間・パック数・作業場ごとの解凍数・扇風機・暖房・夜中の外気温）を毎日入れられます。1か月分終わると、パソコンが翌月1日にエクセル（肉の解凍記録）へ自動で書き出します' },
     { id: 'push-1128', d: '2026-11-28', t: 'スマホに通知', s: '右上の「👤 名前」→「🔔 通知を受け取る」で、議事録の更新・要発注・天柳事業所の集計（18時以降）・今日の作業の残り・システムの改修をスマホに通知します（iPhoneはホーム画面に追加したアイコンから）' },
     { id: 'kd-1124', d: '2026-11-24', t: '店舗直送の入力', s: '「今日の納品数」の「✎編集」で、からやま各店への直送の数を入れられます', man: 'kd' },
     { id: 'mv-1124', d: '2026-11-24', t: '在庫の動きの直し方', s: '鶏もものボードを押して出る「在庫の動き」の「✎編集」で、解凍・仕入・アメスク納品などの数を直せます（カレンダーの文字も変わります）', man: 'mv' },

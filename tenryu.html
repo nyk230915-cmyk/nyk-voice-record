@@ -986,7 +986,8 @@ function planLab(d){ var t = new Date(d+'T00:00:00'); return (t.getMonth()+1)+'/
 // 明日から2週間。土日は注文がある日だけ
 function planDates(){
   var t = (PLAN && PLAN.today) || TODAY || isoToday(), out = [];
-  for (var n = 1; n <= 14; n++) {
+  // 配送は今日から（注文数・製造は明日から）2週間先まで
+  for (var n = PLAN_TAB === 'en' ? 0 : 1; n <= 14; n++) {
     var d = addDays(t, n), w = new Date(d+'T00:00:00').getDay();
     if ((w !== 0 && w !== 6) || (PLAN && PLAN.days[d] && PLAN.days[d].length)) { out.push(d); }
   }
@@ -1066,8 +1067,8 @@ function renderPlan(){
   $('planFrom').onchange = function(){ PLAN_FROM = this.value; if (PLAN_TO < PLAN_FROM) { PLAN_TO = PLAN_FROM; } renderPlan(); };
   $('planTo').onchange = function(){ PLAN_TO = this.value; if (PLAN_TO < PLAN_FROM) { PLAN_FROM = PLAN_TO; } renderPlan(); };
   [].forEach.call($('planSel').querySelectorAll('[data-q]'), function(b){ b.onclick = function(){
-    var q = b.getAttribute('data-q'); PLAN_FROM = win[0];
-    PLAN_TO = win[0]; renderPlan();
+    var t0 = (PLAN && PLAN.today) || TODAY || isoToday(), tm = win.filter(function(d){ return d > t0; })[0] || win[0];
+    PLAN_FROM = tm; PLAN_TO = tm; renderPlan();
   }; });
   var days = win.filter(function(d){ return d >= PLAN_FROM && d <= PLAN_TO; });
   var at = PLAN.at ? '（' + PLAN.at.slice(5).replace('-', '/') + ' に読み込み）' : '';
@@ -1350,6 +1351,7 @@ function renderMfgSet(gm){
   if (v === 'tally') { document.body.classList.remove('planOn'); return; }
   var was = document.body.classList.contains('planOn');
   PLAN_TAB = v; $('planTbl').scrollLeft = 0;
+  if (v === 'en') { PLAN_FROM = null; PLAN_TO = null; }   // 配送を開いたら、今日〜2週間先（全部）から
   if (was && PLAN) { renderPlan(); } else { openPlan(); }
 }; });
 
