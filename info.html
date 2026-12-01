@@ -110,6 +110,15 @@
   .plain .sub { margin-left: 1em; }
   .note { font-size: 12px; color: var(--faint); margin: 4px 2px; }
   .row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; font-size: 14px; border-top: 1px solid var(--soft); }
+  .rrow { align-items: center; }
+  .rrow .tb { cursor: pointer; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+  .rrow .rt { flex: none; }
+  .rrow .krw, .rrow .krn, .rrow .krd { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .rrow .krw { font-weight: 800; color: #fff; background: #e8902a; border-radius: 6px; padding: 1px 6px; }
+  .rrow .krn { color: var(--faint); }
+  .rrow .krd { color: var(--green); font-weight: 700; }
+  .rrow .rgo { flex: none; margin-left: auto; font-size: 12px; font-weight: 700; color: #0f8a8a; }
+  .rcm { font-size: 14px; line-height: 1.7; margin: 6px 0 12px; }
   .sh + .row, .dh + .row { border-top: 0; }
   .row .tb { padding-top: 3px; }
   .rt { line-height: 1.45; }
@@ -123,7 +132,7 @@
   .sh + .bd { border-top: 0; }
   .plain.bw { border-top: 0; padding: 2px 0 4px; }
   .k { flex: none; font-size: 11px; font-weight: 800; border-radius: 5px; padding: 2px 6px; color: #fff; margin-top: 4px; }
-  .k-work { background: #c0612b; } .k-ship { background: var(--blue); } .k-buy { background: var(--green); } .k-off { background: #888; } .k-note { background: #7a5bb5; }
+  .k-work { background: #c0612b; } .k-ship { background: var(--blue); } .k-buy { background: var(--green); } .k-off { background: #888; } .k-note { background: #7a5bb5; } .k-rec { background: #0f8a8a; }
   .new { display: inline-block; font-size: 10px; font-weight: 800; background: #ffe14d; color: #5a4500; border-radius: 4px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
   /* 在庫ボード */
   .ms { padding: 7px 10px; }
@@ -490,12 +499,19 @@
   .rxl { font-size: 12.5px; font-weight: 700; color: #1f4f7a; background: #eef5fc; border: 1px solid #c9dcf0; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; line-height: 1.55; }
   .rxl small { color: var(--faint); font-weight: 500; }
   .rtd { margin-bottom: 10px; }
+  .rtd small { font-size: 12px; font-weight: 600; opacity: .85; margin-left: 4px; }
+  .rtd.kbusy { background: #e8902a; border-color: #e8902a; color: #fff; }
+  .ktb .kd .kdr { display: block; font-size: 9.5px; font-weight: 800; color: #c76a10; }
+  .ksv { font-size: 12px; color: var(--muted, #667); background: #f3f6f9; border-radius: 8px; padding: 7px 10px; margin: 8px 0; line-height: 1.5; }
   .ktw { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
-  .ktb thead th { position: relative; z-index: 2; will-change: transform; }   /* 見出しはページのスクロールに合わせて ktStick() が下にずらす */
-  .ktb thead th.kd { position: sticky; left: 0; }
-  .ktb thead th.kd { z-index: 4; }
-  .ktb thead.kfl th { box-shadow: 0 2px 3px rgba(0,0,0,.12); }
-  .ktb thead.kfl th.kd { box-shadow: 1px 2px 3px rgba(0,0,0,.12); }
+  /* 見出しは表の上に別に置いて sticky で止める（ktStick） */
+  .ktbox { position: relative; }
+  .kth { position: sticky; top: var(--ktop, 106px); z-index: 5; overflow: hidden; background: #fff; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; box-shadow: 0 2px 3px rgba(0,0,0,.08); }
+  .kth::-webkit-scrollbar { display: none; }
+  .kthc { table-layout: fixed; min-width: 0 !important; }
+  .kthc th { min-width: 0 !important; max-width: none !important; overflow: hidden; }
+  .ktbox .ktw { border-top: 0; border-radius: 0 0 12px 12px; }
+  .ktb thead th.kd { position: sticky; left: 0; z-index: 4; }
   .ktb thead tr:first-child th[colspan] { text-align: left; padding-left: 10px; }
   .ktb { border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 100%; }
   .ktb th, .ktb td { padding: 6px 7px; border-bottom: 1px solid var(--soft); text-align: center; white-space: nowrap; }
@@ -729,8 +745,8 @@
   // カレンダーの文字（議事録エディタと同じ形）を読む
   // ============================================================
   var TYPES = { '仕入': 'buy', '作業': 'work', '納品': 'ship', '休み': 'off', 'メモ': 'note' };
-  var LABEL = { buy: '仕入', work: '作業', ship: '納品', off: '休み', note: 'メモ' };
-  var RANK = { off: 0, work: 1, ship: 2, buy: 3, note: 4 };
+  var LABEL = { buy: '仕入', work: '作業', ship: '納品', off: '休み', note: 'メモ', rec: '記録' };
+  var RANK = { off: 0, work: 1, ship: 2, buy: 3, rec: 3.5, note: 4 };   // 並び：作業→納品→仕入→記録→メモ
   function parseCal(text) {
     var res = { days: {}, periods: [], orders: [], unpriced: [], policies: [], stock: [], periodTitle: '今後の予定' };
     var mode = null, cur = null, now = new Date();
@@ -757,6 +773,10 @@
         var q = String(g[3] || '').match(/([\d.]+)/), neg = /^[\s　]*[-−－ー]/.test(String(g[3] || ''));
         if (g[2] && q) { res.stock.push({ kind: g[0], date: toYmd(g[1]), item: g[2], qty: +q[1], neg: neg, memo: g[4] || '', raw: line.replace(/^(?:新規|【新規】|🆕)[\s　:：]*/, '') }); }
         return;
+      }
+      // 日の欄で「・」から始まる行（種類なし）は、すぐ上の行の詳細（作業：天柳事業所… の下の「・袋は○○」など）
+      if (mode === 'd' && cur && /^[・･]/.test(line) && res.days[cur].length) {
+        var pv = res.days[cur][res.days[cur].length - 1]; (pv.subs = pv.subs || []).push(line.replace(/^[・･]\s*/, '')); return;
       }
       var isNew = false, nm = line.match(/^(?:新規|【新規】|🆕)[\s　:：]*/);
       if (nm) { isNew = true; line = line.slice(nm[0].length); }
@@ -840,7 +860,7 @@
   function workOf(date) {
     var mt = S.data.minutes[date], todo = mt ? todoOf(mt) : null;
     if (todo) { return todo; }
-    return (S.cal.days[date] || []).filter(function (x) { return x.t === 'work'; }).map(function (x) { return { t: x.s, subs: [] }; });
+    return (S.cal.days[date] || []).filter(function (x) { return x.t === 'work'; }).map(function (x) { return { t: x.s, subs: x.subs || [] }; });
   }
 
   // ============================================================
@@ -880,7 +900,37 @@
   function rowHtml(date, x) {
     var k = checkKey(date, x.t, x.s), bp = x.t === 'buy' ? buyParse(x.s) : null;
     var body = bp ? buyBody(bp.head, bp.parts, newPill(x.isNew)) : '<span class="rt">' + esc(x.s) + '</span>' + newPill(x.isNew);
+    body += (x.subs || []).map(function (s) { return '<div class="sub">・' + esc(s) + '</div>'; }).join('');   // 「・」の詳細行（チェックは親の行だけ）
+    if (x.t === 'rec') { return recRowHtml(date, x); }
     return '<div class="row' + (isDone(k) ? ' done' : '') + '">' + cbHtml(k) + kindHtml(x.t) + '<div class="tb">' + body + stampHtml(k) + '</div></div>';
+  }
+  // 📋 記録：作業がある日は、今日の作業に毎日「記録」が入る（今日と先の日だけ。ほかの記録を足すときは REC_ITEMS と 記録.js の KAITOU_ITEM に）
+  var REC_ITEMS = ['鶏もも解凍記録'], REC_FROM = '2026-12-01';
+  function recItems(d) { return d < REC_FROM || d < today() || !workOf(d).length ? [] : REC_ITEMS.map(function (s) { return { t: 'rec', s: s }; }); }
+  // その日の予定（カレンダー＋記録）を 作業→納品→仕入→記録→メモ の順に
+  function dayItems(d) {
+    return (S.cal.days[d] || []).concat(recItems(d)).map(function (x, j) { return { x: x, j: j }; })
+      .sort(function (a, b) { return (RANK[a.x.t] - RANK[b.x.t]) || (a.j - b.j); }).map(function (o) { return o.x; });
+  }
+  // 記録の1行：押すと記録のページ。記録中なら入れている人の名前、入力完了で自動でチェック（サーバーが付ける）
+  function recRowHtml(date, x) {
+    var k = checkKey(date, 'rec', x.s), kt = (S.data && S.data.kt) || {}, isT = date === today() && kt.date === date, dn = isDone(k);
+    // 1行に収める：名前・状態（記録中の人／未記録／✓ 完了した人と時刻）・「開く ›」を横に並べる
+    var c = chk(k);
+    var st = dn ? '<span class="krd">' + esc(stampText(c)) + '</span>' : isT && kt.st === 'draft' ? '<span class="krw">✎ ' + esc(kt.by) + 'さんが記録中</span>' : date === today() ? '<span class="krn">未記録</span>' : '';
+    return '<div class="row rrow' + (dn ? ' done' : '') + '">' + cbHtml(k) + kindHtml('rec') + '<div class="tb" data-gorec="1"><span class="rt">' + esc(x.s) + '</span>' + st + '<span class="rgo">開く ›</span></div></div>';
+  }
+  function recCbMsg() {
+    $('layer').innerHTML = '<div class="mask"><div class="kdw ktdlg"><div class="kgtt"><b>🧊 鶏もも解凍記録</b><button type="button" class="x" data-rcm="x" aria-label="閉じる">✕</button></div>' +
+      '<p class="rcm">この行のチェックは、<b>記録を完了しないと押せません</b>。<br>記録のページで必須の項目を全部入れて「入力完了」を押すと、<b>自動でチェックが付きます</b>。</p>' +
+      '<div class="b2 kdb"><button type="button" data-rcm="x">閉じる</button><button type="button" class="ok" data-rcm="go">記録を開く</button></div></div></div>';
+  }
+  // 18時を過ぎても今日の鶏もも解凍記録が入力完了していない時は、ホームの一番上に赤で出す（押すと記録のページ）
+  function ktBannerHtml() {
+    var t = today(), kt = S.data && S.data.kt;
+    if (!kt || kt.date !== t || kt.st === 'done' || new Date().getHours() < 18 || !recItems(t).length || isDone(checkKey(t, 'rec', REC_ITEMS[0]))) { return ''; }
+    var dr = kt.st === 'draft';
+    return '<div class="al t1"><button type="button" class="alh" data-gorec="1"><span>🧊</span><b>鶏もも解凍記録 未完了</b><span class="an">' + (dr ? '記録中' : '未記録') + '</span><span class="as">' + esc(dr ? kt.by + 'さんが記録中です' : 'まだ記録されていません') + '</span><span class="ar">›</span></button></div>';
   }
   // 「、」で分ける（かっこの中では分けない）
   function splitTop(s) {
@@ -972,13 +1022,17 @@
   function pick(todo, re) {
     var it = todo.filter(function (x) { return re.test(x.t); })[0]; if (!it) { return null; }
     var s = it.t.replace(/^([①-⑳❓]|\d+[.．、])\s*/, '').replace(/^[^：:]*[：:]\s*/, '');
+    // 「12/3(木)納品分」の曜日のかっこは区切りにしない（いったん別の印にしておいて、あとで戻す）
+    var wk = function (x) { return x.replace(/\u0001([日月火水木金土])\u0002/g, '($1)'); };
+    s = s.replace(/[（(]([日月火水木金土])[）)]/g, '\u0001$1\u0002');
     var m = s.match(/^([^（(]*)[（(](.*)[）)]?$/);
-    return { main: (m ? m[1] : s).trim() || '—', sub: m ? m[2].replace(/[）)]$/, '') : (it.subs[0] || '') };
+    return { main: wk((m ? m[1] : s).trim()) || '—', sub: m ? wk(m[2].replace(/[）)]$/, '')) : (it.subs[0] || '') };
   }
   function homeHtml() {
     var t = today(), c = S.cal, h = '<div class="dayhead">' + mdLong(t) + ' <span class="badge">今日</span></div>' + pushInviteHtml();
     // 上の行（天柳事業所 目方未入力 → 要確認 → 要発注 → 単価未登録）
     h += tyBannerHtml();
+    h += ktBannerHtml();
     var qs = questions();
     if (qs.length) { h += alertRow('q', 'q1', '❓', '要確認', qs.length, qs[0].s + (qs.length > 1 ? ' ほか' : ''), qs.map(function (q) { return '<div class="dl"><small>' + md(q.date) + '</small><span>' + esc(q.s) + '</span></div>'; }).join('')); }
     if (c.orders.length) { var o0 = c.orders[0], s0 = shortage(o0); h += alertRow('o', 'o1', '⚠', '要発注', c.orders.length, o0.item + (s0 ? ' ' + s0 : '') + (c.orders.length > 1 ? ' ほか' : ''), c.orders.map(function (o) { var s = shortage(o); return '<div class="dl"><span><b>' + esc(o.item) + '</b>' + (s ? '　<span class="short">' + esc(s) + '</span>' : '') + (function (d) { var x = [d.h, d.a, d.b].filter(Boolean).map(esc).join('<br>'); return x ? '<br><small>' + x + '</small>' : ''; })(ordDet(o)) + '</span></div>'; }).join('')); }
@@ -999,17 +1053,17 @@
     var pct = todo.length ? Math.round(done / todo.length * 100) : 0;
     h += '<div class="ring"><div class="rc" style="background:conic-gradient(var(--green) 0 ' + pct + '%,var(--soft) ' + pct + '% 100%)"><span><b>' + done + '</b>/' + todo.length + '</span></div><div><div class="rt1">今日の作業</div><div class="rs">' +
       (!todo.length ? '今日の作業は入っていません' : next ? '残り' + (todo.length - done) + '件・次は ' + esc(next.t) : '🎉 全部終わりました') + '</div></div></div>';
-    if (todo.length) { h += '<div class="sec"><div class="sh">🏭 今日の作業</div>' + todo.map(function (it) { return todoHtml(t, it); }).join('') + '</div>'; }
+    // 今日の作業の欄：作業（ToDo）→ 納品 → 仕入 → 記録 → メモ の順にまとめて出す
+    var todayOther = dayItems(t).filter(function (x) { return x.t !== 'work'; });
+    if (todo.length || todayOther.length) { h += '<div class="sec"><div class="sh">🏭 今日の作業</div>' + todo.map(function (it) { return todoHtml(t, it); }).join('') + todayOther.map(function (x) { return rowHtml(t, x); }).join('') + '</div>'; }
     var th = pick(todo, /解凍/), tr = pick(todo, /天柳事業所/);
     if (th || tr) {
       h += '<div class="two">' +
         '<div class="mini"><div class="ml">🧊 解凍</div><b>' + esc(th ? th.main : '—') + '</b>' + (th && th.sub ? '<small>' + esc(th.sub) + '</small>' : '') + '</div>' +
         '<div class="mini"><div class="ml">🏢 天柳事業所</div><b>' + esc(tr ? tr.main : '—') + '</b>' + (tr && tr.sub ? '<small>' + esc(tr.sub) + '</small>' : '') + '</div></div>';
     }
-    var todayOther = (c.days[t] || []).filter(function (x) { return x.t !== 'work'; });
-    if (todayOther.length) { h += '<div class="sec"><div class="sh">📦 今日の納品・仕入</div>' + todayOther.map(function (x) { return rowHtml(t, x); }).join('') + '</div>'; }
     // 明日の作業（明日やることすべて）
-    var tm = addDays(t, 1), tmi = c.days[tm] || [];
+    var tm = addDays(t, 1), tmi = dayItems(tm);
     h += '<div class="sec"><div class="sh">➡ 明日の作業 <small>' + md(tm) + '</small></div>' + (tmi.length ? tmi.map(function (x) { return rowHtml(tm, x); }).join('') : '<div class="none">予定なし</div>') + '</div>';
     // 先の予定（押すとカレンダーへ）
     var mset = {}; S.data.dates.forEach(function (d) { mset[d] = 1; });
@@ -1891,10 +1945,18 @@
       if (S.ktMonth !== m) { return; } S.kt = a[0]; S.ktConf = a[1] || { f: {}, place: {} }; S.ktLoading = false; if (S.screen === 'rec') { render(); }
     }).catch(function () { S.ktLoading = false; toast('読み込めませんでした', true); });
   }
+  // 入力完了した記録か（記録中の印がなく、前日解凍終了時間だけの記録でもない）
+  function ktDone(r) { return !!r && !r.draft && !KT_F.every(function (f) { return f.k === 'prevEnd' || f.k === 'temps' || ktEmpty(f, r); }); }
+  // 記録の画面を開いている間は1分ごとに読み直す（ほかの人の「記録中」や入力完了を出すため。入力の窓を開いている間は読まない）
+  setInterval(function () {
+    if (S.screen !== 'rec' || S.ktEdit || document.hidden || !S.kt || S.ktLoading) { return; }
+    var m = S.ktMonth;
+    api('kaitouGet', [S.key, m]).then(function (r) { if (S.screen !== 'rec' || S.ktEdit || S.ktMonth !== m || JSON.stringify(r) === JSON.stringify(S.kt)) { return; } S.kt = r; render(); }).catch(function () {});
+  }, 60000);
   function ktDays(m) { var y = +m.slice(0, 4), mo = +m.slice(5, 7), n = new Date(y, mo, 0).getDate(), out = []; for (var d = 1; d <= n; d++) { out.push(m + '-' + pad(d)); } return out; }
   function recHtml() {
     var m = S.ktMonth, kt = S.kt && S.kt.month === m ? S.kt : null, recs = kt ? kt.recs : {}, t = today();
-    var y = +m.slice(0, 4), mo = +m.slice(5, 7), cnt = Object.keys(recs).length;
+    var y = +m.slice(0, 4), mo = +m.slice(5, 7), cnt = Object.keys(recs).filter(function (d) { return ktDone(recs[d]); }).length;
     var prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
     var h = '<div class="hph"><div class="hpm">📋 記録</div><button type="button" class="hpx" data-rec="close">閉じる ✕</button></div>' +
       '<div class="rkd"><button type="button" class="on">🧊 鶏もも解凍記録</button></div>' +
@@ -1903,35 +1965,51 @@
     var expd = kt && kt.exported;
     h += '<div class="rxl">' + (expd ? '✅ エクセルに書き出し済み（' + esc(expd.at) + '）' + (expd.file ? '<br><small>' + esc(expd.file) + '</small>' : '') :
       m < t.slice(0, 7) ? '⏳ この月は終わりました。パソコンが自動でエクセルに書き出します' : '📄 1か月分終わったら、翌月1日にパソコンが自動でエクセルに書き出します') + '</div>';
-    if (m === t.slice(0, 7)) { h += '<button type="button" class="btn rtd" data-ktd="' + t + '">' + (recs[t] ? '✎ 今日（' + md(t) + '）の記録を直す' : '＋ 今日（' + md(t) + '）の記録を入れる') + '</button>'; }
+    // 今日のボタン：まだ誰も入れていない→記録を始める／途中保存あり→○○さんが記録中／入力完了→直す
+    if (m === t.slice(0, 7)) {
+      var tr = recs[t], busy = tr && tr.draft;
+      h += '<button type="button" class="btn rtd' + (busy ? ' kbusy' : '') + '" data-ktd="' + t + '">' + (busy ? '✎ ' + esc(tr.by || '') + 'さんが記録中<small>続きを入れる ›</small>' : ktDone(tr) ? '✎ 今日（' + md(t) + '）の記録を直す' : '＋ 記録を始める<small>（今日 ' + md(t) + '）</small>') + '</button>';
+    }
     if (!kt) { return h + '<div class="empty">' + (S.ktLoading ? '読み込み中…' : '') + '</div>'; }
     var top = KT_F.filter(function (f) { return !f.g; }), head3 = top.slice(0, 3), tail = top.slice(3);
     var th = function (f, rs) { return '<th' + (rs ? ' rowspan="2"' : '') + (f.k === 'memo' ? ' class="km"' : f.k === 'temps' ? ' class="kx"' : '') + '>' + esc(f.l) + '</th>'; };
-    h += '<div class="ktw"><table class="ktb"><thead><tr><th rowspan="2" class="kd">日</th><th rowspan="2">曜</th>' + head3.map(function (f) { return th(f, 1); }).join('') +
+    var thead = '<thead><tr><th rowspan="2" class="kd">日</th><th rowspan="2">曜</th>' + head3.map(function (f) { return th(f, 1); }).join('') +
       '<th colspan="' + KT_W2.length + '" class="g1">第1作業場</th><th colspan="' + KT_W2.length + '" class="g2">第2作業場</th>' + tail.map(function (f) { return th(f, 1); }).join('') + '</tr><tr>' +
-      KT_F.filter(function (f) { return f.g; }).map(function (f) { return '<th class="' + (f.g === 'w1' ? 'g1' : 'g2') + '">' + esc(f.l) + '</th>'; }).join('') + '</tr></thead><tbody>';
+      KT_F.filter(function (f) { return f.g; }).map(function (f) { return '<th class="' + (f.g === 'w1' ? 'g1' : 'g2') + '">' + esc(f.l) + '</th>'; }).join('') + '</tr></thead>';
+    // 見出しは表の上に別に置いて、CSS で上のバーの下に止める（.kth）。表の中の見出しは列の幅を決めるためだけに置いて隠す
+    h += '<div class="ktbox"><div class="kth" aria-hidden="true"><table class="ktb kthc"><colgroup></colgroup>' + thead + '</table></div>' +
+      '<div class="ktw"><table class="ktb ktbd">' + thead + '<tbody>';
     ktDays(m).forEach(function (d) {
-      var r = recs[d], wd = wday(d), fut = d > t;
-      h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日</th><td>' + WD[wd] + '</td>' +
+      // 表に出すのは「入力完了」した記録だけ（記録中は日付の横に印だけ）
+      var r0 = recs[d], r = ktDone(r0) ? r0 : null, wd = wday(d), fut = d > t;
+      h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日' + (r0 && r0.draft ? '<small class="kdr">記録中</small>' : '') + '</th><td>' + WD[wd] + '</td>' +
         KT_F.map(function (f) { return '<td class="' + (f.g ? (f.g === 'w1' ? 'g1' : 'g2') : f.k === 'memo' ? 'km' : f.k === 'temps' ? 'kx' : '') + '">' + (r ? ktShow(f, ktGetV(r, f.k)) : '') + '</td>'; }).join('') + '</tr>';
     });
-    h += '</tbody></table></div><div class="note">行を押すと、その日の記録を入れたり直したりできます（行の日付＝カットした日。前日解凍終了時間はその前の日の時間です）。</div>';
+    h += '</tbody></table></div></div><div class="note">行を押すと、その日の記録を入れたり直したりできます（行の日付＝カットした日。前日解凍終了時間はその前の日の時間です）。</div>';
     return h + ktConfHtml();
   }
   // 表の見出し（2段）を、ページを下にスクロールしても上のバーの下に残す
-  //  表の中だけ縦にスクロールさせると、iPhone でページが動かなくなる（指が表の上だと表だけが動く）ため、
-  //  スクロールはページ1つにして、見出しのほうを下にずらして付いてこさせる（横スクロールと日の列の固定はそのまま）
-  var ktStickRaf = 0;
+  //  ・縦：見出しの表（.kth）を position: sticky で止める（ブラウザが動かすので、パソコンでもスマホでもガタつかない）
+  //  ・横：表（.ktw）を横に動かしたら、見出しも同じだけ動かす
+  //  ・列の幅は表の1行目に合わせる（colgroup）。表の中の見出しは上に隠す
   function ktStick() {
-    var w = document.querySelector('.ktw'), hd = w && w.querySelector('thead'); if (!hd) { return; }
-    var tp = document.querySelector('.top'), barB = tp ? tp.getBoundingClientRect().bottom : 0;
-    var r = w.getBoundingClientRect(), hh = hd.getBoundingClientRect().height;
-    var dy = Math.max(0, Math.min(barB - r.top, r.height - hh - 4));
-    var v = dy > 0 ? 'translateY(' + dy + 'px)' : '';
-    [].forEach.call(hd.querySelectorAll('th'), function (th) { if (th.style.transform !== v) { th.style.transform = v; } });
-    hd.classList.toggle('kfl', dy > 0);
+    var box = document.querySelector('.ktbox'); if (!box) { return; }
+    var hw = box.querySelector('.kth'), ht = hw.querySelector('table'), w = box.querySelector('.ktw'), bt = w.querySelector('table'), r0 = bt.querySelector('tbody tr');
+    if (!r0) { return; }
+    var tp = document.querySelector('.top'); box.style.setProperty('--ktop', (tp ? tp.offsetHeight : 0) + 'px');
+    bt.style.marginTop = '';
+    // パソコンは画面全体を拡大（#app の zoom）しているので、測った大きさを拡大率で割ってから使う
+    var z = 1; for (var el = box; el; el = el.parentElement) { var zz = parseFloat(getComputedStyle(el).zoom); if (zz > 0) { z *= zz; } }
+    ht.querySelector('colgroup').innerHTML = [].map.call(r0.children, function (c) { return '<col style="width:' + c.getBoundingClientRect().width / z + 'px">'; }).join('');
+    ht.style.width = bt.getBoundingClientRect().width / z + 'px';
+    bt.style.marginTop = -bt.querySelector('thead').getBoundingClientRect().height / z + 'px';
+    hw.scrollLeft = w.scrollLeft;
+    if (!w._kts) {
+      w._kts = 1;
+      // 表 → 見出しの一方向だけ（両方から合わせ合うと、遅れて届いた方で見出しがずれることがある）
+      w.addEventListener('scroll', function () { hw.scrollLeft = w.scrollLeft; }, { passive: true });
+    }
   }
-  window.addEventListener('scroll', function () { if (S.screen !== 'rec' || ktStickRaf) { return; } ktStickRaf = requestAnimationFrame(function () { ktStickRaf = 0; ktStick(); }); }, { passive: true });
   window.addEventListener('resize', function () { if (S.screen === 'rec') { ktStick(); } });
   // ⚙ 入力の設定（表の下）：固定の内容・自動入力・必須
   function ktCtl(f, val, attr) {
@@ -1947,7 +2025,7 @@
     var open = S.ktConfOpen, pl = S.ktConf.place || {};
     var h = '<div class="sec kcf"><button type="button" class="kcfh" data-ktc="toggle"><b>⚙ 入力の設定</b><small>固定の内容・自動入力・必須（全員共通）</small><span>' + (open ? '▲' : '▼') + '</span></button>';
     if (!open) { return h + '</div>'; }
-    h += '<div class="kcfn">「自動」にした項目は、記録を入れるときに固定の内容が最初から入ります（青）。「必須」の項目が空だと保存できません（オレンジ）。</div>' +
+    h += '<div class="kcfn">「自動」にした項目は、記録を入れるときに固定の内容が最初から入ります（青）。手で変えて記録すると、その内容が次から自動で入ります。「必須」の項目が空だと保存できません（オレンジ）。</div>' +
       '<div class="kcft"><div class="kcr kch"><span>項目</span><span>固定の内容</span><span>自動</span><span>必須</span></div>';
     var lastG = '';
     KT_F.forEach(function (f) {
@@ -1981,13 +2059,14 @@
   // 1日分を入れる窓
   function ktEdit(d) {
     var recs = (S.kt && S.kt.recs) || {}, r = recs[d], v = {}, autos = {};
-    if (r) { v = JSON.parse(JSON.stringify(r)); delete v.at; delete v.by; }
+    if (r) { v = JSON.parse(JSON.stringify(r)); delete v.at; delete v.by; delete v.draft; }
     // 前の日に「今日の解凍終了時間」を入れると、この日の記録は前日解凍終了時間だけ入った形でできる → まだ入れていない扱い（自動入力する）
     var bare = !r || KT_F.every(function (f) { return f.k === 'prevEnd' || f.k === 'temps' || ktEmpty(f, v); });
     if (bare) { KT_F.forEach(function (f) { var c = ktConf(f.k); if (c.auto && c.fix != null && c.fix !== '' && f.t !== 'temps') { ktSetV(v, f.k, c.fix); autos[f.k] = 1; } }); }
     // 今日の解凍終了時間＝翌日の記録の前日解凍終了時間（月末なら翌月1日の分をサーバーから）
     var nd = addDays(d, 1), end = nd.slice(0, 7) === d.slice(0, 7) ? ktGetV(recs[nd] || {}, 'prevEnd') : ((S.kt && S.kt.nextEnd) || '');
-    S.ktEdit = { d: d, v: v, autos: autos, isNew: bare, end: end };
+    // draft＝まだ「入力完了」していない（途中保存は記録中の印つきで送る。完了した記録を直すときは印なし）
+    S.ktEdit = { d: d, v: v, autos: autos, isNew: bare, end: end, draft: bare || !!(r && r.draft), st: r && r.draft ? '途中まで保存されています（' + esc(r.by || '') + 'さん ' + esc(String(r.at || '').slice(-5)) + '）' : '' };
     ktDraw();
     // 外気温：前日解凍終了時間があって、まだ取っていない（または時刻が変わった）ときは取る
     var pe = ktGetV(v, 'prevEnd'), tp = v.temps || [];
@@ -2015,7 +2094,8 @@
       ['w1', 'w2'].map(function (g) { return '<div class="kwg"><div class="kwt">' + KT_G[g] + '</div>' + KT_F.filter(function (f) { return f.g === g; }).map(row).join('') + '</div>'; }).join('') +
       top.slice(3).map(row).join('') +
       (msg ? '<div class="kerr">' + esc(msg) + '</div>' : '') +
-      '<div class="b2 kdb"><button type="button" data-kt="cancel">やめる</button><button type="button" class="ok" data-kt="save">入力完了</button></div></div></div>';
+      '<div class="ksv" id="ksv">' + (e.st || '入れた内容はその都度、自動で保存されます。全部入れたら「入力完了」を押してください（表に入ります）') + '</div>' +
+      '<div class="b2 kdb"><button type="button" data-kt="cancel">閉じる</button><button type="button" class="ok" data-kt="save">入力完了</button></div></div></div>';
     var nm = document.querySelector('#layer .mask');
     if (nm && keepY > 0) { nm.scrollTop = keepY; }
     if (keepF) { var nf = document.querySelector('.ktdlg ' + keepF); if (nf) { try { nf.focus({ preventScroll: true }); } catch (x) {} } }
@@ -2028,6 +2108,38 @@
     ktSetV(e.v, k, v); delete e.autos[k];
     var r = el.closest('.kr'); if (r) { r.classList.remove('kauto', 'kmiss'); var b = r.querySelector('.ba'); if (b) { b.remove(); } }
     if (k === 'prevEnd' && ktConf('temps').auto) { ktFetchTemps(); }
+    ktDirty();
+  }
+  // 途中保存：入れるたびに少し待ってから送る（記録中の印つき）。送るのは順番に（後から送った「入力完了」を途中保存で上書きしないように）
+  function ktSaveSt(t) { var e = S.ktEdit; if (e) { e.st = t; } var x = $('ksv'); if (x) { x.textContent = t; } }
+  function ktSend(e, v) {
+    e.p = (e.p || Promise.resolve()).catch(function () {}).then(function () { return api('kaitouSet', [S.key, e.d, v, S.name, e.end || '']); })
+      .then(function (r) {
+        // ホームの「今日の作業」の記録の行も、すぐ合わせる（記録中の名前・入力完了のチェック。サーバーにも付いている）
+        var rr = r && r.recs && r.recs[e.d];
+        if (S.data && e.d === today()) {
+          S.data.kt = { date: e.d, st: ktDone(rr) ? 'done' : rr && rr.draft ? 'draft' : '', by: rr ? (rr.by || S.name) : '' };
+          if (S.data.kt.st === 'done') { var ck = checkKey(e.d, 'rec', REC_ITEMS[0]); if (!S.data.checks[ck]) { var n = new Date(); S.data.checks[ck] = { t: (n.getMonth() + 1) + '/' + n.getDate() + ' ' + pad(n.getHours()) + ':' + pad(n.getMinutes()), n: S.name }; } }
+        }
+        return r;
+      });
+    return e.p;
+  }
+  function ktDirty() {
+    var e = S.ktEdit; if (!e) { return; }
+    e.touched = true; clearTimeout(e.svT); ktSaveSt('保存しています…');
+    e.svT = setTimeout(ktAuto, 700);
+  }
+  function ktAuto() {
+    var e = S.ktEdit; if (!e || !e.touched) { return; }
+    clearTimeout(e.svT); e.svT = 0;
+    var v = JSON.parse(JSON.stringify(e.v));
+    ['w1', 'w2'].forEach(function (g) { if (!String(ktGetV(v, g + '.ht')).trim()) { ktSetV(v, g + '.timer', ''); } });
+    if (e.draft) { v.draft = '1'; }
+    ktSend(e, v).then(function (r) {
+      S.kt = r; if (S.screen === 'rec') { render(); }
+      if (S.ktEdit === e && !e.svT) { var n = new Date(); ktSaveSt('✓ 途中まで保存しました（' + pad(n.getHours()) + ':' + pad(n.getMinutes()) + '）' + (e.draft ? '　全部入れたら「入力完了」を押してください' : '')); }
+    }).catch(function () { if (S.ktEdit === e) { ktSaveSt('⚠ 保存できませんでした。電波を確認してください（もう一度入れ直すと送ります）'); } });
   }
   function ktFetchTemps() {
     var e = S.ktEdit; if (!e) { return; }
@@ -2038,13 +2150,14 @@
       var b = document.querySelector('.ktdlg .ktmp'); if (!b) { return; }
       b.innerHTML = ktTmpInner(e.v.temps) + (x ? '' : '<div class="kerr">外気温を取れませんでした（前日解凍終了時間と地点を確かめてください）</div>');
       var r = b.closest('.kr'); if (r && x) { r.classList.remove('kmiss'); }
+      if (x && e.touched) { ktDirty(); }
     });
   }
   function ktTmpInner(val) {
     return val && val.length ? val.map(function (x) { return '<span>' + esc(x[0]) + '、' + esc(x[1]) + '℃</span>'; }).join('') : '<small>' + ((S.ktConf.place || {}).lat ? '前日解凍終了時間を入れると、ネットから自動で入ります' : '表の下の「入力の設定」で地点を決めてください') + '</small>';
   }
   document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktf')) { ktInput(el); } });
-  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktend')) { S.ktEdit.end = el.value; var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); } } });
+  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktend')) { S.ktEdit.end = el.value; var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); } ktDirty(); } });
   // 数の欄：半角にして、決まった桁より多くは打てないようにする
   //  解凍数＝整数3桁まで・扇風機台数＝整数1桁・暖房設定温度＝整数2桁・芯温＝整数2桁＋小数第1位（マイナス可）
   function ktNum(f, v, done) {
@@ -2064,7 +2177,7 @@
     var k = el.getAttribute('data-ktf') || el.getAttribute('data-ktfx'); if (!k) { return; }
     var f = KT_F.filter(function (x) { return x.k === k; })[0];
     if (f && f.t === 'num') { var nv = ktNum(f, el.value, false); if (nv !== el.value) { el.value = nv; } }
-    if (S.ktEdit && el.hasAttribute('data-ktf')) { ktSetV(S.ktEdit.v, k, el.value); }
+    if (S.ktEdit && el.hasAttribute('data-ktf')) { ktSetV(S.ktEdit.v, k, el.value); ktDirty(); }
   });
   function ktSave() {
     var e = S.ktEdit; if (!e) { return; }
@@ -2073,7 +2186,19 @@
     var miss = KT_F.filter(function (f) { return ktConf(f.k).req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, e.v)); });
     if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
     var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
-    api('kaitouSet', [S.key, e.d, e.v, S.name, e.end || '']).then(function (r) { S.kt = r; S.ktEdit = null; $('layer').innerHTML = ''; toast(md(e.d) + 'の解凍記録を保存しました'); render(); })
+    clearTimeout(e.svT); e.svT = 0;
+    var v = JSON.parse(JSON.stringify(e.v)); delete v.draft;   // 記録中の印を外して送る → 表に入る
+    ktSend(e, v).then(function (r) {
+      S.kt = r; S.ktEdit = null; $('layer').innerHTML = '';
+      // 「自動」の項目を手で変えて記録したら、その内容を次からの自動入力にする（空にしただけの時は変えない）
+      var learn = KT_F.filter(function (f) { var c = ktConf(f.k), x = String(ktGetV(v, f.k) || '').trim(); return c.auto && f.t !== 'temps' && f.k !== 'prevEnd' && x !== '' && x !== String(c.fix == null ? '' : c.fix); });
+      if (learn.length && S.ktConf) {
+        S.ktConf.f = S.ktConf.f || {};
+        learn.forEach(function (f) { (S.ktConf.f[f.k] = S.ktConf.f[f.k] || {}).fix = String(ktGetV(v, f.k)).trim(); });
+        ktConfSave('✓ 次から自動で入る内容を変えました：' + learn.map(function (f) { return ktLabel(f) + '＝' + ktGetV(v, f.k); }).join('、'));
+      }
+      toast(md(e.d) + 'の解凍記録を保存しました（表に入りました）' + (learn.length ? '。手で変えた「自動」の項目は次から自動で入ります' : '')); render();
+    })
       .catch(function () { if (btn) { btn.disabled = false; btn.textContent = '入力完了'; } toast('保存できませんでした。電波を確認してください', true); });
   }
   // 設定：固定の内容を変えたら保存
@@ -2142,7 +2267,13 @@
     if (named) { v.innerHTML = nameHtml(S.screen === 'name1'); return; }
     if (S.screen === 'help') { strip.hidden = true; document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.remove('on'); }); v.innerHTML = helpHtml(); return; }
     if (S.screen === 'stock') { strip.hidden = true; v.innerHTML = stockAllHtml(); return; }
-    if (S.screen === 'rec') { strip.hidden = true; v.innerHTML = recHtml(); ktStick(); return; }
+    if (S.screen === 'rec') {
+      // 描き直しても表の横スクロールの位置はそのまま（途中保存や読み直しのたびに左端に戻らないように）
+      var okw = v.querySelector('.ktw'), ksl = okw ? okw.scrollLeft : 0;
+      strip.hidden = true; v.innerHTML = recHtml(); ktStick();
+      var nkw = v.querySelector('.ktw'); if (nkw && ksl) { nkw.scrollLeft = ksl; var nkh = v.querySelector('.kth'); if (nkh) { nkh.scrollLeft = ksl; } }
+      return;
+    }
     if (S.tab === 'min') { store.set('nykMinSeen', minStamp()); document.querySelector('#tabs [data-tab="min"]').classList.remove('dot'); }
     v.innerHTML = S.tab === 'home' ? homeHtml() : S.tab === 'ord' ? (tyIn ? '' : ordLinkHtml()) : S.tab === 'min' ? minHtml() : S.tab === 'cal' ? calHtml() : searchHtml();
   }
@@ -2232,6 +2363,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
+    { id: 'rec-1201', d: '2026-12-01', t: '📋 今日の作業に「記録：鶏もも解凍記録」', s: '作業がある日は毎日入ります。記録中は入れている人の名前が出て、入力完了すると自動でチェックが付きます。18時までに完了していないと通知とホームの赤いお知らせで知らせます' },
     { id: 'rec-1130', d: '2026-11-30', t: '📋 記録（鶏もも解凍記録）', s: '右上の名前の左の「📋 記録」で、肉の解凍の条件（終了時間・パック数・作業場ごとの解凍数・扇風機・暖房・夜中の外気温）を毎日入れられます。1か月分終わると、パソコンが翌月1日にエクセル（肉の解凍記録）へ自動で書き出します' },
     { id: 'push-1128', d: '2026-11-28', t: 'スマホに通知', s: '右上の「👤 名前」→「🔔 通知を受け取る」で、議事録の更新・要発注・天柳事業所の集計（18時以降）・今日の作業の残り・システムの改修をスマホに通知します（iPhoneはホーム画面に追加したアイコンから）' },
     { id: 'kd-1124', d: '2026-11-24', t: '店舗直送の入力', s: '「今日の納品数」の「✎編集」で、からやま各店への直送の数を入れられます', man: 'kd' },
@@ -2294,7 +2426,7 @@
   //  通知の中身はサーバー（push_log）に置き、スマホへは合図だけ届く。sw.js が中身を聞きに行って表示する
   // ============================================================
   var PUSH = { ok: !!(window.NYK_API && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window), reg: null, sub: null, prefs: null, kinds: null, busy: false, msg: '' };
-  var PUSH_KINDS = { min: '議事録の更新', sys: 'システムの改修', ord: '要発注が増えた', ty: '天柳事業所の目方（エクセル未入力）', work: '今日の作業の残り（18時）' };
+  var PUSH_KINDS = { min: '議事録の更新', sys: 'システムの改修', ord: '要発注が増えた', ty: '天柳事業所の目方（エクセル未入力）', work: '今日の作業の残り（18時）', kt: '鶏もも解凍記録が未完了（18時）' };
   function pushNeedHome() { return IOS && !(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); }
   function b64uToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '==='.slice((s.length + 3) % 4); var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); } return u; }
   // sw.js が使う「かぎ」と窓口を渡しておく（sw.js は localStorage を読めないため）
@@ -2415,6 +2547,8 @@
       }
       tyCheck(first);
       if (S.tab !== 'search' || first) { render(); }
+      // 通知（鶏もも解凍記録が未完了）から開いたときは、記録のページへ
+      if (first && /[?&]go=rec\b/.test(location.search) && S.name) { recOpen(); try { history.replaceState(null, '', location.pathname); } catch (x) {} }
       checkUpd(!first);
     }).catch(onErr);
   }
@@ -2428,6 +2562,9 @@
       if (r.tenryu && JSON.stringify(r.tenryu) !== JSON.stringify(S.data.tenryu || {})) { S.data.tenryu = r.tenryu; kc = true; }
       if (r.direct && JSON.stringify(r.direct) !== JSON.stringify(S.data.direct || {})) { S.data.direct = r.direct; kc = true; }
       if (ch) { S.data.checks = r.checks; } if (kc) { S.data.karaage = r.karaage; }
+      // 今日の鶏もも解凍記録（記録中の人・完了）が変わった時と、18時をまたいだ時（ホームの赤いお知らせ）も描き直す
+      if (r.kt && JSON.stringify(r.kt) !== JSON.stringify(S.data.kt || {})) { S.data.kt = r.kt; kc = true; }
+      var late = new Date().getHours() >= 18; if (late !== S.ktLate) { S.ktLate = late; kc = true; }
       if ((ch || kc) && S.tab !== 'search' && !S.screen && !S.kgEdit && !S.tyEdit && !S.kdEdit && !S.mvEdit) { render(); }
     }).catch(function () { toast('つながりません。電波を確認してください', true); });
   }
@@ -2478,9 +2615,32 @@
   }
   document.addEventListener('input', kdInput);
   document.addEventListener('change', kdInput);
+  // 鶏もも解凍記録の表の行を押したら、その日の入力の窓を開く
+  //  押している間に表が描き直される（途中保存・1分ごとの読み直し）と click が届かないことがあるので、
+  //  押した行の「日付」で覚えて、指を離したときに同じ日付・ほとんど動いていなければ開く（横スクロールした時は開かない）
+  var ktTap = null;
+  document.addEventListener('pointerdown', function (ev) {
+    var tr = S.screen === 'rec' && !S.ktEdit && ev.target.closest && ev.target.closest('tr[data-ktd]');
+    ktTap = tr ? { d: tr.getAttribute('data-ktd'), x: ev.clientX, y: ev.clientY, t: Date.now() } : null;
+  }, true);
+  document.addEventListener('pointercancel', function () { ktTap = null; }, true);
+  document.addEventListener('pointerup', function (ev) {
+    var tp = ktTap; ktTap = null; if (!tp || S.screen !== 'rec' || S.ktEdit) { return; }
+    if (Math.abs(ev.clientX - tp.x) > 12 || Math.abs(ev.clientY - tp.y) > 12 || Date.now() - tp.t > 1500) { return; }
+    var tr = document.elementFromPoint(ev.clientX, ev.clientY); tr = tr && tr.closest && tr.closest('tr[data-ktd]');
+    if (tr && tr.getAttribute('data-ktd') === tp.d) { ev.preventDefault(); ktTapAt = Date.now(); ktEdit(tp.d); }
+  }, true);
+  // 開いた直後に続けて届く click は捨てる（開いた窓のボタンを押したことにならないように）
+  var ktTapAt = 0;
+  document.addEventListener('click', function (ev) { if (ktTapAt && Date.now() - ktTapAt < 600) { ktTapAt = 0; ev.stopPropagation(); ev.preventDefault(); } }, true);
+  // アプリを開いたまま通知を押したとき（sw.js が知らせてくる）：記録のページへ
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', function (ev) { if (ev.data && ev.data.nykGo === 'rec' && S.data && S.name) { recOpen(); window.scrollTo(0, 0); } });
+  }
   document.addEventListener('click', function (ev) {
-    var ktr = S.screen === 'rec' && ev.target.closest && ev.target.closest('tr[data-ktd]');
-    if (ktr) { ktEdit(ktr.getAttribute('data-ktd')); return; }
+    if (S.screen === 'rec' && ev.target.closest && ev.target.closest('tr[data-ktd]')) { return; }   // 表の行は下の pointerup で開く
+    // 今日の作業の「記録」の行・ホームの赤いお知らせ → 記録のページ（チェックの四角を押したときは除く）
+    if (ev.target.closest && ev.target.closest('[data-gorec]') && !ev.target.closest('.cb')) { recOpen(); window.scrollTo(0, 0); return; }
     var b = ev.target.closest('button');
     if (!b && S.data && !ev.target.closest('.tyin')) { var sb = ev.target.closest('[data-stock]'); if (sb) { var sn0 = sb.getAttribute('data-stock'); S.stockOpen = S.stockOpen === sn0 ? '' : sn0; render(); return; } }
     if (!b && ev.target.classList && ev.target.classList.contains('mnimg')) { ev.target.classList.toggle('zm'); return; }
@@ -2505,8 +2665,8 @@
     if (b.hasAttribute('data-ktm')) { S.ktMonth = b.getAttribute('data-ktm'); S.kt = null; render(); recLoad(); return; }
     if (b.hasAttribute('data-ktd')) { ktEdit(b.getAttribute('data-ktd')); return; }
     if (b.hasAttribute('data-ktneg') && S.ktEdit) { var nk = b.getAttribute('data-ktneg'), ni = document.querySelector('[data-ktf="' + nk + '"]'); if (ni) { ni.value = /^-/.test(ni.value) ? ni.value.slice(1) : '-' + (ni.value || ''); ktInput(ni); } return; }
-    if (b.hasAttribute('data-ktg') && S.ktEdit) { var gk = b.getAttribute('data-ktg'), gv = b.getAttribute('data-v'), gon = !b.classList.contains('on'); ktSetV(S.ktEdit.v, gk, gon ? gv : ''); delete S.ktEdit.autos[gk]; ktDraw(); return; }
-    if (b.hasAttribute('data-kt')) { var ka = b.getAttribute('data-kt'); if (ka === 'cancel') { S.ktEdit = null; $('layer').innerHTML = ''; } else if (ka === 'save') { ktSave(); } else if (ka === 'temps') { ktFetchTemps(); } return; }
+    if (b.hasAttribute('data-ktg') && S.ktEdit) { var gk = b.getAttribute('data-ktg'), gv = b.getAttribute('data-v'), gon = !b.classList.contains('on'); ktSetV(S.ktEdit.v, gk, gon ? gv : ''); delete S.ktEdit.autos[gk]; ktDraw(); ktDirty(); return; }
+    if (b.hasAttribute('data-kt')) { var ka = b.getAttribute('data-kt'); if (ka === 'cancel') { if (S.ktEdit && S.ktEdit.svT) { ktAuto(); } S.ktEdit = null; $('layer').innerHTML = ''; } else if (ka === 'save') { ktSave(); } else if (ka === 'temps') { ktFetchTemps(); } return; }
     if (b.hasAttribute('data-ktc')) { var kc = b.getAttribute('data-ktc'); if (kc === 'toggle') { S.ktConfOpen = !S.ktConfOpen; render(); } else if (kc === 'place') { ktPlace(); } return; }
     if (b.hasAttribute('data-ktsw')) { var sk = b.getAttribute('data-k'), sw = b.getAttribute('data-ktsw'); S.ktConf.f = S.ktConf.f || {}; var cf = S.ktConf.f[sk] = S.ktConf.f[sk] || {}; cf[sw] = !cf[sw]; ktConfSave(); return; }
     if (b.hasAttribute('data-sa')) { var sa = b.getAttribute('data-sa'); if (sa === 'open') { stockAllOpen(b.getAttribute('data-n')); } else if (sa === 'close') { S.screen = ''; render(); window.scrollTo(0, 0); } else if (sa === 'xlsx') { stockAllXlsx(); } return; }
@@ -2568,7 +2728,13 @@
       return;
     }
     if (b.hasAttribute('data-stock')) { var sn = b.getAttribute('data-stock'); S.stockOpen = S.stockOpen === sn ? '' : sn; render(); return; }
-    if (b.hasAttribute('data-key')) { toggleCheck(b.getAttribute('data-key')); return; }
+    if (b.hasAttribute('data-key')) {
+      // 記録の行のチェックは、記録を入力完了すると自動で付く（完了していない時は押せないことを知らせる）
+      var bk = b.getAttribute('data-key');
+      if (bk.indexOf('|rec|') > 0 && !isDone(bk)) { recCbMsg(); return; }
+      toggleCheck(bk); return;
+    }
+    if (b.hasAttribute('data-rcm')) { $('layer').innerHTML = ''; if (b.getAttribute('data-rcm') === 'go') { recOpen(); window.scrollTo(0, 0); } return; }
     if (b.hasAttribute('data-open')) { var id = b.getAttribute('data-open'); S.open = S.open === id ? '' : id; render(); return; }
     if (b.hasAttribute('data-min')) { var m = b.getAttribute('data-min'); if (m) { S.minDate = m; render(); window.scrollTo(0, 0); } return; }
     if (b.hasAttribute('data-cal')) { go('cal', b.getAttribute('data-cal')); return; }

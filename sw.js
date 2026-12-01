@@ -38,7 +38,9 @@ self.addEventListener('notificationclick', function (e) {
   e.waitUntil(setBadge(0));
   const url = new URL((e.notification.data && e.notification.data.url) || 'info.html', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ws) {
-    for (const w of ws) { if (w.url.indexOf('info.html') >= 0 && 'focus' in w) { return w.focus(); } }
+    // 通知の開く場所に ?go=rec などが付いていたら、開いているアプリにも伝える（鶏もも解凍記録のページへ）
+    const go = new URL(url).searchParams.get('go');
+    for (const w of ws) { if (w.url.indexOf('info.html') >= 0 && 'focus' in w) { if (go) { w.postMessage({ nykGo: go }); } return w.focus(); } }
     return clients.openWindow(url);
   }));
 });
