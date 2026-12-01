@@ -50,7 +50,7 @@ self.addEventListener('fetch', function (e) {
   const r = e.request;
   if (r.method !== 'GET' || r.mode !== 'navigate') { return; }
   const u = new URL(r.url);
-  if (u.origin !== self.location.origin || !/\/info\.html$/.test(u.pathname)) { return; }
+  if (u.origin !== self.location.origin || !/\/(info|tenryu)\.html$/.test(u.pathname)) { return; }   // 注文タブの中の天柳事業所管理も
   e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(function () { return fetch(r); }));
 });
 self.addEventListener('install', function () { self.skipWaiting(); });

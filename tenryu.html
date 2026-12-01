@@ -547,8 +547,8 @@ function loadDates(){
     if (SEL.length > 1) { var s0 = SEL.slice().sort(); SEL = win.filter(function(d){ return d >= s0[0] && d <= s0[s0.length-1]; }); }
     if (!SEL.length) {
       // 明日から順に、行がある最初の日
-      var has = win.filter(function(d){ return countOf(d) > 0; });
-      SEL = [has.length ? has[0] : win[0]];
+      var fw = futDates(), has = fw.filter(function(d){ return countOf(d) > 0; });
+      SEL = [has.length ? has[0] : (fw[0] || win[0])];
     }
     renderDates();
     // 前に選んだ日があり行もあれば、最初からたたんでおく
@@ -558,9 +558,12 @@ function loadDates(){
 }
 // 表示する納品日：明日から順に3日分。土日は納品が無いので飛ばす（ファイルに土日の行がある時だけ出す）
 var TODAY = '';
+// 集計できる納品日：明日から3日分。今日の納品分（＝昨日集計する分）も注文があれば先頭に出す（昨日のうちに終わらなかった時に続きをできるように）
+function futDates(){ var t = TODAY || isoToday(); return windowDates().filter(function(d){ return d > t; }); }
 function windowDates(){
   var t = TODAY || isoToday(), out = [];
-  for (var n = 1; n <= 10 && out.length < 3; n++) {
+  if (countOf(t) > 0) { out.push(t); }
+  for (var n = 1; n <= 10 && out.length < (countOf(t) > 0 ? 4 : 3); n++) {
     var d = addDays(t, n), wd = new Date(d+'T00:00:00').getDay();
     if ((wd !== 0 && wd !== 6) || countOf(d) > 0) { out.push(d); }
   }
@@ -575,9 +578,9 @@ function renderDates(){
   if (!win.length) { $('dates').innerHTML = ''; return; }
   var from = s.length ? s[0] : win[0], to = s.length ? s[s.length-1] : from;
   TMODE = s.length > 1 ? 'both' : 'one'; renderMode();
-  var lab = function(d){ var fin = DATA[d] && DATA[d].marks && DATA[d].marks._fin; return chipLab(d) + (countOf(d) ? '' : '・なし') + (fin ? ' ✓' : ''); };
+  var lab = function(d){ var fin = DATA[d] && DATA[d].marks && DATA[d].marks._fin; return chipLab(d) + (d === (TODAY || isoToday()) ? '・今日納品' : '') + (countOf(d) ? '' : '・なし') + (fin ? ' ✓' : ''); };
   var opt = function(v){ return win.map(function(d){ return '<option value="'+d+'"'+(d === v ? ' selected' : '')+'>'+lab(d)+'</option>'; }).join(''); };
-  var q1 = s.length === 1 && s[0] === win[0], q2 = win.length > 1 && s.length === 2 && s[0] === win[0] && s[1] === win[1];
+  var fw = futDates(), q1 = s.length === 1 && s[0] === fw[0], q2 = fw.length > 1 && s.length === 2 && s[0] === fw[0] && s[1] === fw[1];
   var el = $('dates'); el.className = 'rsel';
   el.innerHTML = '<span class="qk"><button data-q="1" class="'+(q1?'on':'')+'">明日</button><button data-q="2" class="'+(q2?'on':'')+'">2日分</button></span>'
     + '<span class="rng"><select id="tFrom">'+opt(from)+'</select> ～ <select id="tTo">'+opt(to)+'</select> まで</span>'
@@ -585,7 +588,7 @@ function renderDates(){
   $('tFrom').onchange = function(){ var f = this.value, t = $('tTo').value; setRange(f, t < f ? f : t); };
   $('tTo').onchange = function(){ var t = this.value, f = $('tFrom').value; setRange(f > t ? t : f, t); };
   $('dq').innerHTML = el.querySelector('.qk').innerHTML;
-  [].forEach.call(document.querySelectorAll('#dates [data-q], #dq [data-q]'), function(b){ b.onclick = function(){ setRange(win[0], win[Math.min(win.length, +b.getAttribute('data-q')) - 1]); }; });
+  [].forEach.call(document.querySelectorAll('#dates [data-q], #dq [data-q]'), function(b){ b.onclick = function(){ setRange(fw[0], fw[Math.min(fw.length, +b.getAttribute('data-q')) - 1]); }; });   // 明日・2日分は明日からの日
   if ($('topCard').classList.contains('mini')) { renderTopSum(); }
 }
 function setRange(f, t){

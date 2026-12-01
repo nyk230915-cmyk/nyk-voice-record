@@ -911,7 +911,7 @@
   }
   // 📋 記録：作業がある日は、今日の作業に毎日「記録」が入る（今日と先の日だけ。ほかの記録を足すときは REC_ITEMS と 記録.js の KAITOU_ITEM に）
   var REC_ITEMS = ['鶏もも解凍記録'], REC_FROM = '2026-12-01';
-  function recItems(d) { return d < REC_FROM || d < today() || !workOf(d).length ? [] : REC_ITEMS.map(function (s) { return { t: 'rec', s: s }; }); }
+  function recItems(d, past) { return d < REC_FROM || (!past && d < today()) || !workOf(d).length ? [] : REC_ITEMS.map(function (s) { return { t: 'rec', s: s }; }); }
   // その日の予定（カレンダー＋記録）を 作業→納品→仕入→記録→メモ の順に
   function dayItems(d) {
     return (S.cal.days[d] || []).concat(recItems(d)).map(function (x, j) { return { x: x, j: j }; })
@@ -929,6 +929,53 @@
     $('layer').innerHTML = '<div class="mask"><div class="kdw ktdlg"><div class="kgtt"><b>🧊 鶏もも解凍記録</b><button type="button" class="x" data-rcm="x" aria-label="閉じる">✕</button></div>' +
       '<p class="rcm">この行のチェックは、<b>記録を完了しないと押せません</b>。<br>記録のページで必須の項目を全部入れて「入力完了」を押すと、<b>自動でチェックが付きます</b>。</p>' +
       '<div class="b2 kdb"><button type="button" data-rcm="x">閉じる</button><button type="button" class="ok" data-rcm="go">記録を開く</button></div></div></div>';
+  }
+  // 天柳事業所の作業の行（「天柳事業所：なし」「休み」は除く）：集計がエクセルに入力できたら自動でチェック（パソコンの tenryu-writeback.js → サーバー）
+  // 注文タブの中（天柳事業所 管理のページ）で「集計」を開く（ページが読み込まれるまで少し待つ）
+  function openTally() {
+    var n = 0, t = setInterval(function () {
+      n++; var f = document.querySelector('iframe'), d = null; try { d = f && f.contentDocument; } catch (x) {}
+      var b = d && d.querySelector('#vtabs [data-v=tally]'); if (b) { b.click(); clearInterval(t); tallyDate(f, S.tyOpenDate); } else if (n > 40) { clearInterval(t); }
+    }, 250);
+  }
+  // 集計で、指定の納品日（前の日の分＝今日の納品分）を選ぶ（日付の一覧が読み込まれるまで少し待つ）
+  function tallyDate(f, d) {
+    if (!d) { return; }
+    var n = 0, t = setInterval(function () {
+      n++; var w = null, sel = null; try { w = f.contentWindow; sel = f.contentDocument.getElementById('tFrom'); } catch (x) {}
+      var ok = sel && [].some.call(sel.options, function (o) { return o.value === d; });
+      if (ok && w && w.setRange) { w.setRange(d, d); clearInterval(t); } else if (n > 40) { clearInterval(t); }
+    }, 250);
+  }
+  function isTyWork(s) { return /天柳事業所/.test(s) && !/なし|休み/.test(s); }
+  // past=true：昨日の残りに移った天柳事業所（その集計は今日の納品分。集計表はその日を選んで開く）
+  function tyCbMsg(past) {
+    S.tyOpenDate = past ? today() : '';
+    $('layer').innerHTML = '<div class="mask"><div class="kdw ktdlg"><div class="kgtt"><b>🏢 天柳事業所' + (past ? '（前の日の分）' : '') + '</b><button type="button" class="x" data-rcm="x" aria-label="閉じる">✕</button></div>' +
+      '<p class="rcm">この行のチェックは、<b>集計表の目方がエクセル（天柳事業所 管理）に入力できるまで付けられません</b>。<br>' +
+      (past ? 'この分の集計は<b>今日（' + md(today()) + '）納品分</b>です。集計表で今日の納品分を開いて、' : '集計で') + 'すべての行を完了して「全て完了」を押すと、パソコンが1分ほどでエクセルに入力し、<b>自動でチェックが付きます</b>。</p>' +
+      '<div class="b2 kdb"><button type="button" data-rcm="x">閉じる</button>' + (window.NYK_API ? '<button type="button" class="ok" data-rcm="ty">集計表を開く</button>' : '') + '</div></div></div>';
+  }
+  // 18時を過ぎて、今日の作業にチェックが付いていない項目がある時は、ホームの一番上（天柳事業所 目方未入力の上）に赤で出す（全部付くまで）
+  function workLeftItems() {
+    var t = today(), out = [];
+    workOf(t).forEach(function (it) { if (!isDone(checkKey(t, 'work', it.t))) { out.push(it.t); } });
+    dayItems(t).forEach(function (x) { if (x.t !== 'work' && x.t !== 'off' && !isDone(checkKey(t, x.t, x.s))) { out.push((LABEL[x.t] ? LABEL[x.t] + '：' : '') + x.s); } });
+    return out;
+  }
+  function workLeftBannerHtml() {
+    if (new Date().getHours() < 18) { return ''; }
+    var left = workLeftItems(); if (!left.length) { return ''; }
+    return alertRow('wl', 't1', '🏭', '今日の作業 未完了', left.length, left[0].replace(/^([①-⑳❓]|\d+[.．、])\s*/, '') + (left.length > 1 ? ' ほか' : ''),
+      left.map(function (s) { return '<div class="dl"><span>' + esc(s) + '</span></div>'; }).join('') + '<button type="button" class="link" data-golist="1">今日の作業を見る ›</button>');
+  }
+  // 前の作業日（昨日など）にチェックが付いていない項目がある時は、次の日も一番上に赤で出したまま（全部付くまで）
+  function prevLeftBannerHtml() {
+    var left = leftovers(); if (!left.length) { return ''; }
+    var ld = left[0].d, lab = ld === addDays(today(), -1) ? '昨日' : '前回（' + md(ld) + '）';
+    var txt = left.map(function (x) { return x.it ? x.it.t : (LABEL[x.x.t] ? LABEL[x.x.t] + '：' : '') + x.x.s; });
+    return alertRow('yl', 't1', '⏪', lab + 'の作業 未完了', left.length, txt[0].replace(/^([①-⑳❓]|\d+[.．、])\s*/, '') + (left.length > 1 ? ' ほか' : ''),
+      txt.map(function (s) { return '<div class="dl"><span>' + esc(s) + '</span></div>'; }).join('') + '<button type="button" class="link" data-goleft="1">' + lab + 'の残りを見る ›</button>');
   }
   // 18時を過ぎても今日の鶏もも解凍記録が入力完了していない時は、ホームの一番上に赤で出す（押すと記録のページ）
   function ktBannerHtml() {
@@ -1035,7 +1082,9 @@
   }
   function homeHtml() {
     var t = today(), c = S.cal, h = '<div class="dayhead">' + mdLong(t) + ' <span class="badge">今日</span></div>' + pushInviteHtml();
-    // 上の行（天柳事業所 目方未入力 → 要確認 → 要発注 → 単価未登録）
+    // 上の行（今日の作業 未完了 → 天柳事業所 目方未入力 → 鶏もも解凍記録 → 要確認 → 要発注 → 単価未登録）
+    h += prevLeftBannerHtml();
+    h += workLeftBannerHtml();
     h += tyBannerHtml();
     h += ktBannerHtml();
     var qs = questions();
@@ -1588,6 +1637,8 @@
       if (x.t === 'off' || x.t === 'note' || /解凍/.test(x.s) || seen[k]) { return; }
       seen[k] = 1; out.push({ d: d, k: k, x: x });
     });
+    // 記録（鶏もも解凍記録）も、入力完了していなければ昨日の残りに出す（完了すると自動でチェック）
+    recItems(d, true).forEach(function (x) { var k = checkKey(d, 'rec', x.s); if (!seen[k]) { seen[k] = 1; out.push({ d: d, k: k, x: x }); } });
     return out;
   }
   function prevWorkDay() {
@@ -2308,7 +2359,8 @@
     if (!on) { return; }
     if (!w.querySelector('iframe')) {
       var f = document.createElement('iframe');
-      f.src = 'tenryu.html?in=nyk'; f.title = '天柳事業所管理'; f.setAttribute('allow', 'microphone; autoplay'); f.style.visibility = 'hidden';
+      f.src = 'tenryu.html?in=nyk&v=' + Date.now(); f.title = '天柳事業所管理';   // 毎回ちがう住所で読む（スマホに残った古いページを使わない）
+      f.setAttribute('allow', 'microphone; autoplay'); f.style.visibility = 'hidden';
       f.addEventListener('load', function () {
         // 天柳事業所管理の上の見出し（← NYKインフォメーション・温度記録へ）は中では要らないので隠す
         try { var d = f.contentDocument, st = d.createElement('style'); st.textContent = 'body > header { display: none !important; }' +
@@ -2754,9 +2806,20 @@
       // 記録の行のチェックは、記録を入力完了すると自動で付く（完了していない時は押せないことを知らせる）
       var bk = b.getAttribute('data-key');
       if (bk.indexOf('|rec|') > 0 && !isDone(bk)) { recCbMsg(); return; }
+      // 天柳事業所の作業も、エクセルへの入力が済むと自動で付く（まだの時は付けられない理由と集計表へのボタン）
+      var bm = bk.match(/^d\|(\d{4}-\d{2}-\d{2})\|work\|(.*)$/);
+      // 昨日の残りに移った天柳事業所も同じ（集計で前の日の分も選べる）
+      if (bm && bm[1] <= today() && bm[1] >= addDays(today(), -7) && isTyWork(bm[2]) && !isDone(bk)) { tyCbMsg(bm[1] < today()); return; }
       toggleCheck(bk); return;
     }
-    if (b.hasAttribute('data-rcm')) { $('layer').innerHTML = ''; if (b.getAttribute('data-rcm') === 'go') { recOpen(); window.scrollTo(0, 0); } return; }
+    if (b.hasAttribute('data-rcm')) {
+      $('layer').innerHTML = ''; var rc = b.getAttribute('data-rcm');
+      if (rc === 'go') { recOpen(); window.scrollTo(0, 0); }
+      if (rc === 'ty') { go('ord'); openTally(); }
+      return;
+    }
+    if (b.hasAttribute('data-golist')) { var sc = document.querySelector('.sec:not(.left) .todo, .sec:not(.left) .rrow'); if (sc) { sc.closest('.sec').scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+    if (b.hasAttribute('data-goleft')) { var sl = document.querySelector('.sec.left'); if (sl) { sl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     if (b.hasAttribute('data-open')) { var id = b.getAttribute('data-open'); S.open = S.open === id ? '' : id; render(); return; }
     if (b.hasAttribute('data-min')) { var m = b.getAttribute('data-min'); if (m) { S.minDate = m; render(); window.scrollTo(0, 0); } return; }
     if (b.hasAttribute('data-cal')) { go('cal', b.getAttribute('data-cal')); return; }
@@ -2825,6 +2888,21 @@
       var last = +(sessionStorage.getItem('nykVerAt') || 0); if (Date.now() - last < 60000) { return; }
       try { sessionStorage.setItem('nykVerAt', String(Date.now())); } catch (x) {}
       location.replace(location.pathname + '?v=' + Date.now());
+    }).catch(function () {});
+    tyVerCheck();
+  }
+  // 注文タブの中（天柳事業所 管理 tenryu.html）も、新しい版が出ていたら中だけ読み直す
+  //  （枠は1回作ったら残すので、そのままだとアプリを閉じ切るまで古いページのまま。スマホで新しい機能が出ない原因だった）
+  //  注文タブを見ている最中・中で入力中の時は読み直さない（次に確かめた時に）
+  function tyVerCheck() {
+    var f = document.querySelector('#tyv iframe'); if (!f) { return; }
+    var mine = 0; try { mine = Date.parse(f.contentDocument.lastModified) || 0; } catch (x) { return; }
+    fetch(TY_URL, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
+      var v = Date.parse(r.headers.get('last-modified') || '') || 0;
+      if (!v || !mine || v <= mine + 2000) { return; }
+      var ae = null; try { ae = f.contentDocument.activeElement; } catch (x) {}
+      if ((S.tab === 'ord' && !document.hidden && $('tyv') && !$('tyv').hidden) || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) { return; }
+      f.style.visibility = 'hidden'; f.src = 'tenryu.html?in=nyk&v=' + Date.now();
     }).catch(function () {});
   }
   verCheck(); setInterval(function () { if (!document.hidden) { verCheck(); } }, 5 * 60000);
