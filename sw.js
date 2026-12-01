@@ -44,5 +44,14 @@ self.addEventListener('notificationclick', function (e) {
     return clients.openWindow(url);
   }));
 });
+// アプリのページ（info.html）を開くときは、毎回サーバーに新しい版があるか確かめる（GitHub Pages はスマホに10分持たせるため、改修がすぐ届かない）
+//  変わっていなければ「304」ですぐ返るので遅くならない。電波が無い時はいつも通り（スマホに残っている分）
+self.addEventListener('fetch', function (e) {
+  const r = e.request;
+  if (r.method !== 'GET' || r.mode !== 'navigate') { return; }
+  const u = new URL(r.url);
+  if (u.origin !== self.location.origin || !/\/info\.html$/.test(u.pathname)) { return; }
+  e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(function () { return fetch(r); }));
+});
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });

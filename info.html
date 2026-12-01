@@ -2808,8 +2808,26 @@
   S.hideDone = store.get('nykHideDone') === '1';
 
   if (S.key) { $('view').hidden = false; $('view').innerHTML = '<div class="empty">読み込み中…</div>'; load(); } else { showLock(); }
-  setInterval(poll, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); } });
+  // 20秒ごとに変更を確認（サーバー側で読んだ結果を少しの間取っておくので、軽い）。アプリを開き直した時はすぐ確認
+  setInterval(poll, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); verCheck(); } });
+  // アプリの新しい版（システムの改修）が出ていたら、入力中でない時に自動で読み直す（GitHub Pages 版だけ）
+  //  ページは「Last-Modified」で見分ける。スマホが古いページを10分持ち続けないように、毎回サーバーに確かめる（cache: no-cache）
+  function verCheck() {
+    if (!window.NYK_API || !window.fetch || location.protocol !== 'https:') { return; }
+    var mine = Date.parse(document.lastModified) || 0;   // いま表示しているページの日時（読み込んだときの Last-Modified）
+    fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
+      var v = Date.parse(r.headers.get('last-modified') || '') || 0;
+      if (!v || !mine || v <= mine + 2000) { return; }
+      var busy = S.ktEdit || S.kgEdit || S.tyEdit || S.kdEdit || S.mvEdit || ($('layer') && $('layer').innerHTML) || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+      if (busy) { return; }
+      // 読み直しが続かないように（1分に1回まで）。古いページを持ち続けないよう、毎回ちがう住所で読む
+      var last = +(sessionStorage.getItem('nykVerAt') || 0); if (Date.now() - last < 60000) { return; }
+      try { sessionStorage.setItem('nykVerAt', String(Date.now())); } catch (x) {}
+      location.replace(location.pathname + '?v=' + Date.now());
+    }).catch(function () {});
+  }
+  verCheck(); setInterval(function () { if (!document.hidden) { verCheck(); } }, 5 * 60000);
 })();
 </script>
 </body>
