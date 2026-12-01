@@ -306,6 +306,21 @@ body #plan .msec tr.sz th{white-space:nowrap;max-width:none;position:static}
 #plan .pnote{color:#66788a;font-size:12px;margin-bottom:8px;line-height:1.7}
 #plan .pnote b{color:#2f6f4f}
 #plan .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;box-shadow:0 1px 3px #0002;background:#fff}
+/* 配送：マスを押すと注文の中身（1か所だけ） */
+#plan td.odc{cursor:pointer}
+#plan td.odc:hover{outline:2px solid #9fc2e8;outline-offset:-2px}
+#plan td.odon{outline:3px solid #1f6fd1;outline-offset:-3px;background:#eaf3fc}
+#plan tr.odr>td{padding:0;background:#f4f8fd;border-top:0}
+#plan .odbox{position:sticky;left:0;box-sizing:border-box;padding:10px 12px 12px;text-align:left;white-space:normal}
+#plan .odh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#plan .odh b{font-size:15px;color:#1f3b5c}
+#plan .odh span{font-size:12px;color:#5b6b7b}
+#plan .odx{margin-left:auto;border:0;background:#dfe8f2;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer}
+#plan table.odt{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+#plan table.odt th,#plan table.odt td{border:1px solid #d9e2ec;padding:5px 6px;text-align:center;white-space:nowrap;position:static;min-width:0}
+#plan table.odt th{background:#eef3f8;font-size:12px}
+#plan table.odt td.l{text-align:left;white-space:normal}
+#plan table.odt small{font-size:10px;color:#6b7b8b;margin-left:1px}
 #plan table{border-collapse:separate;border-spacing:0;min-width:100%;font-size:14px}
 #plan thead th{background:#e3ece7;padding:8px 6px;border-bottom:2px solid #b9d3c4;white-space:nowrap;font-size:14px}
 #plan thead th.sum{background:#d4e6db}
@@ -1117,7 +1132,9 @@ function renderPlan(){
           var x = hzNew(); rs[d].forEach(function(r){ hzAdd(x, r); });
           hzMerge(enH, x); hzMerge(dayH[d] = dayH[d] || hzNew(), x); hzMerge(allH, x);
           c += rs[d].length;
-          return hzCell(x);
+          // 押すと、その日のその納品先の注文の中身を、この納品先の行のすぐ下に出す（出すのは1か所だけ）
+          var on = PLAN_DET && PLAN_DET.d === d && PLAN_DET.en === n.en;
+          return hzCell(x).replace(/^<td( class="([^"]*)")?/, function(m0, m1, m2){ return '<td class="' + (m2 || '') + ' odc' + (on ? ' odon' : '') + '" data-od="' + d + '" data-oen="' + esc(n.en) + '"'; });
         }
         if (w >= 1 && w <= 5 && n.wd && n.wd[w-1]) { return '<td class="miss"><span>納品日</span></td>'; }
         return '<td class="z">—</td>';
@@ -1125,6 +1142,7 @@ function renderPlan(){
       var wds = ['月','火','水','木','金'].filter(function(x, i){ return n.wd && n.wd[i]; }).join('・') || '決まりなし';
       h += '<tr><th>'+esc(shortEn(n.en))+'<span class="en-sub">納品日 '+wds+'</span></th>'+tds.join('')
         +hzCell(c ? enH : null, 'sum')+'</tr>';
+      if (PLAN_DET && PLAN_DET.en === n.en && rs[PLAN_DET.d] && rs[PLAN_DET.d].length) { h += odRowHtml(PLAN_DET.d, n.en, rs[PLAN_DET.d], days.length + 2); }
     });
     h += '<tr class="tot"><th>合計</th>'+days.map(function(d){ return hzCell(dayH[d] || hzNew(), '', true, true); }).join('')+hzCell(allH, 'sum', true, true)+'</tr>';
   }
@@ -1134,6 +1152,23 @@ function renderPlan(){
   [].forEach.call($('planTbl').querySelectorAll('.itb'), function(b){ b.onclick = function(){
     var k = b.getAttribute('data-k'); PLAN_OPEN[k] = !PLAN_OPEN[k]; renderPlan();
   }; });
+  // 配送：注文のあるマスを押す → その中身を出す。同じマスをもう一度押す／✕ で閉じる。ほかのマスを押すと入れ替わる
+  [].forEach.call($('planTbl').querySelectorAll('[data-od]'), function(td){ td.onclick = function(){
+    var d = td.getAttribute('data-od'), en = td.getAttribute('data-oen');
+    PLAN_DET = PLAN_DET && PLAN_DET.d === d && PLAN_DET.en === en ? null : { d: d, en: en }; renderPlan();
+  }; });
+  var odx = $('planTbl').querySelector('[data-odx]'); if (odx) { odx.onclick = function(){ PLAN_DET = null; renderPlan(); }; }
+  // 中身の枠は、表を横に動かしても見えている幅に合わせる
+  var odb = $('planTbl').querySelector('.odbox'); if (odb) { odb.style.width = ($('planTbl').clientWidth - 2) + 'px'; }
+}
+var PLAN_DET = null;   // 配送で開いている中身 { d:納品日, en:納品先 }
+function odRowHtml(d, en, rows, span){
+  var tot = pNew(); rows.forEach(function(r){ pAdd(tot, r); });
+  var b = '<div class="odbox"><div class="odh"><b>' + esc(shortEn(en)) + '</b><span>' + planLab(d) + ' 納品・' + rows.length + '件</span><button type="button" class="odx" data-odx="1" aria-label="閉じる">✕</button></div>'
+    + '<table class="odt"><thead><tr><th>品目</th><th>規格</th><th>数量</th><th>枚数</th><th>形態</th><th>個口</th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td class="l">' + esc(r.item || '') + '</td><td>' + esc(r.kik || '') + '</td><td>' + (r.kg ? esc(pNum(+r.kg)) + '<small>kg</small>' : '') + '</td><td>' + esc(r.n || '') + '</td><td>' + esc(String(r.tmp || '').replace(/ﾁﾙﾄﾞ/, 'チルド')) + '</td><td>' + esc(r.ko || '') + '</td></tr>'; }).join('')
+    + '</tbody></table></div>';
+  return '<tr class="odr"><td colspan="' + span + '">' + b + '</td></tr>';
 }
 // ---------- 製造：品目ごと・規格ごとに、機械（チョップ・カット・挽肉）別にまとめる ----------
 var MFG = null, MFG_AT = '', MFG_FROM = null, MFG_TO = null, MFG_CAT = '', MFG_TIMER = null;
