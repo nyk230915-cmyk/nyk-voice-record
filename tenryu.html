@@ -494,7 +494,9 @@ function isoOf(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getD
 function isoToday(){ return isoOf(new Date()); }
 function dLab(iso, wd){ var d=new Date(iso+'T00:00:00'); return (d.getMonth()+1)+'月'+d.getDate()+'日'+(wd?'('+WD[d.getDay()]+')':''); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-function myName(){ return ($('optName').value || '').trim().slice(0,20); }
+// だれが集計したか：このページの「名前」→ 空なら NYKインフォメーションで選んだ名前（同じ場所なので読める。注文タブの中から使う人はたいていこちら）
+function nykName(){ try { return (localStorage.getItem('nykName') || sessionStorage.getItem('nykName') || '').trim(); } catch(e){ return ''; } }
+function myName(){ return (($('optName').value || '').trim() || nykName()).slice(0,20); }
 
 // ---------- サーバー ----------
 function call(name){
@@ -2051,7 +2053,7 @@ $('sayTest').onclick = function(){
 $('dictAdd').onclick = addDict;
 $('dictR').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addDict(); } });
 $('dictTry').onclick = function(){ var w = $('dictR').value.trim() || $('dictW').value.trim(); if (w) { say(w, null, true); } else { $('dictMsg').textContent = '試す言葉を入れてください'; } };
-$('optName').value = ls(K.name) || '';
+$('optName').value = ls(K.name) || nykName();   // 名前が未設定なら NYKインフォメーションで選んだ名前を使う
 $('optName').onchange = function(){ ls(K.name, this.value.trim()); };
 
 // iPhone・iPad：声は「押した瞬間」にしゃべらせないと出ず、しかも1回目は出ないことがある。
