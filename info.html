@@ -571,6 +571,12 @@
   .kwg { border: 1px solid var(--line); border-radius: 10px; padding: 2px 10px; margin: 8px 0; }
   .kwt { font-size: 13px; font-weight: 900; color: var(--accent); padding: 6px 0 2px; }
   .kwt small, .knx { display: block; font-size: 11.5px; font-weight: 700; color: #1f5f9e; margin-top: 1px; }
+  .ktdlg .kexp { font-size: 12.5px; line-height: 1.6; color: #334; background: #f1f6fb; border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; }
+  .ktdlg .ktsub { font-size: 13px; font-weight: 900; color: var(--navy); margin: 6px 0 4px; }
+  .ktdlg .ktsub2 { margin-top: 12px; color: #6b7480; }
+  .ktmp .kp { color: #6b7480; background: #f4f6f8; } .ktmp .kp i { font-style: normal; font-size: 10px; margin-left: 2px; color: #1f6fd1; }
+  .ktmp .kpl { grid-column: 1 / -1; display: block; width: 100%; font-style: normal; font-size: 11px; color: #6b7480; margin-top: 2px; } .ktmp .kpl i { font-style: normal; color: #1f6fd1; }
+  .ktb td.kfc { color: #8a94a0; font-style: italic; }
   .ktb th.kwh small { font-size: 11px; font-weight: 700; margin-left: 4px; opacity: .8; }
   .ktb th small.kps { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
   .kwg .kr:first-of-type { border-top: 0; }
@@ -2202,9 +2208,9 @@
       h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日' + (r0 && r0.draft ? '<small class="kdr">記録中</small>' : '') + '</th><td>' + WD[wd] + '</td>' +
         KT_F.map(function (f) {
           if (f.k === 'temps') {
-            var tm = {}, sum = 0, cnt = 0, mx = -999, mn = 999; ((r && r.temps) || []).forEach(function (x) { var hh = parseInt(x[0], 10), v = parseFloat(x[1]); if (!isNaN(hh) && !isNaN(v)) { tm[hh] = v; sum += v; cnt++; mx = Math.max(mx, v); mn = Math.min(mn, v); } });
+            var tm = {}, tp = {}, sum = 0, cnt = 0, mx = -999, mn = 999; ((r && r.temps) || []).forEach(function (x) { var hh = parseInt(x[0], 10), v = parseFloat(x[1]); if (!isNaN(hh) && !isNaN(v)) { tm[hh] = v; if (x[2] === 'p') { tp[hh] = 1; } sum += v; cnt++; mx = Math.max(mx, v); mn = Math.min(mn, v); } });
             // その日の最高を赤、最低を青で塗る（同じ温度が何回あれば全部）
-            return hrs.map(function (hh) { var v = tm[hh]; return '<td class="kh' + (v != null && cnt > 1 && mx !== mn ? (v === mx ? ' khi' : v === mn ? ' klo' : '') : '') + '">' + (v != null ? v : '') + '</td>'; }).join('') +
+            return hrs.map(function (hh) { var v = tm[hh]; return '<td class="kh' + (v != null && cnt > 1 && mx !== mn ? (v === mx ? ' khi' : v === mn ? ' klo' : '') : '') + (tp[hh] ? ' kfc' : '') + '"' + (tp[hh] ? ' title="予想"' : '') + '>' + (v != null ? v : '') + '</td>'; }).join('') +
               '<td class="ksum">' + (cnt ? Math.round(sum * 10) / 10 + '<small>℃</small>' : '') + '</td>' +
               '<td class="kavg">' + (cnt ? (Math.round(sum / cnt * 10) / 10).toFixed(1) + '<small>℃</small>' : '') + '</td>' +
               '<td class="kdur">' + (r ? ktDur(r.prevEnd) : '') + '</td>';
@@ -2276,18 +2282,24 @@
     S.ktConfQ.then(function (c) { if (--S.ktConfN === 0 && c) { S.ktConf = c; try { store.set('nykKtConf', JSON.stringify(c)); } catch (x) {} } S.ktConfMsg = msg || '✓ 保存しました'; render(); })
       .catch(function () { S.ktConfN--; S.ktConfMsg = '保存できませんでした。もう一度変えてください'; render(); });
   }
-  // 外気温：Open-Meteo（無料・登録不要の天気データ）から、前日解凍終了時間の時刻〜カットした日の10:00 を1時間ごとに
+  // 外気温：その日の行＝前日解凍終了時間（前の日）〜その日の10:00 を1時間ごと（サーバーの kaitouTempsBuild_ と同じ）
+  //  時間が過ぎた分（20分たった分）は気象庁アメダスの実際の温度（地点は入力の設定の place.amd、なければ府中）、まだの分は予想（Open-Meteo の気象庁モデル）に 'p'
   function ktTemps(d, prevEnd) {
     var pl = (S.ktConf && S.ktConf.place) || {};
-    if (!pl.lat || !/^\d{1,2}:\d{2}$/.test(prevEnd || '')) { return Promise.resolve(null); }
-    var pd = addDays(d, -1), h0 = +prevEnd.split(':')[0];
-    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + pl.lat + '&longitude=' + pl.lon + '&hourly=temperature_2m&timezone=Asia%2FTokyo&start_date=' + pd + '&end_date=' + d;
-    if (d < addDays(today(), -60)) { url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + pl.lat + '&longitude=' + pl.lon + '&hourly=temperature_2m&timezone=Asia%2FTokyo&start_date=' + pd + '&end_date=' + d; }
-    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-      var ts = (j.hourly || {}).time || [], vs = (j.hourly || {}).temperature_2m || [], out = [];
-      ts.forEach(function (tm, i) { var day = tm.slice(0, 10), hh = +tm.slice(11, 13); if (vs[i] == null) { return; } if ((day === pd && hh >= h0) || (day === d && hh <= 10)) { out.push([tm.slice(11, 16).replace(/^0/, ''), String(Math.round(vs[i]))]); } });
+    if (!/^\d{1,2}:\d{2}$/.test(prevEnd || '')) { return Promise.resolve(null); }
+    var pd = addDays(d, -1), h0 = +prevEnd.split(':')[0], amd = String(pl.amd || '44116'), lat = pl.lat || 35.65, lon = pl.lon || 139.54;
+    var hours = []; for (var h = h0; h <= 23; h++) { hours.push([pd, h]); } for (h = 0; h <= 10; h++) { hours.push([d, h]); }
+    var now = Date.now(), blocks = {};
+    hours.forEach(function (x) { var p = x[0].split('-'), at = new Date(+p[0], +p[1] - 1, +p[2], x[1], 0).getTime(); x.past = now - at > 20 * 60000; if (x.past) { blocks[x[0].replace(/-/g, '') + '_' + pad(Math.floor(x[1] / 3) * 3)] = 1; } });
+    var fcP = fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&hourly=temperature_2m&models=jma_seamless&timezone=Asia%2FTokyo&start_date=' + pd + '&end_date=' + d)
+      .then(function (r) { return r.json(); }).then(function (j) { var o = {}; ((j.hourly || {}).time || []).forEach(function (t, i) { var v = (j.hourly.temperature_2m || [])[i]; if (v != null) { o[t.slice(0, 10) + '|' + (+t.slice(11, 13))] = Math.round(v); } }); return o; }).catch(function () { return {}; });
+    var amP = Promise.all(Object.keys(blocks).map(function (k) { return fetch('https://www.jma.go.jp/bosai/amedas/data/point/' + amd + '/' + k + '.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); }))
+      .then(function (a) { var o = {}; a.forEach(function (b) { Object.keys(b || {}).forEach(function (k) { if (b[k] && b[k].temp && b[k].temp[0] != null) { o[k] = Math.round(b[k].temp[0]); } }); }); return o; });
+    return Promise.all([fcP, amP]).then(function (r) {
+      var fc = r[0], am = r[1], out = [];
+      hours.forEach(function (x) { var v = x.past ? am[x[0].replace(/-/g, '') + pad(x[1]) + '0000'] : null, pr = false; if (v == null) { v = fc[x[0] + '|' + x[1]]; pr = v != null; } if (v != null) { var a = [x[1] + ':00', String(v)]; if (pr) { a.push('p'); } out.push(a); } });
       return out.length ? out : null;
-    }).catch(function () { return null; });
+    });
   }
   // 1日分を入れる窓
   function ktEdit(d) {
@@ -2302,13 +2314,13 @@
     var prv = null; Object.keys(recs).sort().forEach(function (x) { if (x < d && ktDone(recs[x])) { prv = recs[x]; } }); if (!prv && S.kt.prevRec) { prv = S.kt.prevRec; }
     if (bare || (r && r.draft)) { KT_F.forEach(function (f) { var c = ktConf(f.k); if (!c.auto || f.t === 'temps' || f.k === 'prevEnd' || !(bare || ktEmpty(f, v))) { return; } var av = c.fix != null && c.fix !== '' ? c.fix : prv && ktPrevF(f) ? ktGetV(prv, f.k) : ''; if (av !== '') { ktSetV(v, f.k, av); autos[f.k] = 1; } }); }
     // 今日の解凍終了時間＝翌日の記録の前日解凍終了時間（月末なら翌月1日の分をサーバーから）
-    var nd = addDays(d, 1), end = nd.slice(0, 7) === d.slice(0, 7) ? ktGetV(recs[nd] || {}, 'prevEnd') : ((S.kt && S.kt.nextEnd) || '');
+    //  （翌日の前日解凍終了時間に入るのは入力完了したときだけ。記録中は今日の記録の end に持っておく）
+    var nd = addDays(d, 1), end = (r && r.end) || (nd.slice(0, 7) === d.slice(0, 7) ? ktGetV(recs[nd] || {}, 'prevEnd') : ((S.kt && S.kt.nextEnd) || ''));
     // draft＝まだ「入力完了」していない（途中保存は記録中の印つきで送る。完了した記録を直すときは印なし）
     S.ktEdit = { d: d, v: v, autos: autos, isNew: bare, end: end, draft: bare || !!(r && r.draft), st: r && r.draft ? '途中まで保存されています（' + esc(r.by || '') + 'さん ' + esc(String(r.at || '').slice(-5)) + '）' : '' };
     ktDraw();
-    // 外気温：前日解凍終了時間があって、まだ取っていない（または時刻が変わった）ときは取る
-    var pe = ktGetV(v, 'prevEnd'), tp = v.temps || [];
-    if (ktConf('temps').auto && /^\d{1,2}:\d{2}$/.test(pe) && (!tp.length || +String(tp[0][0]).split(':')[0] !== +pe.split(':')[0])) { ktFetchTemps(); }
+    // 外気温：今夜〜明朝（今日の解凍終了時間、まだなら18時〜明日10時）を取って出す。昨夜〜今朝の分も予想が残っていれば取り直す
+    ktFetchTemps();
   }
   function ktDraw(msg) {
     var e = S.ktEdit, d = e.d, V = e.v, pd = addDays(d, -1);
@@ -2323,7 +2335,13 @@
       var ctl;
       if (f.k === 'prevEnd') { ctl = '<span class="kend">' + ktCtl(f, e.end, 'data-ktend') + '<small>→ 明日（' + md(addDays(d, 1)) + '）の「前日解凍終了時間」に入ります</small></span>'; }
       else if (f.t === 'gauge') { ctl = '<span class="kgauge">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-ktg="' + f.k + '" data-v="' + n + '" class="' + (String(val) === String(n) ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</span><span class="kgl"><span>溶けすぎ</span><span>硬すぎ</span></span>'; }
-      else if (f.t === 'temps') { ctl = '<div class="kpe">前日（' + md(pd) + '）の解凍終了時間：' + ktCtl(KT_F[2], ktGetV(V, 'prevEnd'), 'data-ktf="prevEnd"') + '<small>前の日に入れた時間です</small></div><div class="ktmp">' + ktTmpInner(val) + '</div><button type="button" class="link ktget" data-kt="temps">↻ ネットから取り直す</button>'; }
+      else if (f.t === 'temps') {
+        var nd2 = addDays(d, 1);
+        ctl = '<div class="kexp">今日（' + md(d) + '）の解凍終了時間（まだ入れていなければ18時）〜明日（' + md(nd2) + '）朝10時までの外気温です。<b>まだの時間は予想</b>を出し、時間が過ぎたら<b>気象庁（アメダス）の実際の温度</b>に自動で入れ替わります。入力完了すると明日（' + md(nd2) + '）の行に入ります。</div>' +
+          '<div class="ktsub">🌙 今夜〜明朝（' + md(d) + ' ' + esc(e.end || '18:00') + ' 〜 ' + md(nd2) + ' 10:00）</div><div class="ktmp" id="ktnight">' + ktTmpInner(e.night, e.nightLd) + '</div>' +
+          '<div class="ktsub ktsub2">昨夜〜今朝（今日 ' + md(d) + ' の行）</div><div class="kpe">前日（' + md(pd) + '）の解凍終了時間：' + ktCtl(KT_F[2], ktGetV(V, 'prevEnd'), 'data-ktf="prevEnd"') + '<small>前の日に入れた時間です</small></div><div class="ktmp ktmp0" id="ktlast">' + ktTmpInner(val) + '</div>' +
+          '<button type="button" class="link ktget" data-kt="temps">↻ 取り直す</button>';
+      }
       else { ctl = ktCtl(f, val, 'data-ktf="' + f.k + '"'); }
       return '<div class="kr' + (auto ? ' kauto' : '') + (c.req ? ' kreq' : '') + (miss ? ' kmiss' : '') + (f.t === 'gauge' || f.t === 'temps' || f.k === 'prevEnd' ? ' kcol' : '') + '"><span>' + lab + (c.req ? '<em class="bq">必須</em>' : '') + (isAuto ? '<em class="ba">自動</em>' : '') + '</span>' + ctl + '</div>';
     };
@@ -2354,7 +2372,7 @@
   // 途中保存：入れるたびに少し待ってから送る（記録中の印つき）。送るのは順番に（後から送った「入力完了」を途中保存で上書きしないように）
   function ktSaveSt(t) { var e = S.ktEdit; if (e) { e.st = t; } var x = $('ksv'); if (x) { x.textContent = t; } }
   function ktSend(e, v) {
-    e.p = (e.p || Promise.resolve()).catch(function () {}).then(function () { return api('kaitouSet', [S.key, e.d, v, S.name, e.end || '']); })
+    e.p = (e.p || Promise.resolve()).catch(function () {}).then(function () { return api('kaitouSet', [S.key, e.d, v, S.name, v.draft ? null : (e.end || '')]); })
       .then(function (r) {
         // ホームの「今日の作業」の記録の行も、すぐ合わせる（記録中の名前・入力完了のチェック。サーバーにも付いている）
         var rr = r && r.recs && r.recs[e.d];
@@ -2376,6 +2394,7 @@
     clearTimeout(e.svT); e.svT = 0;
     var v = JSON.parse(JSON.stringify(e.v));
     ['w1', 'w2'].forEach(function (g) { if (!String(ktGetV(v, g + '.ht')).trim()) { ktSetV(v, g + '.timer', ''); } });
+    v.end = e.end || '';
     if (e.draft) { v.draft = '1'; }
     ktSend(e, v).then(function (r) {
       S.kt = r; try { store.set('nykKt', JSON.stringify(r)); } catch (x) {} if (S.screen === 'rec') { render(); }
@@ -2384,21 +2403,26 @@
   }
   function ktFetchTemps() {
     var e = S.ktEdit; if (!e) { return; }
-    var box = document.querySelector('.ktdlg .ktmp'); if (box) { box.innerHTML = '<small>ネットから取っています…</small>'; }
-    // 取れたら外気温の欄だけ書き換える（窓ごと描き直すと、画面が上に戻ったり入力中の時刻の選択が閉じたりするため）
-    ktTemps(e.d, ktGetV(e.v, 'prevEnd')).then(function (x) {
-      if (S.ktEdit !== e) { return; } if (x) { e.v.temps = x; }
-      var b = document.querySelector('.ktdlg .ktmp'); if (!b) { return; }
-      b.innerHTML = ktTmpInner(e.v.temps) + (x ? '' : '<div class="kerr">外気温を取れませんでした（前日解凍終了時間と地点を確かめてください）</div>');
-      var r = b.closest('.kr'); if (r && x) { r.classList.remove('kmiss'); }
-      if (x && e.touched) { ktDirty(); }
+    e.nightLd = true; var nb = document.getElementById('ktnight'); if (nb) { nb.innerHTML = ktTmpInner(null, true); }
+    ktTemps(addDays(e.d, 1), e.end || '18:00').then(function (x) {
+      if (S.ktEdit !== e) { return; } e.night = x; e.nightLd = false;
+      var b = document.getElementById('ktnight'); if (b) { b.innerHTML = ktTmpInner(x) + (x ? '' : '<div class="kerr">外気温を取れませんでした（電波を確かめて「↻ 取り直す」）</div>'); }
     });
+    var pe = ktGetV(e.v, 'prevEnd'), tp = e.v.temps || [];
+    if (ktConf('temps').auto && /^\d{1,2}:\d{2}$/.test(pe) && (!tp.length || tp.some(function (y) { return y[2] === 'p'; }) || parseInt(tp[0][0], 10) !== +pe.split(':')[0])) {
+      ktTemps(e.d, pe).then(function (x) {
+        if (S.ktEdit !== e || !x) { return; } e.v.temps = x;
+        var b = document.getElementById('ktlast'); if (b) { b.innerHTML = ktTmpInner(x); var r = b.closest('.kr'); if (r) { r.classList.remove('kmiss'); } }
+        if (e.touched) { ktDirty(); }
+      });
+    }
   }
-  function ktTmpInner(val) {
-    return val && val.length ? val.map(function (x) { return '<span>' + esc(x[0]) + '、' + esc(x[1]) + '℃</span>'; }).join('') : '<small>' + ((S.ktConf.place || {}).lat ? '前日解凍終了時間を入れると、ネットから自動で入ります' : '表の下の「入力の設定」で地点を決めてください') + '</small>';
+  function ktTmpInner(val, ld) {
+    if (ld) { return '<small>取っています…</small>'; }
+    return val && val.length ? val.map(function (x) { return '<span' + (x[2] === 'p' ? ' class="kp" title="予想"' : '') + '>' + esc(x[0]) + '、' + esc(x[1]) + '℃' + (x[2] === 'p' ? '<i>予</i>' : '') + '</span>'; }).join('') + (val.some(function (x) { return x[2] === 'p'; }) ? '<em class="kpl"><i>予</i>＝予想（時間が過ぎたら実際の温度になります）</em>' : '') : '<small>' + ((S.ktConf.place || {}).lat ? '前日解凍終了時間を入れると、ネットから自動で入ります' : '表の下の「入力の設定」で地点を決めてください') + '</small>';
   }
   document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktf')) { ktInput(el); } });
-  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktend')) { S.ktEdit.end = el.value; var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); } ktDirty(); } });
+  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktend')) { S.ktEdit.end = el.value; var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); } var sb = document.querySelector('.ktdlg .ktsub'); if (sb) { sb.textContent = '🌙 今夜〜明朝（' + md(S.ktEdit.d) + ' ' + (el.value || '18:00') + ' 〜 ' + md(addDays(S.ktEdit.d, 1)) + ' 10:00）'; } ktFetchTemps(); ktDirty(); } });
   // 数の欄：半角にして、決まった桁より多くは打てないようにする
   //  解凍数＝整数3桁まで・扇風機台数＝整数1桁・暖房設定温度＝整数2桁・芯温＝整数2桁＋小数第1位（マイナス可）
   function ktNum(f, v, done) {
@@ -2428,7 +2452,7 @@
     if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
     var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
     clearTimeout(e.svT); e.svT = 0;
-    var v = JSON.parse(JSON.stringify(e.v)); delete v.draft;   // 記録中の印を外して送る → 表に入る
+    var v = JSON.parse(JSON.stringify(e.v)); delete v.draft; v.end = e.end || '';   // 記録中の印を外して送る → 表に入る
     ktSend(e, v).then(function (r) {
       S.kt = r; S.ktEdit = null; $('layer').innerHTML = '';
       // 「自動」の項目を手で変えて記録したら、その内容を次からの自動入力にする（空にしただけの時は変えない）
