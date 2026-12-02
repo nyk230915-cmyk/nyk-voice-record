@@ -2372,7 +2372,7 @@
   // 途中保存：入れるたびに少し待ってから送る（記録中の印つき）。送るのは順番に（後から送った「入力完了」を途中保存で上書きしないように）
   function ktSaveSt(t) { var e = S.ktEdit; if (e) { e.st = t; } var x = $('ksv'); if (x) { x.textContent = t; } }
   function ktSend(e, v) {
-    e.p = (e.p || Promise.resolve()).catch(function () {}).then(function () { return api('kaitouSet', [S.key, e.d, v, S.name, v.draft ? null : (e.end || '')]); })
+    e.p = (e.p || Promise.resolve()).catch(function () {}).then(function () { return api('kaitouSet', [S.key, e.d, v, S.name, v.draft ? null : (e.end || ''), v.draft ? null : (e.night || null)]); })
       .then(function (r) {
         // ホームの「今日の作業」の記録の行も、すぐ合わせる（記録中の名前・入力完了のチェック。サーバーにも付いている）
         var rr = r && r.recs && r.recs[e.d];
