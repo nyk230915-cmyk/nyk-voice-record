@@ -179,6 +179,10 @@
   .kgok { background: #eaf5ee; color: #1f6b42; flex: 1; }
   .kgng { background: #fdecea; color: #a12b1f; flex: 1; }
   .kgnone { background: var(--soft); color: var(--faint); flex: 1; }
+  /* 今日の納品数と残数の枠は同じ横幅（スマホ・タブレット・パソコンではみ出さない：数字が長い時は文字を少し小さく） */
+  .kgtop > .kgbx { flex: 1 1 0; min-width: 0; overflow: hidden; }
+  .kgtop .kgbx .n { font-size: clamp(16px, 5vw, 20px); overflow: hidden; text-overflow: ellipsis; }
+  .kgtop .kgbx .s { overflow-wrap: anywhere; }
   .kgbx .s.cn { font-size: 10px; margin-top: 1px; }
   .kgrd, .kgwho { font-size: 11px; color: var(--faint); font-weight: 700; text-align: right; }
   .kgrd { margin: 2px 0 3px; }
@@ -216,7 +220,9 @@
   .kgtbl .tg2 { display: block; font-size: 10px; font-weight: 900; color: #7a5a00; margin-top: 1px; }
   .kdl { display: flex; align-items: center; gap: 4px; }
   .kdl span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .kdb { margin-left: auto; flex: none; font: inherit; font-size: 10px; font-weight: 800; border: 1px solid #1f4f86; color: #1f4f86; background: #fff; border-radius: 6px; padding: 0 3px; line-height: 18px; letter-spacing: -.5px; cursor: pointer; }
+  .kdb { margin-left: auto; flex: none; font: inherit; font-size: 10px; font-weight: 800; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 6px; padding: 0 4px; line-height: 16px; letter-spacing: -.3px; cursor: pointer; align-self: center; }
+  .kdl { line-height: 18px; }
+  .kdl .kdb { margin: 0 0 0 auto; }   /* ほかのボタンの上の余白（10px）が付いて、文字より下に見えていた */
   .kdw { background: #fff; border-radius: 16px; width: 100%; max-width: 400px; padding: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.3); }
   .kdw .kgtt b { font-size: 18px; }
   .kdr { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
@@ -230,7 +236,7 @@
   .kdft { display: flex; gap: 8px; margin-top: 12px; }
   .kdft button { flex: 1; height: 44px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 800; border: 1px solid var(--line); background: #fff; cursor: pointer; }
   .kdft .pri { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .mvb { margin-left: auto; flex: none; font: inherit; font-size: 11px; font-weight: 800; border: 1px solid var(--blue); color: var(--blue); background: #fff; border-radius: 6px; padding: 1px 6px; line-height: 1.6; cursor: pointer; }
+  .mvb { margin-left: auto; flex: none; font: inherit; font-size: 11px; font-weight: 800; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 6px; padding: 1px 6px; line-height: 1.6; cursor: pointer; }
   .sh .shs { white-space: nowrap; }
   .mvw { max-height: calc((100vh - 40px) / var(--z)); max-height: calc((100dvh - 40px) / var(--z)); display: flex; flex-direction: column; }
   .mvls { overflow-y: auto; margin: 0 -14px; padding: 0 14px; }
@@ -331,7 +337,7 @@
   .mini.stk .ml .mln { white-space: nowrap; flex: none; font-size: 12.5px; color: var(--text); letter-spacing: -.4px; }
   .mini.stk .ml .mlr { margin-left: auto; display: flex; align-items: center; gap: 2px; flex: none; }
   .mini.stk .ml .tg { margin-left: 0; flex: none; font-size: 9px; padding: 0 2px; letter-spacing: -.3px; }
-  .tyb { flex: none; font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: 0; border: 1px solid var(--blue); color: var(--blue); background: #fff; border-radius: 6px; padding: 1px 4px; line-height: 1.5; cursor: pointer; }
+  .tyb { flex: none; font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: 0; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 6px; padding: 1px 4px; line-height: 1.5; cursor: pointer; }
   .mini.tyon { border: 2px solid var(--blue); background: #fff; }
   .two.stk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .two.stk3 .mini.stk .calc { overflow-wrap: anywhere; }
@@ -345,7 +351,18 @@
     .two.stk3 > .mini.stk:last-child:nth-child(odd) > .calc { grid-row: 1 / span 2; align-self: center; margin-top: 0; }
   }
   .tyd { font-size: 11px; color: var(--blue); font-weight: 700; margin-top: 3px; }
+  .tyd.tydu { color: #b5600b; background: #fff4e6; border-left: 3px solid #e8902a; border-radius: 4px; padding: 2px 6px; }   /* 使った（オレンジ） */
+  .tyd.tydm { color: #1f5f9e; background: #eaf3fc; border-left: 3px solid #1f6fd1; border-radius: 4px; padding: 2px 6px; }   /* 分けた（青） */
   .tyin { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); cursor: default; }
+  /* 入力の欄：使った数（オレンジ）と分けた数（青）を色で分ける */
+  .tyin .tyh { font-size: 12px; font-weight: 800; color: var(--muted, #667); margin-bottom: 4px; }
+  .tyf { border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; border-left: 4px solid; }
+  .tyf .tyl { font-size: 12.5px; font-weight: 900; margin-bottom: 3px; }
+  .tyf .tyn { margin-top: 3px; }
+  .tyf.tyfu { background: #fff4e6; border-color: #e8902a; } .tyf.tyfu .tyl { color: #b5600b; }
+  .tyf.tyfu input { border-color: #e8b27a; }
+  .tyf.tyfm { background: #eaf3fc; border-color: #1f6fd1; } .tyf.tyfm .tyl { color: #1f5f9e; }
+  .tyf.tyfm input { border-color: #8fb7e6; }
   .tyin .tyl { font-size: 11.5px; font-weight: 800; color: var(--text); margin-bottom: 5px; }
   .tyin .kgi { display: flex; align-items: center; gap: 4px; font-size: 12px; }
   .tyin .kgi input { flex: 1; min-width: 0; width: auto; height: 34px; font-size: 18px; }
@@ -1198,11 +1215,20 @@
     var m = s.slice(i + name.length).match(/^[^、。,]{0,12}?(\d+(?:\.\d+)?)\s*c\/s/);
     return m ? +m[1] : NaN;   // NaN＝品目はあるが c/s で書かれていない（回転数など）
   }
-  var TY_SEP = ['鶏もも260/280'];
+  var TY_SEP = ['鶏もも260/280', '鶏もも53/58', '鶏もも200up'];   // 天柳事業所用の枠がある品目（分けた数を入れられる）
+  // アプリで「天柳事業所用に分ける」と入れた分（tenryu の記録の m＋キー）：{ date, qty, memo }
+  function tyMoves(name) {
+    var y = TY.filter(function (z) { return z[1] === name; })[0], tyd = (S.data && S.data.tenryu) || {}, out = [];
+    if (!y || TY_SEP.indexOf(name) < 0) { return out; }
+    Object.keys(tyd).forEach(function (d) { var q = parseFloat(tyd[d] && tyd[d].v && tyd[d].v['m' + y[0]]); if (!isNaN(q) && q > 0) { out.push({ date: d, qty: q, memo: '分けた（入力 ' + (tyd[d].n || '') + '）', app: 1 }); } });
+    return out;
+  }
   function tyStock(st) {
     if (TY_SEP.indexOf(st.name) < 0) { return null; }
     var c = S.cal, t = today();
     var al = c.stock.filter(function (x) { return x.item === st.name && x.kind === '天柳事業所用' && x.date && x.date <= t; });
+    // アプリの「分ける」で入れた分も、天柳事業所用に移した分として足す
+    al = al.concat(tyMoves(st.name).filter(function (x) { return x.date <= t; }));
     if (!al.length) { return { from: '9999-99-99', now: 0, ev: [] }; }
     var from = al.map(function (x) { return x.date; }).sort()[0], now = 0, use = {}, src = {};
     Object.keys(c.days).forEach(function (d) {
@@ -1263,6 +1289,8 @@
       if (x.item !== st.name || x.date < base.date || /数え|棚卸/.test(x.kind)) { return; }
       ev.push({ date: x.date, kind: x.kind, q: x.qty, sign: /ずれ/.test(x.kind) ? (x.neg ? -1 : 1) : /入/.test(x.kind) ? 1 : -1, s: x.memo, ref: { sec: 'st', s: x.raw } });
     });
+    // アプリの「分ける」：在庫から天柳事業所用へ移した分（在庫からは引く）
+    tyMoves(st.name).forEach(function (x) { if (x.date >= base.date) { ev.push({ date: x.date, kind: '天柳事業所用', q: x.qty, sign: -1, s: x.memo, tym: 1 }); } });
     // 天柳事業所用を分けた日からあとの天柳事業所の使用は、天柳事業所用から（ボードの数からは引かない）
     var ty = tyStock(st);
     if (ty) { ev.forEach(function (e) { if (e.kind === '天柳事業所' && e.date >= ty.from) { e.sign = 0; e.tyFrom = 1; e.use = '天柳事業所'; } }); }
@@ -1515,18 +1543,25 @@
   }
   // 🏭 天柳事業所で使った数（在庫ボードの「入力」を押した時だけ、そのボードの中に入力欄を出す）
   function tyKey(name) { var k = ''; TY.forEach(function (y) { if (y[1] === name) { k = y[0]; } }); return k; }
+  // 「入力」を押した時の欄：①天柳事業所で使った数（オレンジ）②天柳事業所用に分けた数（青・天柳事業所用の枠がある鶏もも260/280だけ）
   function tyBox(k) {
-    var ed = S.tyEdit;
-    return '<div class="tyin"><div class="tyl">🏭 天柳事業所で使った数（' + esc(md(today())) + '）</div>' +
-      '<span class="kgi"><input data-tyi="' + k + '" value="' + esc(ed.v) + '" inputmode="decimal" autocomplete="off" aria-label="天柳事業所で使った数（c/s）">c/s</span>' +
+    var ed = S.tyEdit, sep = TY_SEP.indexOf((TY.filter(function (y) { return y[0] === k; })[0] || [])[1]) >= 0, d = esc(md(today()));
+    var fld = function (f, cls, icon, lab, val, note) {
+      return '<div class="tyf ' + cls + '"><div class="tyl">' + icon + ' ' + lab + '</div>' +
+        '<span class="kgi"><input data-tyi="' + k + '" data-tyf="' + f + '" value="' + esc(val) + '" inputmode="decimal" autocomplete="off" aria-label="' + lab + '（c/s）">c/s</span>' +
+        '<div class="tyn">' + note + '</div></div>';
+    };
+    return '<div class="tyin"><div class="tyh">' + d + 'の入力</div>' +
+      fld('use', 'tyfu', '🏭', '天柳事業所で使った数', ed.v, sep ? '天柳事業所用から引きます' : '在庫から引きます') +
+      (sep ? fld('move', 'tyfm', '📦', '天柳事業所用に分けた数', ed.mv, '在庫から引いて、天柳事業所用に足します') : '') +
       '<div class="kgb"><button type="button" data-ty="cancel">やめる</button><button type="button" class="pri" data-ty="save"' + (S.tySaving ? ' disabled>保存中…' : '>保存') + '</button></div>' +
-      '<div class="tyn">保存すると在庫から引きます。同じ日にもう一度入れると上書き</div></div>';
+      '<div class="tyn">同じ日にもう一度入れると上書き。使っていない・分けていない時は空のまま</div></div>';
   }
   function tySave() {
     var t = today(), ed = S.tyEdit; if (!ed || S.tySaving) { return; }
     var rec = (S.data.tenryu || {})[t], v = {};
-    TY.forEach(function (y) { v[y[0]] = String(rec && rec.v && rec.v[y[0]] || ''); });
-    v[ed.k] = ed.v;
+    TY.forEach(function (y) { v[y[0]] = String(rec && rec.v && rec.v[y[0]] || ''); v['m' + y[0]] = String(rec && rec.v && rec.v['m' + y[0]] || ''); });
+    v[ed.k] = ed.v; if (ed.mv != null) { v['m' + ed.k] = ed.mv; }
     S.tySaving = true; render();
     api('setTenryu', [S.key, t, v, S.name]).then(function (r) {
       S.tySaving = false; S.tyEdit = null; S.data.tenryu = r.tenryu; render(); toast('保存しました');
@@ -1606,14 +1641,15 @@
       used.forEach(function (e) { if (e.date < t0) { start += e.sign * e.q; } });
       var calc = Math.round(start * 100) / 100 + used.filter(function (e) { return e.date >= t0 && e.sign; }).map(function (e) { return ' <span class="' + (/ずれ/.test(e.kind) ? 'y ' : '') + (e.sign > 0 ? 'p">＋' : 'm">−') + e.kind + e.q + '</span>'; }).join('') + ' ＝ ' + r.now;
       // 今日「解凍分から」使った分は、引かなかったことを1行で知らせる
-      var inf = used.filter(function (e) { return e.date === t0 && !e.sign; }).map(function (e) { return '<div class="inf">ℹ ' + esc(e.use) + ' ' + e.q + 'c/s は' + (e.tyFrom ? '天柳事業所用から使用' : '解凍分から使用・在庫からは引かない') + '</div>'; }).join('');
+      var inf = used.filter(function (e) { return e.date === t0 && !e.sign && !e.tyFrom; }).map(function (e) { return '<div class="inf">ℹ ' + esc(e.use) + ' ' + e.q + 'c/s は' + (e.tyFrom ? '天柳事業所用から使用' : '解凍分から使用・在庫からは引かない') + '</div>'; }).join('');
       var tk = tyKey(x.st.name), tyOn = tk && S.tyEdit && S.tyEdit.k === tk;
-      var tyv = tk && ((S.data.tenryu || {})[t0] || {}).v; tyv = tyv && tyv[tk];
+      var tyr = tk && ((S.data.tenryu || {})[t0] || {}).v, tyv = tyr && tyr[tk], tym = tyr && tyr['m' + tk], sep = TY_SEP.indexOf(x.st.name) >= 0;
       h += '<div role="button" tabindex="0" class="mini stk' + (low ? ' low' : '') + (tyOn ? ' tyon' : '') + (S.stockOpen === x.st.name ? ' sel' : '') + '" data-stock="' + esc(x.st.name) + '">' +
         '<div class="ml"><span class="mln">' + esc(x.st.name) + '</span><span class="mlr">' + (low ? '<span class="tg">少ない</span>' : '') +
-        (tk && !tyOn ? '<button type="button" class="tyb" data-ty="edit" data-tyk="' + tk + '" aria-label="' + esc(x.st.name) + 'の天柳事業所で使った数を入力">入力</button>' : '') + '</span></div><div class="sqr"><b class="sq">' + r.now + '<span>c/s</span></b>' + (r.ty ? '<span class="tyst"><span>天柳事業所用</span><span>' + r.ty.now + 'c/s</span></span>' : '') + '</div><div class="calc">' + calc + '</div>' + inf +
+                (tk && !tyOn ? '<button type="button" class="tyb" data-ty="edit" data-tyk="' + tk + '" aria-label="' + esc(x.st.name) + 'の天柳事業所で使った数' + (sep ? '・天柳事業所用に分けた数' : '') + 'を入力">入力</button>' : '') + '</span></div><div class="sqr"><b class="sq">' + r.now + '<span>c/s</span></b>' + (r.ty ? '<span class="tyst"><span>天柳事業所用</span><span>' + r.ty.now + 'c/s</span></span>' : '') + '</div><div class="calc">' + calc + '</div>' + inf +
         (r.bad ? '<div class="calc m">⚠ c/s で書かれていない行があります</div>' : '') +
-        (tyv && !tyOn ? '<div class="tyd">🏭 天柳事業所 ' + esc(tyv) + 'c/s 入力済み</div>' : '') +
+        (tym && !tyOn ? '<div class="tyd tydm">📦 天柳事業所用に ' + esc(tym) + 'c/s 分けた</div>' : '') +
+        (tyv && !tyOn ? '<div class="tyd tydu">🏭 天柳事業所で ' + esc(tyv) + 'c/s 使った</div>' : '') +
         '<div class="nx">' + (r.next ? '次の入荷予定：' + md(r.next.date) + ' ＋' + r.next.q + 'c/s' : '入荷予定なし') + '</div>' + (tyOn ? tyBox(tk) : '') + '</div>';
     });
     h += '</div>';
@@ -1645,7 +1681,7 @@
             return '<div class="hr"><span class="d">' + md(e.date) + '</span><span><span class="k ' + (e.sign > 0 ? 'kb">移動' : 'kt">天柳事業所') + '</span>' + esc(String(e.s || '').slice(0, 24)) + '</span>' +
               '<span class="qv ' + (e.sign > 0 ? 'p">＋' : 'm">−') + e.q + '</span><span class="z">' + e.after + '</span></div>';
           }).join('') +
-          '<div class="note">' + esc(open.st.name) + ' の在庫から天柳事業所用に移した分（移動）と、天柳事業所で使った分（「入力」ボタンで入れた数）です。使った分は天柳事業所用から引きます。</div></div>';
+          '<div class="note">' + esc(open.st.name) + ' の在庫から天柳事業所用に移した分（移動。「分ける」ボタンで入れた数も）と、天柳事業所で使った分（「入力」ボタンで入れた数）です。使った分は天柳事業所用から引きます。</div></div>';
       }
     }
     return h;
@@ -2874,8 +2910,9 @@
     if (b.hasAttribute('data-ty')) {
       var ta = b.getAttribute('data-ty');
       if (ta === 'edit') {
-        var tk0 = b.getAttribute('data-tyk'), tr0 = (S.data.tenryu || {})[today()];
-        S.tyEdit = { k: tk0, v: String(tr0 && tr0.v && tr0.v[tk0] || '') }; render(); var ti = document.querySelector('[data-tyi]'); if (ti) { ti.focus(); ti.select(); } return;
+        // v＝天柳事業所で使った数、mv＝天柳事業所用に分けた数（記録の m＋キー。天柳事業所用の枠がある品目だけ）
+        var tk0 = b.getAttribute('data-tyk'), tr0 = (S.data.tenryu || {})[today()], sep0 = TY_SEP.indexOf((TY.filter(function (y) { return y[0] === tk0; })[0] || [])[1]) >= 0;
+        S.tyEdit = { k: tk0, v: String(tr0 && tr0.v && tr0.v[tk0] || ''), mv: sep0 ? String(tr0 && tr0.v && tr0.v['m' + tk0] || '') : null }; render(); var ti = document.querySelector('[data-tyi]'); if (ti) { ti.focus(); ti.select(); } return;
       }
       if (ta === 'cancel') { S.tyEdit = null; render(); return; }
       if (ta === 'save') { tySave(); return; }
@@ -2923,7 +2960,7 @@
     if (tyi && S.tyEdit) {
       var tv = ev.target.value.normalize('NFKC').replace(/[^\d.]/g, '').slice(0, 7);
       if (tv !== ev.target.value) { ev.target.value = tv; }
-      S.tyEdit.v = tv; return;
+      if (ev.target.getAttribute('data-tyf') === 'move') { S.tyEdit.mv = tv; } else { S.tyEdit.v = tv; } return;
     }
     if (kgi && S.kgEdit) {
       var kp = kgi.split('|'), kv = ev.target.value.normalize('NFKC').replace(/[^\d.]/g, '').slice(0, 7);
