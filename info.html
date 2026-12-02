@@ -672,8 +672,28 @@
   .hpm { font-size: 18px; font-weight: 900; flex: 1; }
   .hpx { background: #fff; border: 1px solid var(--line); border-radius: 14px; font-size: 12px; font-weight: 700; padding: 4px 10px; color: var(--faint); }
   .hpl { font-size: 13px; color: #4a535c; line-height: 1.6; margin: 0 2px 10px; }
-  .hp { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
-  .hpt { font-weight: 900; font-size: 15px; margin-bottom: 4px; }
+  .hp { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0; margin-bottom: 8px; overflow: hidden; }
+  /* 見出し（押すと開く）：1〜2行、右に ▼ */
+  .hpt { display: flex; align-items: center; gap: 10px; width: 100%; font: inherit; font-weight: 900; font-size: 15px; text-align: left; background: #fff; border: 0; padding: 12px 14px; cursor: pointer; color: inherit; margin: 0; }
+  .hpt .hptt { flex: 1; min-width: 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hpt .hpar { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #eef2f6; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .hp.op .hpt { border-bottom: 1px solid var(--soft); }
+  .hp.op .hpt .hpar { background: var(--accent); color: #fff; }
+  /* 使い方：画面ごとのまとまり（ホームの見出しと同じ形）と、上の切り替えボタン */
+  .hpnav { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 0 0 14px; }
+  .hpnav button { font: inherit; font-size: 13.5px; font-weight: 700; text-align: left; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hpg { margin: 0 0 18px; }
+  .hpgh { display: flex; align-items: center; gap: 10px; padding: 0 2px 8px; margin-bottom: 8px; border-bottom: 2px solid var(--navy); }
+  .hpgh .hpgi { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #eef2f6; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .hpgh b { display: block; font-size: 17px; font-weight: 900; color: var(--navy); line-height: 1.3; }
+  .hpgh small { display: block; font-size: 12px; color: #6b7480; font-weight: 500; margin-top: 1px; }
+  .hpb { padding: 10px 14px 12px; }
+  .hpmn { margin: 0 0 10px; }
+  .hpmn.hpld { font-size: 13px; color: var(--faint); padding: 10px; background: #f4f6f8; border-radius: 8px; }
+  .hpmt { font-size: 13px; font-weight: 800; color: #1f5f9e; margin-bottom: 4px; }
+  .hpmt small { font-size: 11px; font-weight: 700; color: var(--faint); margin-left: 6px; }
+  .hpimgb { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: hidden; cursor: zoom-in; }
+  .hpimg { display: block; width: 100%; height: auto; }
   .hp ol, .hp ul { margin: 0; padding-left: 1.3em; }
   .hp > b { display: block; margin: 10px 0 3px; font-size: 13.5px; color: var(--accent); }
   .hp > b:first-of-type { margin-top: 2px; }
@@ -1865,7 +1885,7 @@
   // 📖 使い方（合言葉の前でも見られる）
   // ============================================================
   // 画像マニュアル（使い方の一番上）。画像はサーバーの manuals シートから押したときに読む
-  var MANUALS = [['kg', '🍗', 'からあげの数量の入れ方'], ['kd', '🚚', '店舗直送の入れ方'], ['ty', '🏭', '天柳事業所の使用数の入れ方'], ['mv', '🐔', '在庫の動きの直し方'], ['st', '🐔', '鶏もも200upの在庫']];
+  var MANUALS = [['kg', '🍗', 'からあげの数量の入れ方'], ['kged', '🍗', 'からあげの数量の直し方（今日の分・過去の日）'], ['kd', '🚚', '店舗直送の入れ方'], ['tymv', '🐔', '天柳事業所用に分けた数・使った数の入れ方'], ['mv', '🐔', '在庫の動きの直し方'], ['ord', '🥩', '注文タブの見方（注文数・製造・配送）'], ['ordt', '🎙️', '集計の付け方（完了・目方・全て完了）'], ['kt', '🧊', '鶏もも解凍記録の入れ方']];
   function manOpen(id) {
     var m = MANUALS.filter(function (x) { return x[0] === id; })[0]; if (!m) { return; }
     S.manC = S.manC || {};
@@ -1878,26 +1898,38 @@
       S.manC[id] = src; if ($('layer').querySelector('.mnm')) { draw('<div class="mnhint">画像を押すと大きくなります（横にずらして見られます。もう一度押すと戻ります）</div><div class="mnsc"><img class="mnimg" src="' + src + '" alt="' + esc(m[2]) + '"></div>'); }
     }).catch(function (er) { onErr(er); draw('<div class="mnld">読み込めませんでした。電波を確認してもう一度押してください</div>'); });
   }
+  // 使い方の項目の中に出す画像マニュアル（開いた時に読む。押すと大きく見られる）
+  function hpManHtml(id) {
+    var m = MANUALS.filter(function (x) { return x[0] === id; })[0]; if (!m) { return ''; }
+    S.manC = S.manC || {}; S.manL = S.manL || {};
+    if (S.manC[id] === '') { return ''; }   // まだ用意されていない画像は出さない
+    if (S.manC[id]) { return '<div class="hpmn"><div class="hpmt">📘 ' + esc(m[2]) + '<small>画像を押すと大きくなります</small></div><button type="button" class="hpimgb" data-man="' + id + '"><img class="hpimg" src="' + S.manC[id] + '" alt="' + esc(m[2]) + '"></button></div>'; }
+    if (!S.key) { return ''; }
+    if (!S.manL[id]) {
+      S.manL[id] = 1;
+      api('getManual', [S.key, id]).then(function (src) { S.manC[id] = src || ''; helpRedraw(); }).catch(function () { S.manL[id] = 0; });
+    }
+    return '<div class="hpmn hpld">📘 ' + esc(m[2]) + '：画像を読み込み中…</div>';
+  }
+  // 使い方を描き直す（開いた項目・スクロールはそのまま）
+  function helpRedraw() {
+    if (S.screen !== 'help') { return; }
+    var y = window.scrollY;
+    if (S.data) { render(); } else { $('view').innerHTML = helpHtml(); }
+    window.scrollTo(0, y);
+  }
   function helpHtml() {
-    var sec = function (icon, title, body) { return '<div class="hp"><div class="hpt">' + icon + ' ' + title + '</div>' + body + '</div>'; };
+    // 見出し（1〜2行）と ▼ だけ出し、押すと画像と説明が開く。o.pub＝合言葉の前（ログイン前）にも出す、o.man＝中に出す画像マニュアル
+    var pub = !S.data; S.helpOpen = S.helpOpen || {};
+    var sec = function (icon, title, body, o) {
+      o = o || {}; if (pub && !o.pub) { return ''; }
+      var id = o.id || title, op = !!S.helpOpen[id];
+      return '<div class="hp' + (op ? ' op' : '') + '"><button type="button" class="hpt" data-hp="' + esc(id) + '" aria-expanded="' + op + '"><span class="hptt">' + icon + ' ' + title + '</span><span class="hpar">' + (op ? '▲' : '▼') + '</span></button>' +
+        (op ? '<div class="hpb">' + (o.man || []).map(hpManHtml).join('') + body + '</div>' : '') + '</div>';
+    };
     var ol = function (a) { return '<ol>' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; };
     var ul = function (a) { return '<ul>' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; };
-    return '<div class="hph"><div class="hpm">📖 NYKインフォメーションの使い方</div><button type="button" class="hpx" id="helpclose">閉じる ✕</button></div>' +
-      '<div class="hpl">議事録・作業予定・仕入・要発注をまとめて見られる社内アプリです。チェックは全員で共有されます。</div>' +
-      sec('📘', '画像マニュアル（押すと開きます）', '<div class="mnl">' + MANUALS.map(function (m) { return '<button type="button" class="mnb" data-man="' + m[0] + '"><span class="ic">' + m[1] + '</span>' + esc(m[2]) + '<span class="ar">開く ›</span></button>'; }).join('') + '</div>') +
-      sec('🔑', 'はじめて開くとき', ol(['URLを開いて <b>合言葉</b> を入れ「開く」（合言葉はNYK全体チャットで確認）', '<b>自分の名前</b> を選んで「○○ で始める」', '次からは開くだけでホーム画面が出ます'])) +
-      sec('📱', '画面の上の切り替え（タブ）', ul(['<b>🏠 ホーム</b>：今日やること・明日やること・予定のまとめ', '<b>🥩 注文</b>：天柳事業所管理（注文数・製造・集計・配送）。合言葉はもう一度聞かれません（新しい入口のとき）', '<b>🗓 カレンダー</b>：今日から7日間の作業・納品・仕入、要発注、今後の予定、方針', '<b>📝 議事録</b>：ミーティングの内容（過去の分も）', '<b>🔍 検索</b>：言葉で過去の議事録・カレンダーを探す'])) +
-      sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）。前の日にチェックする項目がなければ、その前の日の分', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）'])) +
-      sec('✅', 'チェックの付け方', ul(['□を押すと ✓ が付き、<b>「✓ 関 13:52」</b> のように名前と時刻が全員に見えます', 'もう一度押すと外れます。ほかの人が付けたものを外すときは確認が出ます', '議事録のToDoとカレンダーの作業は同じものなので、どちらで付けても両方に付きます'])) +
-      sec('📝', '議事録の見方', ul(['上の日付の帯を<b>横にスクロール</b>して、見たい日を押す（🗣＝ミーティングがあった日）', '下の「‹ ○○の議事録」で前後のミーティングへ', '<b>カレンダー</b>も同じように日付の帯を横にスクロールできます。灰色の7日分を押すと「今日から7日間」、それより前（過去）や先の日を押すと、その日の情報だけが出ます', '新しい議事録が入ると、議事録タブに <b style="color:#e0342a">●</b> が付きます'])) +
-      sec('🍗', 'からあげの数量', ul(['ホームの「鶏ももの在庫」の上にあります。いちばん上に、今日の納品数（MESCAの受注日が今日の合計）と残数が出ます', '受注日とMESCAを読み込んだ日時が右下に出ます。届いた受注日が今日でないときは赤で「今日ではありません」と出ます', '残数＝完成数＋箱詰め未完＋後張り＋明後日分−今日の納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引き、残っている分だけ内訳に出します（1c/s＝3p）。足りないときは赤で「不足」', '入れた日時と人は明後日分の下に出ます', '日付が変わっても、次に入力するまで前の日に入れた数がそのまま出ます（入力の日付で何日の数か分かります）', '「✎ 編集」を押した時だけ入力できます（間違えて変えないように）。数を入れて「保存」を押すと全員の画面に出ます。「やめる」で元のまま', 'まだ一度も入れていないときは「—」です', '残数は、前日製造分−今日の納品数で計算します。前日製造分がまだ入っていない間は「—」です。納品は火曜以外なので、火曜は今日の納品数を0c/sとして、月曜製造分をそのまま残数に出します（月曜製造分がまだ入っていない間は、月曜の納品後の残数を出します）。同じ日にMESCAで検索し直して数が変わったら、新しい数で計算し直します。残数の下に、何日の製造分で計算したかが出ます', '全部空白で保存した日は入力なしとして、前の日の数が出ます', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます。押すと前日の日付で保存されます（朝のMESCA検索の前に入れ忘れた分を入れるとき）。ふだんの「✎ 編集」は今日製造分です', '鶏ももの在庫ボードを押して出る「在庫の動き」の「✎編集」で、先の予定と今日・過去1週間の動き（解凍・仕入・アメスク納品・数えた など）の数を直したり、動きを足したりできます。保存するとカレンダーの文字も書き変わります。天柳事業所の使用数は今まで通りボードの「入力」で', '「今日の納品数」の「✎ 編集」で、MESCAに出ない店舗直送（からやま各店）の数を入れられます。店舗を選んで数（c/s）を入れて保存すると、納品数と残数に足されます', '「完成数」を押すと、からあげ完成数の表（曜日ごとの完成品・後貼り・合計＝次の日の納品数）が出ます。今日作る分（明日の納品）の行に黄色のマーカーが付きます', 'ボードを押すと、過去1週間の「納品数」と「完成数・箱詰め未完・後張り・明後日分」が新しい日付から順に出ます。もう一度押すと閉じます'])) +
-      sec('🔍', '検索のしかた', ul(['言葉を入れて「探す」（例：豚バラ、浜宏、解凍）', '「議事録」「カレンダー」「今月」などで絞り込み。結果を押すとその日へ'])) +
-      sec('🔔', '更新のお知らせ', ul(['議事録やカレンダーが新しくなると、開いたときに画面の真ん中に <b>「インフォメーションが更新されました」</b> が出ます', '<b>「確認しました」</b>で消えます。「議事録を見る」でその日の議事録へ', 'ページを開いたまま（画面を1回でも触ったあと）だと、更新されたときに <b>ポロン♪</b> と音が鳴ります。音量はスマホの音量・マナーモードに従います'])) +
-      sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
-      sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」'])) +
-      sec('📋', '記録（鶏もも解凍記録）', ul(['右上の名前の左の「<b>📋 記録</b>」を押すと、その月の表が出ます（エクセルに書き出すときも同じ並び）', '「＋ 今日の記録を入れる」か、表の行を押すと、その日の記録を入れたり直したりできます。「前の日と同じにする」で前の日の設定を写せます', '入れたものはすぐ全員で共有されます。‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（パソコンの電源が入っている時）'])) +
-      sec('🔔', 'スマホに通知を受け取る',
-        '<b>はじめての設定（1人1回・スマホごと）</b>' +
+    var NOTIFY_BODY = '<b>はじめての設定（1人1回・スマホごと）</b>' +
         ol(['iPhone は Safari で <b>https://nyk230915-cmyk.github.io/nyk-voice-record/info.html</b> を開き、下の共有ボタン（□に↑）→「<b>ホーム画面に追加</b>」→「追加」（Android は Chrome で開くだけで可）',
           '<b>ホーム画面の「NYK インフォ」アイコンから</b>開き、合言葉を入れる（Safari の画面のままでは通知は使えません）',
           '右上の「👤 名前」→「🔔 <b>通知を受け取る</b>」を押し、「通知を送信します」と出たら「<b>許可</b>」',
@@ -1916,9 +1948,43 @@
         '<b>うまくいかないとき</b>' +
         ul(['「通知が止まっています」と出たとき：iPhone の「設定」→「通知」→「NYKインフォ」→「<b>通知を許可</b>」をオンにして、アイコンから開き直してもう一度押す',
           '「設定」の通知の一覧に「NYKインフォ」が無いとき：ホーム画面のアイコンを長押し →「ホーム画面から取り除く」→ Safari でもう一度「ホーム画面に追加」して、アイコンから開いて設定し直す',
-          'iPhone は iOS 16.4 以降が必要です（「設定」→「一般」→「情報」で確認）'])) +
-      sec('🆘', '困ったとき', ul(['<b>ホーム画面のアイコンから開けない・前の画面のまま</b>：アイコンを長押しして削除 → NYK全体チャットのURLから開き直す → もう一度「ホーム画面に追加」', '<b>「つながりません」と出る</b>：電波を確認して、ページを下に引っぱって読み込み直す（または開き直す）', '<b>合言葉の画面がまた出た</b>：合言葉が変わったときです。チャットで新しい合言葉を確認', '<b>チェックが付かない</b>：「保存できませんでした」と出たら、電波のよい所でもう一度押す'])) +
-      '<button type="button" class="btn" id="helpclose2" style="margin-top:6px">閉じる</button>';
+          'iPhone は iOS 16.4 以降が必要です（「設定」→「一般」→「情報」で確認）']);
+    // 画面ごとのまとまり（見出し＋説明）。中に出す項目が無いまとまりは出さない
+    var GRPS = [];
+    var grp = function (id, icon, title, desc, items) {
+      if (!items) { return ''; } GRPS.push([id, icon, title]);
+      return '<section class="hpg" id="hpg-' + id + '"><div class="hpgh"><span class="hpgi">' + icon + '</span><div><b>' + title + '</b>' + (desc && !pub ? '<small>' + desc + '</small>' : '') + '</div></div>' + items + '</section>';
+    };
+    return ('<div class="hph"><div class="hpm">📖 NYKインフォメーションの使い方</div><button type="button" class="hpx" id="helpclose">閉じる ✕</button></div>' +
+      '<div class="hpl">' + (pub ? '社内の人だけが使うアプリです。開き方と、開けないときの直し方です。' : '議事録・作業予定・仕入・要発注をまとめて見られる社内アプリです。見たい項目を押すと、画像と説明が開きます。') + '</div>' + '@@NAV@@' +
+      grp('start', '🔰', 'はじめに', '開き方・画面の切り替え・設定',
+        sec('🔑', 'はじめて開くとき', ol(['URLを開いて <b>合言葉</b> を入れ「開く」（合言葉はNYK全体チャットで確認）', '<b>自分の名前</b> を選んで「○○ で始める」', '次からは開くだけでホーム画面が出ます']), { pub: 1 }) +
+        sec('📱', '画面の上の切り替え（タブ）', ul(['<b>🏠 ホーム</b>：今日やること・明日やること・からあげの数量・鶏ももの在庫・予定のまとめ', '<b>🥩 注文</b>：天柳事業所管理（注文数・製造・集計・配送）', '<b>🗓 カレンダー</b>：今日から7日間の作業・納品・仕入、要発注、今後の予定、方針', '<b>📝 議事録</b>：ミーティングの内容（過去の分も）', '<b>🔍 検索</b>：言葉で過去の議事録・カレンダーを探す', '右上の「<b>📋 記録</b>」：鶏もも解凍記録'])) +
+        sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
+        sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」']))) +
+      grp('home', '🏠', 'ホーム', '今日の作業・からあげの数量・鶏ももの在庫',
+        sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）'])) +
+        sec('✅', 'チェックの付け方', ul(['□を押すと ✓ が付き、<b>「✓ 関 13:52」</b> のように名前と時刻が全員に見えます', 'もう一度押すと外れます。ほかの人が付けたものを外すときは確認が出ます', '議事録のToDoとカレンダーの作業は同じものなので、どちらで付けても両方に付きます', '天柳事業所の作業は、集計で「全て完了」してエクセルに入ると自動でチェックが付きます（全て完了した人の名前）'])) +
+        sec('🍗', 'からあげの数量を入れる', ul(['ホームの「鶏ももの在庫」の上にあります。右上の赤い「<b>✎ 編集</b>」を押した時だけ入力できます', '完成数・箱詰め未完・後張り・明後日分を入れて「保存」。全員の画面に出ます（「やめる」で元のまま）', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます（入れ忘れた前日分を入れるとき）', '残数＝前日製造分−今日の納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引きます（1c/s＝3p）。足りないときは赤で「不足」', '今日の納品数は、MESCAの受注日が今日の合計です。受注日が今日でないときは赤で「今日ではありません」と出ます', '「完成数」を押すと、曜日ごとの完成数の表が出ます']), { man: ['kg'] }) +
+        sec('🍗', 'からあげの数量を直す（今日の分・過去の日）', ul(['今日の分：右上の「✎ 編集」で直して保存', '過去の日：ボードを押して「過去1週間」を開き、右上の「✎ 編集」→ 直したい日の「✎ この日を直す」', '記録のない日は「✎ この日を入れる」（入れ忘れた日もここから）', '上の欄がオレンジの「○/○の分」に変わるので、数を直して「○/○の分として保存」']), { man: ['kged'] }) +
+        sec('🚚', '店舗直送の数を入れる', ul(['「今日の納品数」の「✎ 編集」で、MESCAに出ない店舗直送（からやま各店）の数を入れられます', '店舗を選んで数（c/s）を入れて保存すると、納品数と残数に足されます']), { man: ['kd'] }) +
+        sec('🐔', '天柳事業所用に分けた数・使った数を入れる', ul(['「🐔 鶏ももの在庫」で、品目のカード（鶏もも200up・260/280・53/58）の右上の赤い「<b>入力</b>」を押します', '<b style="color:#b5600b">🏭 オレンジ＝天柳事業所で使った数</b>（天柳事業所用から引く）と、<b style="color:#1f5f9e">📦 青＝天柳事業所用に分けた数</b>（在庫から引いて天柳事業所用に足す）', '使っていない・分けていない方は空のまま「保存」。同じ日にもう一度入れると上書き', '保存すると、カードの下に同じ色で「分けた」「使った」が出て、在庫と「天柳事業所用」の数が自動で変わります']), { man: ['tymv'] }) +
+        sec('🐔', '在庫の動きを直す（解凍・仕入・アメスク納品）', ul(['鶏もものカードを押すと「在庫の動き」と「天柳事業所用の動き」が開き、いつ・誰が入れたか確認できます', '「在庫の動き」の「✎編集」で、先の予定と今日・過去1週間の動きの数を直したり、動きを足したりできます', '保存するとカレンダーの文字も書き変わります（全員の画面に出ます）', '「すべての動き ›」で、最初からの動きを月・種類で絞り込んで見られます（エクセルにも出せます）']), { man: ['mv'] })) +
+      grp('ord', '🥩', '注文（天柳事業所管理）', '注文数・製造・集計・配送',
+        sec('🥩', '注文タブの見方（注文数・製造・配送）', ul(['<b>🥩 注文数</b>：肉の種類ごとの数。「▼ 品目」で品目ごとの数が開きます', '<b>🏭 製造</b>：作る品目を規格ごとに（チョップ・カット・挽肉などで絞り込み）。種類分けと順番は一番下の「⚙️ 製造の設定」', '<b>🚚 配送</b>：納品先ごとの個口数とkg。数のある欄を押すと中身が出ます。オレンジの「納品日」は、納品日なのにまだ注文がない日', 'パソコンの「天柳事業所 管理」のエクセルから自動で読み込みます（新しい注文は1分ほどで入ります）']), { man: ['ord'] }) +
+        sec('🎙️', '集計の付け方（完了・目方・全て完了）', ul(['「🎙️ 集計」で納品日を選ぶ（「明日」「2日分」か、日付を選ぶ）', '終わった行の「<b>完了</b>」を押す。黄色の欄は目方（kg）を入れる', '最後に「<b>✅ 全て完了</b>」。漏れがあると番号と赤い枠で教えてくれます。漏れが無ければエクセルに入り、ホームの作業にもチェックが付きます', '「🎤 音声で集計する」で、声でも付けられます（話し方は集計の一番下の「設定・使い方」）', '18時を過ぎても目方がエクセルに入っていないと、ホームに「天柳事業所 目方未入力」が出ます']), { man: ['ordt'] })) +
+      grp('rec', '📋', '記録（鶏もも解凍記録）', '毎日の解凍の条件と朝の肉の状態',
+        sec('🧊', '鶏もも解凍記録の入れ方', ul(['右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
+        sec('📊', '表の見方・エクセル', ul(['外気温は「前日解凍終了時間」から10:00まで1時間ごと（赤＝その日の最高・青＝最低）', '積算温度＝外気温の合計、平均温度＝外気温の平均、解凍時間＝前日解凍終了時間〜10:00', '‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（表と同じ並び・パソコンの電源が入っている時）']))) +
+      grp('cal', '🗓', 'カレンダー・議事録・検索', '予定と過去のミーティングを見る',
+        sec('📝', '議事録・カレンダーの見方', ul(['上の日付の帯を<b>横にスクロール</b>して、見たい日を押す（🗣＝ミーティングがあった日）', '下の「‹ ○○の議事録」で前後のミーティングへ', '<b>カレンダー</b>は灰色の7日分を押すと「今日から7日間」、それより前や先の日を押すと、その日の情報だけが出ます', '新しい議事録が入ると、議事録タブに <b style="color:#e0342a">●</b> が付きます'])) +
+        sec('🔍', '検索のしかた', ul(['言葉を入れて「探す」（例：豚バラ、浜宏、解凍）', '「議事録」「カレンダー」「今月」などで絞り込み。結果を押すとその日へ']))) +
+      grp('ntf', '🔔', 'お知らせ・通知', '更新のお知らせとスマホへの通知',
+        sec('🔔', '更新のお知らせ', ul(['議事録やカレンダーが新しくなると、開いたときに画面の真ん中に <b>「インフォメーションが更新されました」</b> が出ます', '<b>「確認しました」</b>で消えます。「議事録を見る」でその日の議事録へ', 'ページを開いたまま（画面を1回でも触ったあと）だと、更新されたときに <b>ポロン♪</b> と音が鳴ります。音量はスマホの音量・マナーモードに従います'])) +
+        sec('📳', 'スマホに通知を受け取る', NOTIFY_BODY)) +
+      grp('sos', '🆘', '困ったとき', '',
+        sec('🆘', '困ったとき', ul(['<b>ホーム画面のアイコンから開けない・前の画面のまま</b>：アイコンを長押しして削除 → NYK全体チャットのURLから開き直す → もう一度「ホーム画面に追加」', '<b>「つながりません」と出る</b>：電波を確認して、ページを下に引っぱって読み込み直す（または開き直す）', '<b>合言葉の画面がまた出た</b>：合言葉が変わったときです。チャットで新しい合言葉を確認', '<b>チェックが付かない</b>：「保存できませんでした」と出たら、電波のよい所でもう一度押す'].slice(0, pub ? 3 : 4)), { pub: 1 })) +
+      '<button type="button" class="btn" id="helpclose2" style="margin-top:6px">閉じる</button>').replace('@@NAV@@', function () { return pub ? '' : '<div class="hpnav">' + GRPS.map(function (g) { return '<button type="button" data-hpg="' + g[0] + '">' + g[1] + ' ' + g[2].replace(/（.*$/, '') + '</button>'; }).join('') + '</div>'; });
   }
   // ============================================================
   // 🐔 鶏ももの在庫：過去の動きをすべて（月・動きで絞り込み、エクセルに出力）
@@ -2835,6 +2901,9 @@
     if (b.hasAttribute('data-dlg')) { var cb = confirmBox.cb; $('layer').innerHTML = ''; confirmBox.cb = null; if (b.getAttribute('data-dlg') === '1' && cb) { cb(); } return; }
     if (b.id === 'lockhelp' || b.id === 'helpopen' || b.id === 'homehelp') { showHelp(); return; }
     if (b.id === 'helpclose' || b.id === 'helpclose2') { closeHelp(); return; }
+    // 使い方：見出しを押すと開く／閉じる
+    if (b.hasAttribute('data-hpg')) { var gel = document.getElementById('hpg-' + b.getAttribute('data-hpg')); if (gel) { var tbe = document.querySelector('nav.tabs'), off = tbe ? Math.max(0, tbe.getBoundingClientRect().bottom) + 8 : 60; window.scrollTo(0, gel.getBoundingClientRect().top + window.scrollY - off); } return; }
+      if (b.hasAttribute('data-hp')) { var hk = b.getAttribute('data-hp'); S.helpOpen = S.helpOpen || {}; S.helpOpen[hk] = !S.helpOpen[hk]; helpRedraw(); return; }
     if (b.hasAttribute('data-man')) { manOpen(b.getAttribute('data-man')); return; }
     if (!S.data) { return; }
     if (b.hasAttribute('data-name')) { S.pickName = b.getAttribute('data-name'); render(); return; }
