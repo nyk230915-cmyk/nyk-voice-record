@@ -2339,8 +2339,7 @@
         var nd2 = addDays(d, 1);
         ctl = '<div class="kexp">今日（' + md(d) + '）の解凍終了時間（まだ入れていなければ18時）〜明日（' + md(nd2) + '）朝10時までの外気温です。<b>まだの時間は予想</b>を出し、時間が過ぎたら<b>気象庁（アメダス）の実際の温度</b>に自動で入れ替わります。入力完了すると明日（' + md(nd2) + '）の行に入ります。</div>' +
           '<div class="ktsub">🌙 今夜〜明朝（' + md(d) + ' ' + esc(e.end || '18:00') + ' 〜 ' + md(nd2) + ' 10:00）</div><div class="ktmp" id="ktnight">' + ktTmpInner(e.night, e.nightLd) + '</div>' +
-          '<div class="ktsub ktsub2">昨夜〜今朝（今日 ' + md(d) + ' の行）</div><div class="kpe">前日（' + md(pd) + '）の解凍終了時間：' + ktCtl(KT_F[2], ktGetV(V, 'prevEnd'), 'data-ktf="prevEnd"') + '<small>前の日に入れた時間です</small></div><div class="ktmp ktmp0" id="ktlast">' + ktTmpInner(val) + '</div>' +
-          '<button type="button" class="link ktget" data-kt="temps">↻ 取り直す</button>';
+                    '<button type="button" class="link ktget" data-kt="temps">↻ 取り直す</button>';
       }
       else { ctl = ktCtl(f, val, 'data-ktf="' + f.k + '"'); }
       return '<div class="kr' + (auto ? ' kauto' : '') + (c.req ? ' kreq' : '') + (miss ? ' kmiss' : '') + (f.t === 'gauge' || f.t === 'temps' || f.k === 'prevEnd' ? ' kcol' : '') + '"><span>' + lab + (c.req ? '<em class="bq">必須</em>' : '') + (isAuto ? '<em class="ba">自動</em>' : '') + '</span>' + ctl + '</div>';
