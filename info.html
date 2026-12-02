@@ -104,6 +104,7 @@
   .sub { font-size: 13px; color: #4a535c; line-height: 1.5; }
   .done .tt, .done .sub, .done .rt { color: #9aa4ae; text-decoration: line-through; }
   .stamp { font-size: 11px; color: var(--green); font-weight: 700; margin-top: 2px; }
+  .stamp .sv { margin-left: 6px; font-size: 10px; color: var(--faint); font-weight: 600; }
   .q { background: var(--yellow); border-radius: 8px; margin: 4px -6px 0; padding: 8px 6px; border-top: 0; }
   .plain { padding: 6px 0; border-top: 1px solid var(--soft); font-size: 14px; line-height: 1.5; }
   .sh + .plain { border-top: 0; }
@@ -907,7 +908,7 @@
     if (t.indexOf(td + ' ') === 0) { t = t.slice(td.length + 1); }
     return '✓ ' + (c.n ? c.n + ' ' : '') + t;
   }
-  function stampHtml(k) { var c = chk(k); return c ? '<div class="stamp">' + esc(stampText(c)) + '</div>' : ''; }
+  function stampHtml(k) { var c = chk(k); return c ? '<div class="stamp">' + esc(stampText(c)) + (c.sv ? '<span class="sv">保存中</span>' : '') + '</div>' : ''; }
   function newPill(on) { return on ? '<span class="new">新規</span>' : ''; }
   function kindHtml(t) { return '<span class="k k-' + t + '">' + LABEL[t] + '</span>'; }
   function numbered(t) {
@@ -2542,13 +2543,26 @@
     }
     saveCheck(k, on);
   }
+  // チェック：押したらすぐ ✓（名前と今の時刻）を出し、裏でサーバーに送る。
+  //  続けて何個も押しても、先に返ってきた返事で後から押した分が消えないように、送っている途中の分（S.ckPend）は上書きしない
+  function ckNow() { var n = new Date(); return (n.getMonth() + 1) + '/' + n.getDate() + ' ' + pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+  function ckApplyPend(checks) {
+    Object.keys(S.ckPend || {}).forEach(function (k) { var p = S.ckPend[k]; if (p.on) { checks[k] = { t: p.t, n: S.name, sv: 1 }; } else { delete checks[k]; } });
+    return checks;
+  }
   function saveCheck(k, on) {
-    if (on) { S.data.checks[k] = { t: '保存中…', n: S.name }; } else { delete S.data.checks[k]; }
-    render(); toast('保存中…');
+    S.ckPend = S.ckPend || {}; var seq = (S.ckSeq = (S.ckSeq || 0) + 1);
+    S.ckPend[k] = { on: on, t: ckNow(), seq: seq };
+    ckApplyPend(S.data.checks); render();
     api('setCheck', [S.key, k, on, S.name]).then(function (r) {
-      S.data.checks = r.checks; render(); toast('保存しました');
-      if (r.stamp !== S.data.stamp) { load(); }
-    }).catch(function (e) { onErr(e); toast('保存できませんでした。電波を確認してもう一度押してください', true); load(); });
+      if (S.ckPend[k] && S.ckPend[k].seq === seq) { delete S.ckPend[k]; }
+      if (r && r.checks) { S.data.checks = r.checks; }   // 前の形の返事（念のため）
+      else if (r && r.k) { if (r.c) { S.data.checks[r.k] = r.c; } else { delete S.data.checks[r.k]; } }
+      ckApplyPend(S.data.checks); render();
+    }).catch(function (e) {
+      if (S.ckPend[k] && S.ckPend[k].seq === seq) { delete S.ckPend[k]; }
+      onErr(e); toast('保存できませんでした。電波を確認してもう一度押してください', true); load();
+    });
   }
 
   // ============================================================
@@ -2665,7 +2679,7 @@
   function load() {
     return api('getData', [S.key]).then(function (d) {
       var first = !S.data;
-      S.data = d; S.cal = parseCal(d.text); S.cal.orders = ordSort(S.cal.orders);
+      S.data = d; ckApplyPend(S.data.checks); S.cal = parseCal(d.text); S.cal.orders = ordSort(S.cal.orders);
       if (first) {
         var t = today();
         S.minDate = d.dates.indexOf(t) >= 0 ? t : (d.dates[0] || '');
@@ -2691,7 +2705,7 @@
       var mc = r.mesca && JSON.stringify(r.mesca) !== JSON.stringify(S.data.mesca || {}); if (mc) { S.data.mesca = r.mesca; kc = true; }
       if (r.tenryu && JSON.stringify(r.tenryu) !== JSON.stringify(S.data.tenryu || {})) { S.data.tenryu = r.tenryu; kc = true; }
       if (r.direct && JSON.stringify(r.direct) !== JSON.stringify(S.data.direct || {})) { S.data.direct = r.direct; kc = true; }
-      if (ch) { S.data.checks = r.checks; } if (kc) { S.data.karaage = r.karaage; }
+      if (ch) { S.data.checks = ckApplyPend(r.checks); } if (kc) { S.data.karaage = r.karaage; }
       // 今日の鶏もも解凍記録（記録中の人・完了）が変わった時と、18時をまたいだ時（ホームの赤いお知らせ）も描き直す
       if (r.kt && JSON.stringify(r.kt) !== JSON.stringify(S.data.kt || {})) { S.data.kt = r.kt; kc = true; }
       var late = new Date().getHours() >= 18; if (late !== S.ktLate) { S.ktLate = late; kc = true; }
