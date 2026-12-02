@@ -272,6 +272,11 @@
   .kh { padding: 7px 0; border-top: 1px solid var(--soft); }
   .khs .sh + .kh { border-top: 0; }
   .khd { display: flex; align-items: baseline; gap: 6px; }
+  .khs .sh { display: flex; align-items: center; }
+  .khs .sh .khe { margin-left: auto; }
+  .khs .sh .khe.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .khen { font-size: 12px; color: #1f5f9e; background: #eaf3fc; border-radius: 8px; padding: 6px 10px; margin: 4px 0 6px; }
+  .khfix { margin-left: auto; align-self: center; font: inherit; font-size: 12px; font-weight: 800; color: var(--accent); background: #fff; border: 1.5px solid var(--accent); border-radius: 8px; padding: 3px 9px; cursor: pointer; }
   .khd b { font-size: 13.5px; font-weight: 900; }
   .khd b.sun { color: var(--red); } .khd b.sat { color: var(--blue); }
   .khd .tg { font-size: 10px; background: var(--accent); color: #fff; border-radius: 4px; padding: 0 4px; }
@@ -1460,7 +1465,7 @@
     // 何日の製造分か（入力した日時と違うことがある：前日分を次の朝に入れたとき）
     var who = rec ? md(lk.d) + kgLbl(lk.d) + '・入力 ' + mdT(rec.t) + ' ' + (rec.n || '') : md(t) + ' まだ入力なし';
     var h = '<div class="sec kg' + (ed ? ' ed' : ' tap') + (pv ? ' pv' : '') + (!ed && S.kgHist ? ' open' : '') + '" id="kg"' + (ed ? '' : ' data-kgtap="1"') + '><div class="kgh"><b><img class="kgic" src="' + KG_IMG + '" alt="">からあげの数量</b><button type="button" class="kgtb" data-kg="tbl">完成数</button>' +
-      (pv ? '<span class="kgtag">前日製造分</span>' : ed ? '<span class="kgw">編集中（' + esc(md(t)) + kgLbl(t) + '）</span>' : '<span class="lk">' + (S.kgHist ? '過去1週間を閉じる ‹' : '押すと過去1週間 ›') + '</span>') +
+      (pv ? '<span class="kgtag">' + (S.kgEditDate === kgPrevDay(kgBaseDay(t)) ? '前日製造分' : esc(md(S.kgEditDate)) + 'の分') + '</span>' : ed ? '<span class="kgw">編集中（' + esc(md(t)) + kgLbl(t) + '）</span>' : '<span class="lk">' + (S.kgHist ? '過去1週間を閉じる ‹' : '押すと過去1週間 ›') + '</span>') +
       (ed ? '' : '<button type="button" class="kgeb" data-kg="edit">✎ 編集</button>') + '</div>' +
       (!ed && noPrev ? '<div class="kgband"><span>⚠ ' + esc(md(yd)) + '製造分がまだ入力されていません</span><button type="button" data-kg="prev">＋ 前日分を入力</button></div>' :
         !ed && kgBaseDay(t) !== t ? '<div class="kgband"><span>月曜に製造した分があれば入力してください（今日の残数に出ます）</span><button type="button" data-kg="mon">＋ 月曜製造分を入力</button></div>' : '') +
@@ -1471,7 +1476,7 @@
         '<input class="p" data-kgi="' + k[0] + '|1" value="' + esc(ed[k[0]][1]) + '" inputmode="numeric" autocomplete="off" aria-label="' + k[1] + '（p）">p</span>' :
         '<span class="kgv">' + kgVal(rec && rec.v && rec.v[k[0]]) + '</span>') + '</div>';
     });
-    h += '</div>' + (ed ? '' : '<div class="kgwho">' + esc(who) + '</div>') + (ed ? '<div class="kgb"><button type="button" data-kg="cancel">やめる</button><button type="button" class="pri" data-kg="save"' + (S.kgSaving ? ' disabled>保存中…' : pv ? '>前日分として保存' : '>保存') + '</button></div>' : '') + '</div>';
+    h += '</div>' + (ed ? '' : '<div class="kgwho">' + esc(who) + '</div>') + (ed ? '<div class="kgb"><button type="button" data-kg="cancel">やめる</button><button type="button" class="pri" data-kg="save"' + (S.kgSaving ? ' disabled>保存中…' : pv ? '>' + (S.kgEditDate === kgPrevDay(kgBaseDay(t)) ? '前日分' : esc(md(S.kgEditDate)) + 'の分') + 'として保存' : '>保存') + '</button></div>' : '') + '</div>';
     if (!ed && S.kgHist) { h += kgHistHtml(t); }
     return h;
   }
@@ -1480,11 +1485,16 @@
   function kgSameDay(tt, d) { var m = String(tt || '').match(/^(\d{1,2})\/(\d{1,2})/); return !!m && +m[1] === +d.slice(5, 7) && +m[2] === +d.slice(8, 10); }
   function kgHistHtml(t) {
     var all = S.data.karaage || {}, ms = S.data.mesca || {};
-    var h = '<div class="sec khs"><div class="sh"><img class="kgic" src="' + KG_IMG + '" alt="">からあげの数量・過去1週間<small>新しい日付が上</small></div>';
+    // 右上の「✎ 編集」を押すと、日ごとに「この日を直す」が出る（過去の日の数を直したり、入れ忘れた日に入れたりできる）
+    var he = S.kgHistEd;
+    var h = '<div class="sec khs"><div class="sh"><img class="kgic" src="' + KG_IMG + '" alt="">からあげの数量・過去1週間<small>新しい日付が上</small>' +
+      '<button type="button" class="kgeb khe' + (he ? ' on' : '') + '" data-kg="histed">' + (he ? '編集をやめる' : '✎ 編集') + '</button></div>' +
+      (he ? '<div class="khen">直したい日の「✎ この日を直す」を押してください（入力した日・人はその時の内容に変わります）</div>' : '');
     for (var i = 0; i < 7; i++) {
       var d = addDays(t, -i), r = all[d], m = kgMs(d), w = new Date(d.replace(/-/g, '/')).getDay();
       h += '<div class="kh' + (r || m ? '' : ' none') + '"><div class="khd"><b class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + esc(md(d)) + '</b>' + (i === 0 ? '<span class="tg">今日</span>' : '') +
-        '<span class="w">' + (r ? '入力 ' + esc(kgSameDay(r.t, d) ? String(r.t || '').split(' ')[1] || '' : mdT(r.t)) + ' ' + esc(r.n || '') : '') + '</span></div>';
+        '<span class="w">' + (r ? '入力 ' + esc(kgSameDay(r.t, d) ? String(r.t || '').split(' ')[1] || '' : mdT(r.t)) + ' ' + esc(r.n || '') : '') + '</span>' +
+        (he ? '<button type="button" class="khfix" data-kg="fix" data-d="' + d + '">✎ この日を' + (r ? '直す' : '入れる') + '</button>' : '') + '</div>';
       if (!r && !m) { h += '<div class="no">記録なし</div></div>'; continue; }
       h += '<div class="khn">納品数 ' + (m ? '<b>' + kgFmt(m.unit === 'p' ? 0 : m.total, m.unit === 'p' ? m.total : 0) + '</b>' + (w === 0 ? '<span class="s ksun">日曜納品分（受注日 ' + esc(md(addDays(d, -1))) + '）</span>' : '') + '<span class="s">' +
         esc((m.centers || []).map(function (c) { return String(c[0]).replace(/DC$/, '') + ' ' + c[1]; }).concat((m.direct || []).map(function (x) { return '直送 ' + kdShort(x[0]) + ' ' + x[1]; })).join('・')) + '</span>' : w === 2 ? '<b>' + kgFmt(0, 0) + '</b><span class="s">火曜は納品なし</span>' : '<b>—</b><span class="s">MESCAの数なし</span>') + '</div>';
@@ -2821,6 +2831,16 @@
       if (ka === 'prev' || ka === 'mon') {
         var ev1 = {}; KG.forEach(function (k) { ev1[k[0]] = ['', '']; });
         S.kgEdit = ev1; S.kgEditDate = ka === 'mon' ? addDays(today(), -1) : kgPrevDay(kgBaseDay(today())); S.kgHist = false; render(); var fp = document.querySelector('[data-kgi]'); if (fp) { fp.focus(); } return;
+      }
+      // 過去1週間：編集の切り替えと、その日の数を直す（上のからあげの数量の欄がその日の入力になる）
+      if (ka === 'histed') { S.kgHistEd = !S.kgHistEd; render(); return; }
+      if (ka === 'fix') {
+        var fd = b.getAttribute('data-d'), fr = (S.data.karaage || {})[fd], ev2 = {};
+        KG.forEach(function (k) { var a = fr && fr.v && fr.v[k[0]] || []; ev2[k[0]] = [String(a[0] || ''), String(a[1] || '')]; });
+        S.kgEdit = ev2; S.kgEditDate = fd; S.kgHist = false; S.kgHistEd = false; render();
+        var kgEl = $('kg'); if (kgEl) { kgEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        var ff = document.querySelector('[data-kgi]'); if (ff) { try { ff.focus({ preventScroll: true }); } catch (x) {} }
+        return;
       }
       if (ka === 'fillrest') { var lb2 = kgLeftBy(S.kgEditDate || today()); if (lb2) { lb2.left.forEach(function (x) { S.kgEdit[x[0]] = kgSplit(x[2]); }); render(); } return; }
       if (ka === 'cancel') { S.kgEdit = null; S.kgEditDate = ''; render(); return; }
