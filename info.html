@@ -570,6 +570,8 @@
   .kseg button.on { background: var(--navy); color: #fff; }
   .kwg { border: 1px solid var(--line); border-radius: 10px; padding: 2px 10px; margin: 8px 0; }
   .kwt { font-size: 13px; font-weight: 900; color: var(--accent); padding: 6px 0 2px; }
+  .kwt small, .knx { display: block; font-size: 11.5px; font-weight: 700; color: #1f5f9e; margin-top: 1px; }
+  .ktb th small.kps { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
   .kwg .kr:first-of-type { border-top: 0; }
   .kdb { margin-top: 10px; }
   /* 解凍記録 v2：必須・自動の色、ゲージ、外気温、設定 */
@@ -1167,12 +1169,7 @@
     // 今日の作業の欄：作業（ToDo）→ 納品 → 仕入 → 記録 → メモ の順にまとめて出す
     var todayOther = dayItems(t).filter(function (x) { return x.t !== 'work'; });
     if (todo.length || todayOther.length) { h += '<div class="sec"><div class="sh">🏭 今日の作業</div>' + todo.map(function (it) { return todoHtml(t, it); }).join('') + todayOther.map(function (x) { return rowHtml(t, x); }).join('') + '</div>'; }
-    var th = pick(todo, /解凍/), tr = pick(todo, /天柳事業所/);
-    if (th || tr) {
-      h += '<div class="two">' +
-        '<div class="mini"><div class="ml">🧊 解凍</div><b>' + esc(th ? th.main : '—') + '</b>' + (th && th.sub ? '<small>' + esc(th.sub) + '</small>' : '') + '</div>' +
-        '<div class="mini"><div class="ml">🏢 天柳事業所</div><b>' + esc(tr ? tr.main : '—') + '</b>' + (tr && tr.sub ? '<small>' + esc(tr.sub) + '</small>' : '') + '</div></div>';
-    }
+    // 解凍・天柳事業所の2つの小さい枠（今日の作業と同じ内容なので出さない・2026-12-02）
     // 明日の作業（明日やることすべて）
     var tm = addDays(t, 1), tmi = dayItems(tm);
     h += '<div class="sec"><div class="sh">➡ 明日の作業 <small>' + md(tm) + '</small></div>' + (tmi.length ? tmi.map(function (x) { return rowHtml(tm, x); }).join('') : '<div class="none">予定なし</div>') + '</div>';
@@ -1974,8 +1971,8 @@
         sec('🥩', '注文タブの見方（注文数・製造・配送）', ul(['<b>🥩 注文数</b>：肉の種類ごとの数。「▼ 品目」で品目ごとの数が開きます', '<b>🏭 製造</b>：作る品目を規格ごとに（チョップ・カット・挽肉などで絞り込み）。種類分けと順番は一番下の「⚙️ 製造の設定」', '<b>🚚 配送</b>：納品先ごとの個口数とkg。数のある欄を押すと中身が出ます。オレンジの「納品日」は、納品日なのにまだ注文がない日', 'パソコンの「天柳事業所 管理」のエクセルから自動で読み込みます（新しい注文は1分ほどで入ります）']), { man: ['ord'] }) +
         sec('🎙️', '集計の付け方（完了・目方・全て完了）', ul(['「🎙️ 集計」で納品日を選ぶ（「明日」「2日分」か、日付を選ぶ）', '終わった行の「<b>完了</b>」を押す。黄色の欄は目方（kg）を入れる', '最後に「<b>✅ 全て完了</b>」。漏れがあると番号と赤い枠で教えてくれます。漏れが無ければエクセルに入り、ホームの作業にもチェックが付きます', '「🎤 音声で集計する」で、声でも付けられます（話し方は集計の一番下の「設定・使い方」）', '18時を過ぎても目方がエクセルに入っていないと、ホームに「天柳事業所 目方未入力」が出ます']), { man: ['ordt'] })) +
       grp('rec', '📋', '記録（鶏もも解凍記録）', '毎日の解凍の条件と朝の肉の状態',
-        sec('🧊', '鶏もも解凍記録の入れ方', ul(['右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
-        sec('📊', '表の見方・エクセル', ul(['外気温は「前日解凍終了時間」から10:00まで1時間ごと（赤＝その日の最高・青＝最低）', '積算温度＝外気温の合計、平均温度＝外気温の平均、解凍時間＝前日解凍終了時間〜10:00', '‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（表と同じ並び・パソコンの電源が入っている時）']))) +
+        sec('🧊', '鶏もも解凍記録の入れ方', ul(['右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。第1・第2作業場とパック数は、明日の行に「前日の解凍」として出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
+        sec('📊', '表の見方・エクセル', ul(['行の日付＝カットした日。朝の肉の状態・カット時芯温・備考・外気温はその日の内容、<b>前日解凍終了時間・第1／第2作業場（前日解凍数など）・パック数は前の日に入れた解凍の内容</b>です（前の日の記録で直します）', '外気温は「前日解凍終了時間」から10:00まで1時間ごと（赤＝その日の最高・青＝最低）', '積算温度＝外気温の合計、平均温度＝外気温の平均、解凍時間＝前日解凍終了時間〜10:00', '‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（表と同じ並び・パソコンの電源が入っている時）']))) +
       grp('cal', '🗓', 'カレンダー・議事録・検索', '予定と過去のミーティングを見る',
         sec('📝', '議事録・カレンダーの見方', ul(['上の日付の帯を<b>横にスクロール</b>して、見たい日を押す（🗣＝ミーティングがあった日）', '下の「‹ ○○の議事録」で前後のミーティングへ', '<b>カレンダー</b>は灰色の7日分を押すと「今日から7日間」、それより前や先の日を押すと、その日の情報だけが出ます', '新しい議事録が入ると、議事録タブに <b style="color:#e0342a">●</b> が付きます'])) +
         sec('🔍', '検索のしかた', ul(['言葉を入れて「探す」（例：豚バラ、浜宏、解凍）', '「議事録」「カレンダー」「今月」などで絞り込み。結果を押すとその日へ']))) +
@@ -2131,12 +2128,15 @@
   function recLoad() {
     var m = S.ktMonth; S.ktLoading = true; S.ktFresh = false;
     Promise.all([api('kaitouGet', [S.key, m]), api('kaitouConfGet', [S.key])]).then(function (a) {
-      if (S.ktMonth !== m) { return; } S.kt = a[0]; S.ktConf = a[1] || { f: {}, place: {} }; S.ktLoading = false; S.ktFresh = true;
+      if (S.ktMonth !== m) { return; } S.kt = a[0]; if (!S.ktConfN) { S.ktConf = a[1] || { f: {}, place: {} }; } S.ktLoading = false; S.ktFresh = true;
       try { store.set('nykKt', JSON.stringify(S.kt)); store.set('nykKtConf', JSON.stringify(S.ktConf)); } catch (x) {}
       if (S.screen === 'rec') { render(); }
     }).catch(function () { S.ktLoading = false; if (S.screen === 'rec') { render(); } toast('読み込めませんでした。電波を確認して、もう一度開いてください', true); });
   }
   // 入力完了した記録か（記録中の印がなく、前日解凍終了時間だけの記録でもない）
+  // 第1・第2作業場とパック数は、前の日の夕方にする解凍の準備。入れるのはその日の記録だが、表・エクセルでは翌日の行に出す（2026-12-02）
+  function ktPrevF(f) { return !!f.g || f.k === 'pack'; }
+  function ktTl(f) { return f.k.split('.')[1] === 'n' ? '前日解凍数' : f.l; }
   function ktDone(r) { return !!r && !r.draft && !KT_F.every(function (f) { return f.k === 'prevEnd' || f.k === 'temps' || ktEmpty(f, r); }); }
   // 記録の画面を開いている間は1分ごとに読み直す（ほかの人の「記録中」や入力完了を出すため。入力の窓を開いている間は読まない）
   setInterval(function () {
@@ -2186,11 +2186,11 @@
     var hrs = ktHours(recs);
     var th = function (f, rs) {
       if (f.k === 'temps') { return '<th colspan="' + hrs.length + '" class="kxg">' + esc(f.l) + '<small>（℃）</small></th><th rowspan="2" class="ksum">積算温度</th><th rowspan="2" class="kavg">平均温度</th><th rowspan="2" class="kdur">解凍時間<small>前日解凍終了〜10:00</small></th>'; }
-      return '<th' + (rs ? ' rowspan="2"' : '') + (f.k === 'memo' ? ' class="km"' : '') + '>' + esc(f.l) + '</th>';
+      return '<th' + (rs ? ' rowspan="2"' : '') + (f.k === 'memo' ? ' class="km"' : '') + '>' + esc(f.l) + (f.k === 'pack' ? '<small class="kps">前日の解凍</small>' : '') + '</th>';
     };
     var thead = '<thead><tr><th rowspan="2" class="kd">日</th><th rowspan="2">曜</th>' + head3.map(function (f) { return th(f, 1); }).join('') +
-      '<th colspan="' + KT_W2.length + '" class="g1">第1作業場</th><th colspan="' + KT_W2.length + '" class="g2">第2作業場</th>' + tail.map(function (f) { return th(f, 1); }).join('') + '</tr><tr>' +
-      KT_F.filter(function (f) { return f.g; }).map(function (f) { return '<th class="' + (f.g === 'w1' ? 'g1' : 'g2') + '">' + esc(f.l) + '</th>'; }).join('') +
+      '<th colspan="' + KT_W2.length + '" class="g1">第1作業場<small class="kps">前日の解凍</small></th><th colspan="' + KT_W2.length + '" class="g2">第2作業場<small class="kps">前日の解凍</small></th>' + tail.map(function (f) { return th(f, 1); }).join('') + '</tr><tr>' +
+      KT_F.filter(function (f) { return f.g; }).map(function (f) { return '<th class="' + (f.g === 'w1' ? 'g1' : 'g2') + '">' + esc(ktTl(f)) + '</th>'; }).join('') +
       hrs.map(function (hh) { return '<th class="kh">' + hh + ':00</th>'; }).join('') + '</tr></thead>';
     // 見出しは表の上に別に置いて、CSS で上のバーの下に止める（.kth）。表の中の見出しは列の幅を決めるためだけに置いて隠す
     h += '<div class="ktbox"><div class="kth" aria-hidden="true"><table class="ktb kthc"><colgroup></colgroup>' + thead + '</table></div>' +
@@ -2198,6 +2198,7 @@
     ktDays(m).forEach(function (d) {
       // 表に出すのは「入力完了」した記録だけ（記録中は日付の横に印だけ）
       var r0 = recs[d], r = ktDone(r0) ? r0 : null, wd = wday(d), fut = d > t;
+      var pd0 = addDays(d, -1), rp0 = pd0.slice(0, 7) === m ? recs[pd0] : kt.prevRec, rp = ktDone(rp0) ? rp0 : null;
       h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日' + (r0 && r0.draft ? '<small class="kdr">記録中</small>' : '') + '</th><td>' + WD[wd] + '</td>' +
         KT_F.map(function (f) {
           if (f.k === 'temps') {
@@ -2208,10 +2209,11 @@
               '<td class="kavg">' + (cnt ? (Math.round(sum / cnt * 10) / 10).toFixed(1) + '<small>℃</small>' : '') + '</td>' +
               '<td class="kdur">' + (r ? ktDur(r.prevEnd) : '') + '</td>';
           }
-          return '<td class="' + (f.g ? (f.g === 'w1' ? 'g1' : 'g2') : f.k === 'memo' ? 'km' : '') + '">' + (r ? ktShow(f, ktGetV(r, f.k)) : '') + '</td>';
+          var src = ktPrevF(f) ? rp : r;
+          return '<td class="' + (f.g ? (f.g === 'w1' ? 'g1' : 'g2') : f.k === 'memo' ? 'km' : '') + '">' + (src ? ktShow(f, ktGetV(src, f.k)) : '') + '</td>';
         }).join('') + '</tr>';
     });
-    h += '</tbody></table></div></div><div class="note">行を押すと、その日の記録を入れたり直したりできます（行の日付＝カットした日。前日解凍終了時間はその前の日の時間です）。</div>';
+    h += '</tbody></table></div></div><div class="note">行を押すと、その日の記録を入れたり直したりできます（行の日付＝カットした日）。前日解凍終了時間・第1／第2作業場・パック数は、その前の日に入れた解凍の内容です（前の日の記録で直します）。</div>';
     return h + ktConfHtml();
   }
   // 表の見出し（2段）を、ページを下にスクロールしても上のバーの下に残す
@@ -2251,7 +2253,7 @@
     var open = S.ktConfOpen, pl = S.ktConf.place || {};
     var h = '<div class="sec kcf"><button type="button" class="kcfh" data-ktc="toggle"><b>⚙ 入力の設定</b><small>固定の内容・自動入力・必須（全員共通）</small><span>' + (open ? '▲' : '▼') + '</span></button>';
     if (!open) { return h + '</div>'; }
-    h += '<div class="kcfn">「自動」にした項目は、記録を入れるときに固定の内容が最初から入ります（青）。手で変えて記録すると、その内容が次から自動で入ります。「必須」の項目が空だと保存できません（オレンジ）。</div>' +
+    h += '<div class="kcfn">「自動」にした項目は、記録を入れるときに固定の内容が最初から入ります（青）。第1・第2作業場とパック数は、固定の内容が空なら前の日の記録と同じ内容が入ります。手で変えて記録すると、その内容が次から自動で入ります。「必須」の項目が空だと保存できません（オレンジ）。</div>' +
       '<div class="kcft"><div class="kcr kch"><span>項目</span><span>固定の内容</span><span>自動</span><span>必須</span></div>';
     var lastG = '';
     KT_F.forEach(function (f) {
@@ -2265,9 +2267,14 @@
     });
     return h + '</div><div class="kcfs">' + (S.ktConfMsg ? esc(S.ktConfMsg) : '変えるとすぐ保存されます') + '</div></div>';
   }
-  function ktConfSave(msg) {
+  // 設定は「変えた項目だけ」送ってサーバーで今の設定に重ねる（丸ごと送ると、古い設定を持った端末がほかの人の登録を消してしまうため）。
+  //  送るのは1つずつ順番に。最後の返事が来たら、サーバーの設定（全員の変更が入った形）に合わせる
+  function ktConfSave(msg, patch) {
     S.ktConfMsg = '保存しています…'; render();
-    api('kaitouConfSet', [S.key, S.ktConf, S.name]).then(function (c) { S.ktConf = c; S.ktConfMsg = msg || '✓ 保存しました'; render(); }).catch(function () { S.ktConfMsg = '保存できませんでした'; render(); });
+    S.ktConfN = (S.ktConfN || 0) + 1;
+    S.ktConfQ = (S.ktConfQ || Promise.resolve()).catch(function () {}).then(function () { return api('kaitouConfPatch', [S.key, patch || { f: {} }, S.name]); });
+    S.ktConfQ.then(function (c) { if (--S.ktConfN === 0 && c) { S.ktConf = c; try { store.set('nykKtConf', JSON.stringify(c)); } catch (x) {} } S.ktConfMsg = msg || '✓ 保存しました'; render(); })
+      .catch(function () { S.ktConfN--; S.ktConfMsg = '保存できませんでした。もう一度変えてください'; render(); });
   }
   // 外気温：Open-Meteo（無料・登録不要の天気データ）から、前日解凍終了時間の時刻〜カットした日の10:00 を1時間ごとに
   function ktTemps(d, prevEnd) {
@@ -2291,7 +2298,9 @@
     // 前の日に「今日の解凍終了時間」を入れると、この日の記録は前日解凍終了時間だけ入った形でできる → まだ入れていない扱い（自動入力する）
     var bare = !r || KT_F.every(function (f) { return f.k === 'prevEnd' || f.k === 'temps' || ktEmpty(f, v); });
     // 自動入力：まだ入れていない日と、記録中（途中保存）の日の空いている「自動」の項目に、設定の内容を入れる
-    if (bare || (r && r.draft)) { KT_F.forEach(function (f) { var c = ktConf(f.k); if (c.auto && c.fix != null && c.fix !== '' && f.t !== 'temps' && (bare || ktEmpty(f, v))) { ktSetV(v, f.k, c.fix); autos[f.k] = 1; } }); }
+    //  固定の内容が空の「自動」の項目（第1・第2作業場・パック数）は、前の日（いちばん近い入力完了の日）の記録と同じ内容を入れる（2026-12-02）
+    var prv = null; Object.keys(recs).sort().forEach(function (x) { if (x < d && ktDone(recs[x])) { prv = recs[x]; } }); if (!prv && S.kt.prevRec) { prv = S.kt.prevRec; }
+    if (bare || (r && r.draft)) { KT_F.forEach(function (f) { var c = ktConf(f.k); if (!c.auto || f.t === 'temps' || f.k === 'prevEnd' || !(bare || ktEmpty(f, v))) { return; } var av = c.fix != null && c.fix !== '' ? c.fix : prv && ktPrevF(f) ? ktGetV(prv, f.k) : ''; if (av !== '') { ktSetV(v, f.k, av); autos[f.k] = 1; } }); }
     // 今日の解凍終了時間＝翌日の記録の前日解凍終了時間（月末なら翌月1日の分をサーバーから）
     var nd = addDays(d, 1), end = nd.slice(0, 7) === d.slice(0, 7) ? ktGetV(recs[nd] || {}, 'prevEnd') : ((S.kt && S.kt.nextEnd) || '');
     // draft＝まだ「入力完了」していない（途中保存は記録中の印つきで送る。完了した記録を直すときは印なし）
@@ -2308,9 +2317,9 @@
     var keepF = ae && ae.closest && ae.closest('.ktdlg') ? (ae.getAttribute('data-ktf') ? '[data-ktf="' + ae.getAttribute('data-ktf') + '"]' : ae.hasAttribute('data-ktend') ? '[data-ktend]' : '') : '';
     var row = function (f) {
       // 「自動」の印は、設定で自動にしている項目にはいつも出す（途中保存した記録を開き直しても消えない）。青い地は、いま自動の内容のままの時だけ
-      var c = ktConf(f.k), val = ktGetV(V, f.k), isAuto = !!c.auto && (f.t === 'temps' || String(c.fix == null ? '' : c.fix) !== '');
-      var auto = isAuto && (f.t === 'temps' || String(val) === String(c.fix)), miss = c.req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, V)) && e.tried;
-      var lab = f.k === 'prevEnd' ? '今日（' + md(d) + '）の解凍終了時間' : f.l;
+      var c = ktConf(f.k), val = ktGetV(V, f.k), isAuto = !!c.auto && (f.t === 'temps' || String(c.fix == null ? '' : c.fix) !== '' || ktPrevF(f));
+      var auto = isAuto && (f.t === 'temps' || !!e.autos[f.k] || String(val) === String(c.fix)), miss = c.req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, V)) && e.tried;
+      var lab = f.k === 'prevEnd' ? '今日（' + md(d) + '）の解凍終了時間' : f.k === 'pack' ? f.l + '<small class="knx">明日（' + md(addDays(d, 1)) + '）の行に入ります</small>' : f.l;
       var ctl;
       if (f.k === 'prevEnd') { ctl = '<span class="kend">' + ktCtl(f, e.end, 'data-ktend') + '<small>→ 明日（' + md(addDays(d, 1)) + '）の「前日解凍終了時間」に入ります</small></span>'; }
       else if (f.t === 'gauge') { ctl = '<span class="kgauge">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-ktg="' + f.k + '" data-v="' + n + '" class="' + (String(val) === String(n) ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</span><span class="kgl"><span>溶けすぎ</span><span>硬すぎ</span></span>'; }
@@ -2322,7 +2331,7 @@
     $('layer').innerHTML = '<div class="mask"><div class="kdw ktdlg"><div class="kgtt"><b>🧊 鶏もも解凍記録<small class="kgd">' + mdLong(d) + '</small></b><button type="button" class="x" data-kt="cancel" aria-label="閉じる">✕</button></div>' +
       '<div class="klg"><em class="bq">必須</em>入れないと保存できません　<em class="ba">自動</em>設定の内容が入っています</div>' +
       top.slice(0, 3).map(row).join('') +
-      ['w1', 'w2'].map(function (g) { return '<div class="kwg"><div class="kwt">' + KT_G[g] + '</div>' + KT_F.filter(function (f) { return f.g === g; }).map(row).join('') + '</div>'; }).join('') +
+      ['w1', 'w2'].map(function (g) { return '<div class="kwg"><div class="kwt">' + KT_G[g] + '<small>今日の解凍 → 明日（' + md(addDays(d, 1)) + '）の行に入ります</small></div>' + KT_F.filter(function (f) { return f.g === g; }).map(row).join('') + '</div>'; }).join('') +
       top.slice(3).map(row).join('') +
       (msg ? '<div class="kerr">' + esc(msg) + '</div>' : '') +
       '<div class="ksv" id="ksv">' + (e.st || '入れた内容はその都度、自動で保存されます。全部入れたら「入力完了」を押してください（表に入ります）') + '</div>' +
@@ -2426,8 +2435,10 @@
       var learn = KT_F.filter(function (f) { var c = ktConf(f.k), x = String(ktGetV(v, f.k) || '').trim(); return c.auto && f.t !== 'temps' && f.k !== 'prevEnd' && x !== '' && x !== String(c.fix == null ? '' : c.fix); });
       if (learn.length && S.ktConf) {
         S.ktConf.f = S.ktConf.f || {};
-        learn.forEach(function (f) { (S.ktConf.f[f.k] = S.ktConf.f[f.k] || {}).fix = String(ktGetV(v, f.k)).trim(); });
-        ktConfSave('✓ 次から自動で入る内容を変えました：' + learn.map(function (f) { return ktLabel(f) + '＝' + ktGetV(v, f.k); }).join('、'));
+        var lp = { f: {} };
+        learn.forEach(function (f) { var fx = String(ktGetV(v, f.k)).trim(); (S.ktConf.f[f.k] = S.ktConf.f[f.k] || {}).fix = fx; lp.f[f.k] = { fix: fx }; });
+        var hand = learn.filter(function (f) { return !e.autos[f.k]; });   // 手で変えた項目（前の日と同じ内容で入った項目も、固定の内容として登録はする）
+        ktConfSave(hand.length ? '✓ 次から自動で入る内容を変えました：' + hand.map(function (f) { return ktLabel(f) + '＝' + ktGetV(v, f.k); }).join('、') : '✓ 自動で入る内容を登録しました', lp);
       }
       toast(md(e.d) + 'の解凍記録を保存しました（表に入りました）' + (learn.length ? '。手で変えた「自動」の項目は次から自動で入ります' : '')); render();
     })
@@ -2438,7 +2449,7 @@
     var el = ev.target; if (!el.hasAttribute || !el.hasAttribute('data-ktfx') || !S.ktConf) { return; }
     var k = el.getAttribute('data-ktfx'), f = KT_F.filter(function (x) { return x.k === k; })[0], v = el.value;
     if (f && f.t === 'num') { v = ktNum(f, v, true); el.value = v; }
-    S.ktConf.f = S.ktConf.f || {}; (S.ktConf.f[k] = S.ktConf.f[k] || {}).fix = v; ktConfSave();
+    S.ktConf.f = S.ktConf.f || {}; (S.ktConf.f[k] = S.ktConf.f[k] || {}).fix = v; var fp = { f: {} }; fp.f[k] = { fix: v }; ktConfSave('', fp);
   });
   // 外気温の地点：住所（例：東京都調布市）から緯度・経度を探す（国土地理院の住所検索。送るのは地名だけ）
   function ktPlace() {
@@ -2449,7 +2460,7 @@
       if (!x) { S.ktConfMsg = '「' + name + '」が見つかりませんでした（例：東京都調布市）'; render(); return; }
       var c = x.geometry.coordinates;
       S.ktConf.place = { name: name, lat: Math.round(c[1] * 100) / 100, lon: Math.round(c[0] * 100) / 100, label: x.properties.title || name };
-      ktConfSave('✓ 地点を ' + S.ktConf.place.label + ' にしました');
+      ktConfSave('✓ 地点を ' + S.ktConf.place.label + ' にしました', { place: S.ktConf.place });
     }).catch(function () { S.ktConfMsg = '探せませんでした。電波を確認してください'; render(); });
   }
   function showHelp() {
@@ -2917,7 +2928,7 @@
     if (b.hasAttribute('data-ktg') && S.ktEdit) { var gk = b.getAttribute('data-ktg'), gv = b.getAttribute('data-v'), gon = !b.classList.contains('on'); ktSetV(S.ktEdit.v, gk, gon ? gv : ''); delete S.ktEdit.autos[gk]; ktDraw(); ktDirty(); return; }
     if (b.hasAttribute('data-kt')) { var ka = b.getAttribute('data-kt'); if (ka === 'cancel') { if (S.ktEdit && S.ktEdit.svT) { ktAuto(); } S.ktEdit = null; $('layer').innerHTML = ''; } else if (ka === 'save') { ktSave(); } else if (ka === 'temps') { ktFetchTemps(); } return; }
     if (b.hasAttribute('data-ktc')) { var kc = b.getAttribute('data-ktc'); if (kc === 'toggle') { S.ktConfOpen = !S.ktConfOpen; render(); } else if (kc === 'place') { ktPlace(); } return; }
-    if (b.hasAttribute('data-ktsw')) { var sk = b.getAttribute('data-k'), sw = b.getAttribute('data-ktsw'); S.ktConf.f = S.ktConf.f || {}; var cf = S.ktConf.f[sk] = S.ktConf.f[sk] || {}; cf[sw] = !cf[sw]; ktConfSave(); return; }
+    if (b.hasAttribute('data-ktsw')) { var sk = b.getAttribute('data-k'), sw = b.getAttribute('data-ktsw'); S.ktConf.f = S.ktConf.f || {}; var cf = S.ktConf.f[sk] = S.ktConf.f[sk] || {}; cf[sw] = !cf[sw]; var sp = { f: {} }; sp.f[sk] = {}; sp.f[sk][sw] = cf[sw]; ktConfSave('', sp); return; }
     if (b.hasAttribute('data-sa')) { var sa = b.getAttribute('data-sa'); if (sa === 'open') { stockAllOpen(b.getAttribute('data-n')); } else if (sa === 'close') { S.screen = ''; render(); window.scrollTo(0, 0); } else if (sa === 'xlsx') { stockAllXlsx(); } return; }
     if (b.hasAttribute('data-sai')) { S.saItem = b.getAttribute('data-sai'); render(); return; }
     if (b.hasAttribute('data-sam')) { S.saMonth = b.getAttribute('data-sam'); render(); return; }
