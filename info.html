@@ -3115,21 +3115,33 @@
     var sa = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     if (!sa && !/[?&]ptr=1\b/.test(location.search)) { return; }
     var el = document.createElement('div'); el.id = 'ptr'; document.body.appendChild(el);
-    var y0 = null, dy = 0, busy = false, GO = 80;
+    var y0 = null, x0 = 0, dy = 0, busy = false, GO = 90, SHOW = 30;
     var reset = function () { el.className = ''; el.style.transform = ''; };
+    // 表など、中で横や縦に動かせる所（横に長い表・日付の帯・入力欄）から始めた時は引っぱり更新にしない（2026-12-03）
+    var inScroller = function (t) {
+      for (var n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
+        if (/^(INPUT|SELECT|TEXTAREA|IFRAME)$/.test(n.tagName)) { return true; }
+        var cs = getComputedStyle(n);
+        if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(cs.overflowX)) { return true; }
+        if (n.scrollHeight > n.clientHeight + 2 && /(auto|scroll)/.test(cs.overflowY) && n.scrollTop > 0) { return true; }
+      }
+      return false;
+    };
     document.addEventListener('touchstart', function (ev) {
-      if (busy || window.scrollY > 0 || ev.touches.length !== 1 || document.querySelector('#layer .mask') || !S.data) { y0 = null; return; }
-      y0 = ev.touches[0].clientY; dy = 0;
+      if (busy || window.scrollY > 0 || ev.touches.length !== 1 || document.querySelector('#layer .mask') || !S.data || inScroller(ev.target)) { y0 = null; return; }
+      y0 = ev.touches[0].clientY; x0 = ev.touches[0].clientX; dy = 0;
     }, { passive: true });
     document.addEventListener('touchmove', function (ev) {
       if (y0 == null) { return; }
-      dy = ev.touches[0].clientY - y0;
-      if (dy <= 0 || window.scrollY > 0) { reset(); return; }
-      el.style.transform = 'translate(-50%, ' + Math.min(dy, 130) * 0.6 + 'px)'; el.className = 'on' + (dy > GO ? ' go' : '');
+      dy = ev.touches[0].clientY - y0; var dx = ev.touches[0].clientX - x0;
+      // 横に動かしている時・上に動かした時・ページが動いた時はやめる（表を横に動かした時に出さない）
+      if (Math.abs(dx) > Math.abs(dy) * 0.7 || dy < -5 || window.scrollY > 0) { y0 = null; dy = 0; reset(); return; }
+      if (dy < SHOW) { reset(); return; }
+      el.style.transform = 'translate(-50%, ' + Math.min(dy - SHOW, 110) * 0.6 + 'px)'; el.className = 'on' + (dy > GO ? ' go' : '');
       el.textContent = dy > GO ? '↻ 離すと最新にします' : '↓ 引っぱって最新にする';
     }, { passive: true });
     document.addEventListener('touchend', function () {
-      if (y0 == null) { return; } y0 = null;
+      if (y0 == null) { reset(); return; } y0 = null;
       if (dy <= GO) { reset(); return; }
       busy = true; el.className = 'on go'; el.textContent = '最新にしています…';
       var done = function (ok) { busy = false; el.textContent = ok ? '✓ 最新になりました' : 'つながりませんでした'; setTimeout(reset, 1000); };
