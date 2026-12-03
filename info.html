@@ -579,7 +579,7 @@
   #ptr { position: fixed; left: 50%; top: 6px; transform: translate(-50%, -60px); z-index: 60; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
   #ptr.on { opacity: 1; } #ptr.go { background: var(--accent); }
   .ktb td.kchg { color: #d0311f; font-weight: 900; background: #fdecea; }
-  .ktb td.kfc { color: #8a94a0; font-style: italic; }
+  .ktb td.kfc { color: #a0a8b2; }
   .ktb th.kwh small { font-size: 11px; font-weight: 700; margin-left: 4px; opacity: .8; }
   .ktb th small.kps { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
   .kwg .kr:first-of-type { border-top: 0; }
@@ -2142,7 +2142,29 @@
       if (S.ktMonth !== m) { return; } S.kt = a[0]; if (!S.ktConfN) { S.ktConf = a[1] || { f: {}, place: {} }; } S.ktLoading = false; S.ktFresh = true;
       try { store.set('nykKt', JSON.stringify(S.kt)); store.set('nykKtConf', JSON.stringify(S.ktConf)); } catch (x) {}
       if (S.screen === 'rec') { render(); }
+      ktFillNight();
     }).catch(function () { S.ktLoading = false; if (S.screen === 'rec') { render(); } toast('読み込めませんでした。電波を確認して、もう一度開いてください', true); });
+  }
+  // 明日の行の外気温（今夜〜明朝）を、予想で自動で入れる（2026-12-03）。時間が過ぎた分は見回り（15分ごと）が実際の温度に入れ替える
+  //  始まりは明日の前日解凍終了時間 → 今日の記録の解凍終了時間（記録中）→ 18時。30分に1回まで
+  function ktFillNight() {
+    var t = today(); if (!S.kt || S.kt.month !== t.slice(0, 7) || !ktConf('temps').auto) { return; }
+    // 今日の行と明日の行。始まりはその日の前日解凍終了時間 → 前の日の記録の解凍終了時間（記録中）→ 18時
+    var todo = [t, addDays(t, 1)].filter(function (d) { return d.slice(0, 7) === t.slice(0, 7); }).map(function (d) {
+      var r = S.kt.recs[d] || {}, pv = S.kt.recs[addDays(d, -1)] || (addDays(d, -1).slice(0, 7) !== t.slice(0, 7) ? S.kt.prevRec || {} : {});
+      var st = r.prevEnd || pv.end || '18:00', tp = r.temps || [];
+      var full = tp.length && parseInt(tp[0][0], 10) === parseInt(st, 10) && parseInt(tp[tp.length - 1][0], 10) === 10;
+      return { d: d, st: st, need: !full || tp.some(function (x) { return x[2] === 'p'; }), full: full };
+    }).filter(function (x) { return x.need; });
+    if (!todo.length) { return; }
+    if (todo.every(function (x) { return x.full; }) && S.ktNightAt && Date.now() - S.ktNightAt < 30 * 60000) { return; }   // 予想だけ残っている時は30分に1回
+    S.ktNightAt = Date.now();
+    todo.reduce(function (p, x) {
+      return p.then(function () { return ktTemps(x.d, x.st); }).then(function (tt) {
+        if (!tt) { return; }
+        return api('kaitouTempsSet', [S.key, x.d, tt]).then(function (r) { if (r && r.month === (S.kt && S.kt.month)) { S.kt = r; try { store.set('nykKt', JSON.stringify(r)); } catch (y) {} if (S.screen === 'rec' && !S.ktEdit) { render(); } } });
+      });
+    }, Promise.resolve()).catch(function () {});
   }
   // 入力完了した記録か（記録中の印がなく、前日解凍終了時間だけの記録でもない）
   // 第1・第2作業場とパック数は、前の日の夕方にする解凍の準備。入れるのはその日の記録だが、表・エクセルでは翌日の行に出す（2026-12-02）
@@ -2157,7 +2179,7 @@
   // 表の外気温の列の時刻：入力完了した記録に出てくる時刻を、夕方（12時以降）→ 翌朝の順に。記録が無い月は 18時〜10時
   function ktHours(recs) {
     var set = {};
-    Object.keys(recs || {}).forEach(function (d) { var r = recs[d]; if (!ktDone(r)) { return; } (r.temps || []).forEach(function (x) { var hh = parseInt(x[0], 10); if (!isNaN(hh)) { set[hh] = 1; } }); });
+    Object.keys(recs || {}).forEach(function (d) { var r = recs[d]; if (!r || !(r.temps || []).length) { return; } (r.temps || []).forEach(function (x) { var hh = parseInt(x[0], 10); if (!isNaN(hh)) { set[hh] = 1; } }); });
     var hs = Object.keys(set).map(Number);
     if (!hs.length) { hs = [18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; }
     var k = function (hh) { return hh >= 12 ? hh - 24 : hh; };
@@ -2215,14 +2237,15 @@
       h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日' + (r0 && r0.draft ? '<small class="kdr">記録中</small>' : '') + '</th><td>' + WD[wd] + '</td>' +
         KT_F.map(function (f) {
           if (f.k === 'temps') {
-            var tm = {}, tp = {}, sum = 0, cnt = 0, mx = -999, mn = 999; ((r && r.temps) || []).forEach(function (x) { var hh = parseInt(x[0], 10), v = parseFloat(x[1]); if (!isNaN(hh) && !isNaN(v)) { tm[hh] = v; if (x[2] === 'p') { tp[hh] = 1; } sum += v; cnt++; mx = Math.max(mx, v); mn = Math.min(mn, v); } });
+            var tm = {}, tp = {}, sum = 0, cnt = 0, mx = -999, mn = 999; ((r0 && r0.temps) || []).forEach(function (x) { var hh = parseInt(x[0], 10), v = parseFloat(x[1]); if (!isNaN(hh) && !isNaN(v)) { tm[hh] = v; if (x[2] === 'p') { tp[hh] = 1; } sum += v; cnt++; mx = Math.max(mx, v); mn = Math.min(mn, v); } });
             // その日の最高を赤、最低を青で塗る（同じ温度が何回あれば全部）
             return hrs.map(function (hh) { var v = tm[hh]; return '<td class="kh' + (v != null && cnt > 1 && mx !== mn ? (v === mx ? ' khi' : v === mn ? ' klo' : '') : '') + (tp[hh] ? ' kfc' : '') + '"' + (tp[hh] ? ' title="予想"' : '') + '>' + (v != null ? v : '') + '</td>'; }).join('') +
               '<td class="ksum">' + (cnt ? Math.round(sum * 10) / 10 + '<small>℃</small>' : '') + '</td>' +
               '<td class="kavg">' + (cnt ? (Math.round(sum / cnt * 10) / 10).toFixed(1) + '<small>℃</small>' : '') + '</td>' +
-              '<td class="kdur">' + (r ? ktDur(r.prevEnd) : '') + '</td>';
+              '<td class="kdur">' + (r0 ? ktDur(r0.prevEnd) : '') + '</td>';
           }
-          var src = ktPrevF(f) ? rp : r;
+          // 前日解凍終了時間は前の日に入れた時間なので、この日がまだ記録中・未入力でも出す（2026-12-03）
+          var src = ktPrevF(f) ? rp : f.k === 'prevEnd' ? r0 : r;
           return '<td class="' + (f.g ? (f.g === 'w1' ? 'g1' : 'g2') : f.k === 'memo' ? 'km' : '') + (chg[f.k] ? ' kchg' : '') + '"' + (chg[f.k] ? ' title="前の日から変わりました"' : '') + '>' + (src ? ktShow(f, ktGetV(src, f.k)) : '') + '</td>';
         }).join('') + '</tr>';
     });
@@ -2335,8 +2358,6 @@
     // draft＝まだ「入力完了」していない（途中保存は記録中の印つきで送る。完了した記録を直すときは印なし）
     S.ktEdit = { d: d, v: v, autos: autos, isNew: bare, end: end, draft: bare || !!(r && r.draft), edit: !bare && !(r && r.draft), st: r && r.draft ? '途中まで保存されています（' + esc(r.by || '') + 'さん ' + esc(String(r.at || '').slice(-5)) + '）' : '' };
     ktDraw();
-    // 外気温：今夜〜明朝（今日の解凍終了時間、まだなら18時〜明日10時）を取って出す。昨夜〜今朝の分も予想が残っていれば取り直す
-    ktFetchTemps();
   }
   function ktDraw(msg) {
     var e = S.ktEdit, d = e.d, V = e.v, pd = addDays(d, -1);
@@ -2368,7 +2389,7 @@
       '<div class="klg"><em class="bq">必須</em>入れないと保存できません' + (e.edit ? '　入力した内容を表示しています（自動入力はしません）' : '　<em class="ba">自動</em>設定の内容が入っています') + '</div>' +
       top.slice(0, 3).map(row).join('') +
       ['w1', 'w2'].map(function (g) { return '<div class="kwg"><div class="kwt">' + KT_G[g] + '<small>' + (e.row ? '前日（' + md(pd) + '）に入れた解凍数と解凍条件' : '今日の解凍 → 明日（' + md(addDays(d, 1)) + '）の行に入ります') + '</small></div>' + KT_F.filter(function (f) { return f.g === g; }).map(row).join('') + '</div>'; }).join('') +
-      top.slice(3).map(row).join('') +
+      top.slice(3).filter(function (f) { return f.t !== 'temps'; }).map(row).join('') +
       (msg ? '<div class="kerr">' + esc(msg) + '</div>' : '') +
       '<div class="ksv" id="ksv">' + (e.row ? '直したら「保存」を押してください（この行の内容が変わります。「閉じる」で元のまま）' : e.st || '入れた内容はその都度、自動で保存されます。全部入れたら「入力完了」を押してください（表に入ります）') + '</div>' +
       (e.edit ? '' : '<div class="kan"><em class="ba">自動</em>の項目を変えて記録すると、次回からはその内容が自動で入ります</div>') +
@@ -2384,7 +2405,7 @@
     if (f.t === 'num') { v = ktNum(f, v, true); el.value = v; }
     ktSetV(e.v, k, v); delete e.autos[k];
     var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); var fx = ktConf(k).fix; r.classList.toggle('kauto', !!ktConf(k).auto && String(v) === String(fx == null ? '' : fx)); }
-    if (k === 'prevEnd' && ktConf('temps').auto && !e.row) { ktFetchTemps(); }
+
     ktDirty();
   }
   // 途中保存：入れるたびに少し待ってから送る（記録中の印つき）。送るのは順番に（後から送った「入力完了」を途中保存で上書きしないように）
@@ -2441,7 +2462,7 @@
     return val && val.length ? val.map(function (x) { return '<span' + (x[2] === 'p' ? ' class="kp" title="予想"' : '') + '>' + esc(x[0]) + '、' + esc(x[1]) + '℃' + (x[2] === 'p' ? '<i>予</i>' : '') + '</span>'; }).join('') + (val.some(function (x) { return x[2] === 'p'; }) ? '<em class="kpl"><i>予</i>＝予想（時間が過ぎたら実際の温度になります）</em>' : '') : '<small>' + ((S.ktConf.place || {}).lat ? '前日解凍終了時間を入れると、ネットから自動で入ります' : '表の下の「入力の設定」で地点を決めてください') + '</small>';
   }
   document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktf')) { ktInput(el); } });
-  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktend')) { S.ktEdit.end = el.value; var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); } var sb = document.querySelector('.ktdlg .ktsub'); if (sb) { sb.textContent = '🌙 今夜〜明朝（' + md(S.ktEdit.d) + ' ' + (el.value || '18:00') + ' 〜 ' + md(addDays(S.ktEdit.d, 1)) + ' 10:00）'; } ktFetchTemps(); ktDirty(); } });
+  document.addEventListener('change', function (ev) { var el = ev.target; if (S.ktEdit && el.hasAttribute && el.hasAttribute('data-ktend')) { S.ktEdit.end = el.value; var r = el.closest('.kr'); if (r) { r.classList.remove('kmiss'); } ktDirty(); } });
   // 数の欄：半角にして、決まった桁より多くは打てないようにする
   //  解凍数＝整数3桁まで・扇風機台数＝整数1桁・暖房設定温度＝整数2桁・芯温＝整数2桁＋小数第1位（マイナス可）
   function ktNum(f, v, done) {
@@ -2487,11 +2508,16 @@
     ['w1', 'w2'].forEach(function (g) { if (!String(ktGetV(e.v, g + '.ht')).trim()) { ktSetV(e.v, g + '.timer', ''); } });
     var miss = KT_F.filter(function (f) { return ktConf(f.k).req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, e.v)); });
     if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
-    var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
     clearTimeout(e.svT); e.svT = 0;
     var v = JSON.parse(JSON.stringify(e.v)); delete v.draft; v.end = e.end || '';   // 記録中の印を外して送る → 表に入る
-    ktSend(e, v).then(function (r) {
-      S.kt = r; S.ktEdit = null; $('layer').innerHTML = '';
+    // 先に表に入れて窓を閉じる（サーバーの返事を待たない・2026-12-03）。送れなかった時は窓を開き直す
+    var loc = JSON.parse(JSON.stringify(v)); loc.by = S.name; S.kt.recs[e.d] = loc;
+    var ndk = addDays(e.d, 1); if (e.end && ndk.slice(0, 7) === e.d.slice(0, 7)) { var nxr = S.kt.recs[ndk] = S.kt.recs[ndk] || { w1: {}, w2: {}, temps: [] }; nxr.prevEnd = e.end; }
+    if (S.data && e.d === today()) { S.data.kt = { date: e.d, st: 'done', by: S.name }; }
+    S.ktEdit = null; $('layer').innerHTML = '';
+    ktSend(e, v).then(function (r) { S.kt = r; try { store.set('nykKt', JSON.stringify(r)); } catch (x) {} if (S.screen === 'rec' && !S.ktEdit) { render(); } ktFillNight(); })
+      .catch(function () { S.ktEdit = e; ktDraw('保存できませんでした。電波を確認して、もう一度「入力完了」を押してください'); toast('保存できませんでした。電波を確認してください', true); });
+    (function () {
       // 「自動」の項目を手で変えて記録したら、その内容を次からの自動入力にする（空にしただけの時は変えない）
       var learn = e.edit ? [] : KT_F.filter(function (f) { var c = ktConf(f.k), x = String(ktGetV(v, f.k) || '').trim(); return c.auto && f.t !== 'temps' && f.k !== 'prevEnd' && x !== '' && x !== String(c.fix == null ? '' : c.fix); });
       if (learn.length && S.ktConf) {
@@ -2502,8 +2528,7 @@
         ktConfSave(hand.length ? '✓ 次から自動で入る内容を変えました：' + hand.map(function (f) { return ktLabel(f) + '＝' + ktGetV(v, f.k); }).join('、') : '✓ 自動で入る内容を登録しました', lp);
       }
       toast(md(e.d) + 'の解凍記録を保存しました（表に入りました）' + (learn.length ? '。手で変えた「自動」の項目は次から自動で入ります' : '')); render();
-    })
-      .catch(function () { if (btn) { btn.disabled = false; btn.textContent = '入力完了'; } toast('保存できませんでした。電波を確認してください', true); });
+    })();
   }
   // 設定：固定の内容を変えたら保存
   document.addEventListener('change', function (ev) {
