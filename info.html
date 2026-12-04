@@ -257,6 +257,10 @@
   .mvr.add select { height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 13px; font-weight: 800; background: #fff; padding: 0 2px; min-width: 0; }
   .mvr.add input { width: 56px; }
   .mvr.add select[data-f="d"] { flex: none; } .mvr.add select[data-f="kind"] { flex: 1; width: 0; font-size: 12px; }
+  .mvr.sup { padding: 0 0 8px 0; border-top: 0; margin-top: -4px; }
+  .mvr.add.sup { margin-top: 0; padding: 0 8px 8px; border-radius: 0 0 10px 10px; }
+  .mvr.sup .sl { font-size: 11px; font-weight: 800; color: #3d6f3f; flex: none; }
+  .mvr input.sp { flex: 1; width: 0; text-align: left; font-size: 15px; height: 34px; }
   .mvr.add .x { margin-left: auto; border: 0; background: none; font-size: 16px; color: var(--faint); cursor: pointer; padding: 0 2px; }
   .mvadd { width: 100%; margin-top: 8px; height: 40px; border: 1px dashed var(--blue); border-radius: 10px; background: #fff; color: var(--blue); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
   .mvnote { font-size: 11.5px; font-weight: 700; color: var(--faint); line-height: 1.6; margin-top: 8px; }
@@ -1599,7 +1603,8 @@
   function mvRows(name) {
     var st = STOCK.filter(function (x) { return x.name === name; })[0], r = st && stockCalc(st, true); if (!r) { return []; }
     var t = today(), w0 = addDays(t, -6), rows = [];
-    var row = function (d, kind, s, sign, q, ref, ro) { rows.push({ d: d, kind: kind, s: s, sign: sign, cur: q, ref: ref, ro: ro, fut: d > t, v: isNaN(q) ? '' : String(q) }); };
+    var row = function (d, kind, s, sign, q, ref, ro) { var sp = ref && ref.t === 'buy' && !ro ? mvSupOf(ref.s, name) : null;
+      rows.push({ d: d, kind: kind, s: s, sign: sign, cur: q, ref: ref, ro: ro, fut: d > t, v: isNaN(q) ? '' : String(q), sup0: sp, sup: sp }); };
     r.ev.forEach(function (e) {
       if (e.date < w0) { return; }
       if (e.cnt) { row(e.date, '数えた', e.s, 0, e.q, e.ref, ''); return; }
@@ -1609,7 +1614,15 @@
     rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
     return rows;
   }
-  function mvEd(x) { return x.v !== (isNaN(x.cur) ? '' : String(x.cur)); }
+  // 仕入の行の「仕入先：」（品目名より前の「：」までの部分）。なければ ''
+  function mvSupOf(s, item) { s = String(s || ''); var i = s.indexOf('：'); return i > 0 && s.slice(0, i).indexOf(item) < 0 ? s.slice(0, i).trim() : ''; }
+  // カレンダーに出てくる仕入先（入力の候補）
+  function mvSups() {
+    var o = {}; Object.keys(S.cal.days || {}).forEach(function (d) { (S.cal.days[d] || []).forEach(function (x) { if (x.t !== 'buy') { return; } var i = String(x.s).indexOf('：'); var h = i > 0 ? String(x.s).slice(0, i).trim() : ''; if (h && h.length <= 20 && !/\d+\s*c\/s/.test(h)) { o[h] = 1; } }); });
+    return Object.keys(o).sort();
+  }
+  function mvSupOk(v) { return !/[：:｜|、,（）()\n]/.test(v) && v.length <= 20; }
+  function mvEd(x) { return x.v !== (isNaN(x.cur) ? '' : String(x.cur)) || (x.sup0 !== null && x.sup0 !== undefined && x.sup !== x.sup0); }
   function mvDraw() {
     var e = S.mvEdit; if (!e) { $('layer').innerHTML = ''; return; }
     var t = today(), g = '', h = '<div class="mask"><div class="kdw mvw"><div class="kgtt"><b>✎ 在庫の動きを直す</b><button type="button" class="x" data-mv="cancel" aria-label="閉じる">✕</button></div>' +
@@ -1619,14 +1632,17 @@
       var w = toDate(x.d).getDay(), kc = x.kind === '数えた' ? 'kc' : /ずれ/.test(x.kind) ? 'ky' : x.kind === '解凍分から' ? 'ki' : x.sign > 0 ? 'kb' : 'kt';
       h += '<div class="mvr' + (x.fut ? ' fut' : '') + '"><div class="mvl"><span class="d ' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + esc(md(x.d)) + (x.d === t ? '(今日)' : '') + '</span><span class="k ' + kc + '">' + esc(x.kind) + '</span>' + esc(x.s.slice(0, 26)) + '</div>' +
         (x.ro ? '<span class="ro">' + esc(x.ro) + '</span>' :
-        '<span class="sg ' + (x.kind === '数えた' || x.kind === '解凍分から' ? '">' : x.sign > 0 ? 'p">＋' : 'm">−') + '</span><input data-mvi="' + i + '" value="' + esc(x.v) + '" placeholder="？" inputmode="decimal" autocomplete="off" class="' + (mvEd(x) ? 'ed' : '') + '" aria-label="' + esc(md(x.d) + ' ' + x.kind) + 'の数（c/s）"><span class="u">c/s</span>') + '</div>';
+        '<span class="sg ' + (x.kind === '数えた' || x.kind === '解凍分から' ? '">' : x.sign > 0 ? 'p">＋' : 'm">−') + '</span><input data-mvi="' + i + '" value="' + esc(x.v) + '" placeholder="？" inputmode="decimal" autocomplete="off" class="' + (x.v !== (isNaN(x.cur) ? '' : String(x.cur)) ? 'ed' : '') + '" aria-label="' + esc(md(x.d) + ' ' + x.kind) + 'の数（c/s）"><span class="u">c/s</span>') + '</div>' +
+        (x.sup0 !== null && x.sup0 !== undefined ? '<div class="mvr sup' + (x.fut ? ' fut' : '') + '"><span class="sl">🚚 仕入先</span><input data-mvsup="' + i + '" value="' + esc(x.sup) + '" placeholder="例：SE" list="mvSupL" autocomplete="off" class="sp' + (x.sup !== x.sup0 ? ' ed' : '') + '" aria-label="' + esc(md(x.d)) + 'の仕入の仕入先"></div>' : '');
     });
     var ds = []; for (var j = 14; j >= -6; j--) { ds.push(addDays(t, j)); }
     e.adds.forEach(function (a, i) {
       h += '<div class="mvr add"><select data-mva="' + i + '" data-f="d" aria-label="日付">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === a.d ? ' selected' : '') + '>' + esc(md(d)) + '</option>'; }).join('') + '</select>' +
         '<select data-mva="' + i + '" data-f="kind" aria-label="種類">' + MV_KINDS.map(function (k) { return '<option value="' + k + '"' + (k === a.kind ? ' selected' : '') + '>' + k.replace('納品', '') + '</option>'; }).join('') + '</select>' +
-        '<input data-mva="' + i + '" data-f="v" value="' + esc(a.v) + '" inputmode="decimal" autocomplete="off" aria-label="数（c/s）"><span class="u">c/s</span><button type="button" class="x" data-mv="del" data-i="' + i + '" aria-label="この行を消す">✕</button></div>';
+        '<input data-mva="' + i + '" data-f="v" value="' + esc(a.v) + '" inputmode="decimal" autocomplete="off" aria-label="数（c/s）"><span class="u">c/s</span><button type="button" class="x" data-mv="del" data-i="' + i + '" aria-label="この行を消す">✕</button></div>' +
+        (a.kind === '仕入' ? '<div class="mvr add sup"><span class="sl">🚚 仕入先</span><input data-mva="' + i + '" data-f="sup" value="' + esc(a.sup || '') + '" placeholder="例：SE" list="mvSupL" autocomplete="off" class="sp" aria-label="仕入先"></div>' : '');
     });
+    h += '<datalist id="mvSupL">' + mvSups().map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>';
     h += '<button type="button" class="mvadd" data-mv="add">＋ 動きを追加</button></div>' +
       '<div class="mvnote">数を直して「保存」を押すと、カレンダーの文字もこの数に書き変わります（全員の画面に出ます）。なかった動きは 0 にします。</div>' +
       '<div class="kdft"><button type="button" data-mv="cancel">やめる</button><button type="button" class="pri" data-mv="save"' + (S.mvSaving ? ' disabled>保存中…' : '>保存') + '</button></div></div></div>';
@@ -1634,19 +1650,24 @@
   }
   function mvSave() {
     var e = S.mvEdit; if (!e || S.mvSaving) { return; }
-    var list = [], bad = false;
+    var list = [], bad = false, badSup = false;
     var num = function (v) { v = String(v || '').normalize('NFKC').trim(); if (!/^\d{1,4}(\.\d{1,2})?$/.test(v)) { bad = true; return null; } return String(+v); };
     e.rows.forEach(function (x) {
       if (x.ro || !x.ref || !mvEd(x) || String(x.v).trim() === '') { return; }
       var q = num(x.v); if (q === null) { return; }
-      list.push({ date: x.d, sec: x.ref.sec, t: x.ref.t, s: x.ref.s, q: q });
+      var it = { date: x.d, sec: x.ref.sec, t: x.ref.t, s: x.ref.s, q: q };
+      if (x.sup0 !== null && x.sup0 !== undefined && x.sup !== x.sup0) { var sp = String(x.sup || '').normalize('NFKC').trim(); if (!mvSupOk(sp)) { badSup = true; } it.sup = sp; }
+      list.push(it);
     });
     e.adds.forEach(function (a) {
       if (String(a.v).trim() === '') { return; }
       var q = num(a.v); if (q === null || +q === 0) { return; }
-      list.push({ date: a.d, add: a.kind, q: q });
+      var ad = { date: a.d, add: a.kind, q: q };
+      if (a.kind === '仕入' && String(a.sup || '').trim()) { var as = String(a.sup).normalize('NFKC').trim(); if (!mvSupOk(as)) { badSup = true; } ad.sup = as; }
+      list.push(ad);
     });
     if (bad) { toast('数（c/s）を入れてください', true); return; }
+    if (badSup) { toast('仕入先は20文字までで、「：」「、」「（）」は使えません', true); return; }
     if (!list.length) { S.mvEdit = null; $('layer').innerHTML = ''; toast('変更はありません'); return; }
     S.mvSaving = true; mvDraw();
     api('setMoves', [S.key, e.n, list, S.name]).then(function (r) {
@@ -2946,7 +2967,9 @@
   function mvInput(ev) {
     var el = ev.target, e = S.mvEdit; if (!e || !el.hasAttribute) { return; }
     if (el.hasAttribute('data-mvi')) { var x = e.rows[+el.getAttribute('data-mvi')]; if (!x) { return; } x.v = el.value.normalize('NFKC').replace(/[^\d.]/g, ''); el.classList.toggle('ed', mvEd(x)); return; }
-    if (el.hasAttribute('data-mva')) { var a = e.adds[+el.getAttribute('data-mva')]; if (!a) { return; } a[el.getAttribute('data-f')] = el.getAttribute('data-f') === 'v' ? el.value.normalize('NFKC').replace(/[^\d.]/g, '') : el.value; }
+    if (el.hasAttribute('data-mvsup')) { var y = e.rows[+el.getAttribute('data-mvsup')]; if (!y) { return; } y.sup = el.value.trim(); el.classList.toggle('ed', y.sup !== y.sup0); return; }
+    if (el.hasAttribute('data-mva')) { var a = e.adds[+el.getAttribute('data-mva')]; if (!a) { return; } var f = el.getAttribute('data-f'), was = a.kind; a[f] = f === 'v' ? el.value.normalize('NFKC').replace(/[^\d.]/g, '') : el.value;
+      if (f === 'kind' && ev.type === 'change' && (was === '仕入') !== (a.kind === '仕入')) { mvDraw(); } }
   }
   document.addEventListener('input', mvInput);
   document.addEventListener('change', mvInput);
