@@ -276,6 +276,9 @@ body.planOn #plan{display:block}
 #mfgSet .ox-it .ox-seg button{height:30px;font-size:13px}
 #plan .oxenf button.oxall{background:#f1f4f7;border-style:dashed;font-size:12px}
 #plan .oxenf button small,#plan .oxenl small{font-size:11px;opacity:.75;margin-left:2px}
+#mfgSet .oxsett{display:flex;width:100%;align-items:center;justify-content:space-between;font:inherit;font-size:16px;font-weight:700;color:#1f3b2d;background:none;border:0;padding:2px 0;cursor:pointer;text-align:left}
+#mfgSet .oxsett span{font-size:13px;font-weight:700;color:#2f6f4f;border:1px solid #2f6f4f;border-radius:14px;padding:3px 12px;white-space:nowrap}
+#mfgSet .card:not(.oxsetc) .oxsett{margin-bottom:8px}
 #mfgSet .oxenn{font-size:11.5px;color:#8a5a00;background:#fff4dc;border-radius:5px;padding:2px 6px;align-self:center}
 body.mfgOn #planTbl{background:none;box-shadow:none;overflow:visible}
 #plan .mcat{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;flex-basis:100%}
@@ -1261,7 +1264,7 @@ function mfgSave(){
 //  行の形：[納品日, 納品先, 品目, 規格, 肉種類, [[数, 単位], …]]
 //  設定：{ unit: { 肉種類: [単位…] }（共通）, en: { 納品先: { 肉種類: [単位…] } }, item: { 品目キー: [単位…] }, eni: { 納品先: { 品目キー: [単位…] } }, multi: 複数えらべるか, mix }
 //   優先：納品先×品目 → 品目 → 納品先×肉の種類 → 肉の種類 → kg（kg が無い肉は一番多い単位）。前の形（単位が文字1つ）も読める
-var OX = null, OX_CONF = null, OX_AT = '', OX_FROM = null, OX_TO = null, OX_OPEN = {}, OX_TIMER = null, OX_HIDE = [], OX_SETEN = '', OX_SETOPEN = {};
+var OX = null, OX_CONF = null, OX_AT = '', OX_FROM = null, OX_TO = null, OX_OPEN = {}, OX_TIMER = null, OX_HIDE = [], OX_SETEN = '', OX_SETOPEN = {}, OX_SETSHOW = (function(){ try { return localStorage.getItem('oxSetShow') === '1'; } catch (e) { return false; } })();
 function oxLoad(){
   return Promise.all([call('ordTestGet'), call('ordTestConfGet')]).then(function(a){
     OX = a[0] || { rows: [] }; OX.hist = OX.hist || []; OX_CONF = (a[1] && a[1].conf) || {}; OX_AT = (a[1] && a[1].at) || '';
@@ -1384,7 +1387,7 @@ function renderOx(){
     else if (i >= 0) { OX_HIDE.splice(i, 1); } else { OX_HIDE.push(e); }
     renderOx();
   }; });
-  $('planNote').innerHTML = '🧪 試しの表示です。パソコンの「2025年 NYK注文管理3」の「合計」テーブルから作っています（<b style="color:#b42318">ピリカ・竹國・天柳事業所は除く</b>）。表に出す単位は一番下の「⚙️ 表示する単位の設定」で肉の種類ごと・品目ごと・納品先ごとに選べます（複数も可）。選んだ単位が無い注文は<span class="oxfb">黄色</span>で別に出します'
+  $('planNote').innerHTML = '🧪 試しの表示です。パソコンの「2025年 NYK注文管理3」の「合計」テーブルから作っています（<b style="color:#b42318">ピリカ・竹國・天柳事業所は除く</b>）。表に出す単位は一番下の「⚙️ 表示する単位の設定」（押すと開きます）で肉の種類ごと・品目ごと・納品先ごとに選べます（複数も可）。選んだ単位が無い注文は<span class="oxfb">黄色</span>で別に出します'
     + (OX.at ? '（' + esc(OX.at) + ' に読み込み）' : '') + '　<b>← 表は横にスクロールできます →</b>';
   var T = {}, I = {}, tot = {}, all = oxNew();
   var rows = OX_X.filter(function(r){ return days.indexOf(r[0]) >= 0 && OX_HIDE.indexOf(r[1]) < 0; });
@@ -1417,7 +1420,7 @@ function oxBtns(k, ik, us, mine, inh, baseLab){
   var cur = mine || inh, b = '';
   if (baseLab) { b += '<button type="button" class="oxcm'+(mine ? '' : ' on')+'" data-oxm="'+esc(k)+'" data-oxi="'+esc(ik || '')+'" data-oxu="">'+esc(baseLab)+'（'+esc(inh.join('・'))+'）</button>'; }
   return b + us.map(function(u){ var on = (mine || !baseLab) && cur.indexOf(u) >= 0;
-    return '<button type="button" data-oxm="'+esc(k)+'" data-oxi="'+esc(ik || '')+'" data-oxu="'+esc(u)+'"'+(on ? ' class="on"' : '')+'>'+(OX_CONF.multi ? (on ? '☑ ' : '☐ ') : '')+esc(u)+'</button>'; }).join('');
+    return '<button type="button" data-oxm="'+esc(k)+'" data-oxi="'+esc(ik || '')+'" data-oxu="'+esc(u)+'"'+(on ? ' class="on"' : '')+'>'+(on ? '☑ ' : '☐ ')+esc(u)+'</button>'; }).join('');
 }
 // 表の下：表示する単位。上の「設定する納品先」で全体（共通）か納品先ごとかを選ぶ。肉の種類の「▼ 品目ごと」で品目ごとにも選べる
 //  （押すとすぐ保存。ほかのスマホ・パソコンにも同じ設定が出る）
@@ -1459,16 +1462,17 @@ function renderOxSet(){
     h += '<div class="ox-row"><span class="nm">'+esc(k)+itB+'</span><span class="ox-seg">'+b+'</span>'+mixH+itH+'</div>';
   });
   var setN = function(e){ var o = OX_CONF.en[e] || {}, oi = OX_CONF.eni[e] || {}; return Object.keys(o).filter(function(k){ return oxArr(o[k]).length; }).length + Object.keys(oi).filter(function(k){ return oxArr(oi[k]).length; }).length; };
-  $('mfgSet').innerHTML = '<div class="card"><h3>⚙️ 表示する単位の設定</h3>'
+  var head = '<button type="button" class="oxsett" id="oxSetT" aria-expanded="'+OX_SETSHOW+'">⚙️ 表示する単位の設定<span>'+(OX_SETSHOW ? '▲ 閉じる' : '▼ 開く')+'</span></button>';
+  if (!OX_SETSHOW) { $('mfgSet').innerHTML = '<div class="card oxsetc">'+head+'</div>'; $('oxSetT').onclick = function(){ OX_SETSHOW = true; try { localStorage.setItem('oxSetShow', '1'); } catch (e) {} renderOxSet(); }; return; }
+  $('mfgSet').innerHTML = '<div class="card">'+head
     + '<div class="oxsetsel"><span class="oxenl">設定する納品先</span><select id="oxSetEn"><option value="">全体（共通）</option>'
     + allEn.map(function(e){ var n = setN(e); return '<option value="'+esc(e)+'"'+(e === en ? ' selected' : '')+'>'+esc(e)+(n ? '（'+n+'件 設定あり）' : '')+'</option>'; }).join('') + '</select></div>'
-    + '<div class="oxsetsel"><span class="oxenl">単位の選び方</span><span class="ox-seg"><button type="button" data-oxmulti="0"'+(OX_CONF.multi ? '' : ' class="on"')+'>1つだけ</button><button type="button" data-oxmulti="1"'+(OX_CONF.multi ? ' class="on"' : '')+'>複数えらべる</button></span></div>'
     + '<div class="ms-note">' + (en ? '<b>'+esc(en)+'</b> の注文だけ、ここで選んだ単位で出します。「共通」「そのまま」を選ぶと上の段の設定に戻ります。' : '肉の種類ごとに、表に出す単位を選びます。「▼ 品目ごと」を押すと品目ごとにも選べます。納品先ごとに変えたい時は、上で納品先を選んでください。')
-    + (OX_CONF.multi ? '「複数えらべる」の時は、押すたびに ☑ が付いたり外れたりし、☑ の単位を全部表に出します。' : '')
+    + '押すたびに ☑ が付いたり外れたりし、☑ の単位を全部表に出します（いくつでも選べます）。'
     + '決める順番は「納品先の品目 → 品目 → 納品先の肉の種類 → 肉の種類」です。押すとすぐ保存され、ほかのスマホ・パソコンにも同じ設定が出ます。' + (OX_AT ? '（前回の保存：'+esc(OX_AT.slice(5).replace('-', '/'))+'）' : '') + '</div>'
     + (h || '<div class="ms-note">注文がありません</div>') + '<div class="ms-st" id="oxSt"></div></div>';
+  $('oxSetT').onclick = function(){ OX_SETSHOW = false; try { localStorage.setItem('oxSetShow', '0'); } catch (e) {} renderOxSet(); };
   $('oxSetEn').onchange = function(){ OX_SETEN = this.value; renderOxSet(); };
-  [].forEach.call($('mfgSet').querySelectorAll('[data-oxmulti]'), function(b){ b.onclick = function(){ var v = b.getAttribute('data-oxmulti') === '1'; if (!!OX_CONF.multi === v) { return; } OX_CONF.multi = v; renderOx(); oxSave(); }; });
   [].forEach.call($('mfgSet').querySelectorAll('[data-oxio]'), function(b){ b.onclick = function(){ var k = b.getAttribute('data-oxio'); OX_SETOPEN[k] = !OX_SETOPEN[k]; renderOxSet(); }; });
   // 割合：2つに分ける肉は、片方を入れるともう片方を 100 から引いた数にする
   [].forEach.call($('mfgSet').querySelectorAll('[data-oxmix]'), function(inp){ inp.onchange = function(){
@@ -1487,8 +1491,7 @@ function renderOxSet(){
     var inh = ik ? (en ? oxSel(en, k, ik, 4) : oxSel('', k, '', 3)) : en ? oxSel('', k, '') : oxSel('', k, '');
     var next;
     if (!u) { next = null; }
-    else if (OX_CONF.multi) { var cur = (mine || (base ? [] : inh)).slice(), i = cur.indexOf(u); if (i >= 0) { cur.splice(i, 1); } else { cur.push(u); } next = cur.length ? cur : (base ? null : mine || inh); }
-    else { next = [u]; }
+    else { var cur = (mine || (base ? [] : inh)).slice(), i = cur.indexOf(u); if (i >= 0) { cur.splice(i, 1); } else { cur.push(u); } next = cur.length ? cur : (base ? null : mine || inh); }
     if (next && !base && JSON.stringify(next) === JSON.stringify(mine || inh)) { return; }
     if (next) { obj[key] = next; } else { delete obj[key]; }
     if (en && !Object.keys(obj).length) { delete root[en]; }
