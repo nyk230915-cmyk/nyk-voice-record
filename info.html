@@ -516,6 +516,15 @@
     .recb { margin-right: 0; }
   }
   .recb.on { background: #fff; color: var(--navy); }
+  /* 📣 現場連絡（登録した端末だけ） */
+  .rdb { margin-left: auto; margin-right: 6px; background: #c0612b; border-color: #c0612b; color: #fff; font-weight: 800; }
+  .rdb + .recb { margin-left: 0; }
+  .rds { margin-top: 16px; text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fffaf3; }
+  .rds .rdh { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+  .rds .rdn { font-size: 12px; color: var(--sub); line-height: 1.6; }
+  .rds .rdbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 1px solid #c0612b; background: #fff; color: #a3501f; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .rds .rdbtn.un { border-color: var(--line); color: #b42318; }
+  .rds .rdme { font-weight: 800; color: #2f6f4f; font-size: 15px; margin: 4px 0; }
   .rkd { display: flex; gap: 6px; margin-bottom: 8px; }
   .rkd button { border: 2px solid var(--navy); background: var(--navy); color: #fff; border-radius: 16px; padding: 5px 12px; font-size: 13.5px; font-weight: 800; }
   .rmn { display: flex; align-items: center; gap: 10px; margin: 4px 2px 8px; }
@@ -746,7 +755,7 @@
 <body>
 <div class="app" id="app">
   <div class="top">
-    <div class="bar"><span class="logo-en">NYK</span><span class="logo-jp">インフォメーション</span><button type="button" class="me recb" id="recb" hidden>📋 記録（テスト）</button><button type="button" class="me" id="me" hidden></button></div>
+    <div class="bar"><span class="logo-en">NYK</span><span class="logo-jp">インフォメーション</span><button type="button" class="me rdb" id="rdb" hidden>📣 連絡</button><button type="button" class="me recb" id="recb" hidden>📋 記録（テスト）</button><button type="button" class="me" id="me" hidden></button></div>
     <nav class="tabs" id="tabs" hidden>
       <button type="button" data-tab="home"><em>🏠</em>ホーム</button>
       <button type="button" data-tab="ord"><em>🥩</em>注文</button>
@@ -1905,6 +1914,7 @@
       '<div class="ng">' + NAMES.map(function (n) { return '<button type="button" class="nb' + (cur === n ? ' on' : '') + '" data-name="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
       '<div class="nother"><input id="oname" placeholder="その他（名前を入れる）" value="' + esc(other) + '" maxlength="10"></div>' +
       (first ? '' : '<div class="lbl">文字の大きさ</div><div class="seg"><button type="button" data-big="0" class="' + ($('app').classList.contains('big') ? '' : 'on') + '">標準</button><button type="button" data-big="1" class="' + ($('app').classList.contains('big') ? 'on' : '') + '">大</button></div>' + pushBoxHtml()) +
+      (first ? '' : rdSetHtml()) +
       '<div style="margin-top:14px"><button type="button" class="btn" id="nameok"' + (cur ? '' : ' disabled') + '>' + (cur ? esc(cur) + ' で' + (first ? '始める' : '決定') : '名前を選んでください') + '</button></div>' +
       (first ? '' : '<button type="button" class="link" style="text-align:center;padding-top:12px" id="helpopen">📖 使い方を見る</button><button type="button" class="link" style="text-align:center" id="namecancel">閉じる</button>') + '</div>';
   }
@@ -2580,7 +2590,45 @@
     if (S.data) { render(); } else { $('view').hidden = true; $('lock').hidden = false; }
     window.scrollTo(0, 0);
   }
-  function showName(first) { S.screen = first ? 'name1' : 'name'; S.pickName = null; render(); window.scrollTo(0, 0); }
+  function showName(first) { S.screen = first ? 'name1' : 'name'; S.pickName = null; if (!first) { rdLoad(); } render(); window.scrollTo(0, 0); }
+  // ============================================================
+  // 📣 現場連絡（試し）：端末の登録（別のサーバー。登録した端末だけが使う）
+  // ============================================================
+  var RADIO_API = "https://script.google.com/macros/s/AKfycbw-Gq9Z07ns2s1wNFwTp57uVxYZj3ZHdG2JTihgVaQHErZWerSTiQU1-uCYOWF9oP4/exec", RADIO_PAGE = 'https://nyk230915-cmyk.github.io/nyk-voice-record/radio.html';
+  function rdApi(fn, args) {
+    return fetch(RADIO_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [S.key].concat(args || []) }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) { return j.result; } throw new Error(j && j.error || '通信できませんでした'); });
+  }
+  function rdId() { var id = store.get('nykRadioDevId'); if (!id) { id = ''; for (var i = 0; i < 24; i++) { id += 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]; } store.set('nykRadioDevId', id); } return id; }
+  function rdLoad() {
+    S.rd = null; if (!S.key) { return; }
+    rdApi('devList', [store.get('nykRadioDevId')]).then(function (r) { S.rd = r; if (r.mine) { store.set('nykRadioSlot', r.mine); } else { store.del('nykRadioSlot'); } if (S.screen === 'name') { render(); } })
+      .catch(function () { S.rd = { err: 1 }; if (S.screen === 'name') { render(); } });
+  }
+  function rdSetHtml() {
+    var r = S.rd, h = '<div class="rds"><div class="rdh">📣 現場連絡の端末（試し）</div>';
+    if (!r) { return h + '<div class="rdn">読み込み中…</div></div>'; }
+    if (r.err) { return h + '<div class="rdn">連絡のサーバーにつながりませんでした</div></div>'; }
+    if (r.mine) {
+      return h + '<div class="rdme">この端末は「' + esc(r.slots[r.mine].name) + '」です</div><div class="rdn">右上の「📣 連絡」から開けます。登録を解除すると、ほかの端末でまたこの枠を選べるようになります。</div>' +
+        '<button type="button" class="rdbtn un" data-rd="unreg">登録を解除する</button></div>';
+    }
+    var free = Object.keys(r.slots).filter(function (k) { return !r.slots[k].used; });
+    if (!free.length) { return ''; }   // どちらも登録済み：ほかの端末には何も出さない
+    return h + '<div class="rdn">事務所のパソコン・作業場のタブレットで、この端末がどちらかを登録します（それぞれ1台だけ。登録した枠はほかの端末には出ません）。登録した端末にだけ、右上に「📣 連絡」が出ます。</div>' +
+      free.map(function (k) { return '<button type="button" class="rdbtn" data-rd="reg" data-slot="' + k + '">この端末を「' + esc(r.slots[k].name) + '」にする</button>'; }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-rd]'); if (!b || S.rdBusy) { return; }
+    var act = b.getAttribute('data-rd'), slot = b.getAttribute('data-slot'), nm = slot && S.rd && S.rd.slots[slot] ? S.rd.slots[slot].name : '';
+    if (act === 'reg' && !confirm('この端末を「' + nm + '」として登録しますか？')) { return; }
+    if (act === 'unreg' && !confirm('この端末の登録を解除しますか？（右上の「📣 連絡」が消えます）')) { return; }
+    S.rdBusy = true; b.disabled = true; b.textContent = '保存中…';
+    (act === 'reg' ? rdApi('devReg', [slot, rdId(), S.name]) : rdApi('devUnreg', [store.get('nykRadioDevId')])).then(function (r) {
+      S.rdBusy = false; S.rd = r; if (r.mine) { store.set('nykRadioSlot', r.mine); } else { store.del('nykRadioSlot'); }
+      render(); toast(act === 'reg' ? '登録しました。右上の「📣 連絡」から開けます' : '登録を解除しました');
+    }).catch(function (e) { S.rdBusy = false; toast(/もう登録/.test(e.message) ? e.message + '（画面を読み直しました）' : '保存できませんでした。電波を確認してください', true); rdLoad(); render(); });
+  });
 
   // ============================================================
   // 表示
@@ -2593,6 +2641,7 @@
     var tyIn = !named && !over && S.tab === 'ord' && !!window.NYK_API;
     tyShow(tyIn); $('view').hidden = tyIn;
     $('me').hidden = !S.name; $('me').textContent = '👤 ' + (S.name || '');
+    $('rdb').hidden = !S.name || S.screen === 'name1' || !store.get('nykRadioSlot');
     $('recb').hidden = !S.name || S.screen === 'name1'; $('recb').classList.toggle('on', S.screen === 'rec');
     $('tabs').hidden = S.screen === 'name1';
     document.querySelectorAll('#tabs button').forEach(function (b) {
@@ -2961,6 +3010,7 @@
   // ============================================================
   $('tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) { go(b.getAttribute('data-tab')); } });
   $('me').addEventListener('click', function () { showName(false); });
+  $('rdb').addEventListener('click', function () { window.open(RADIO_PAGE + '?d=' + encodeURIComponent(store.get('nykRadioDevId')), 'nykRadio'); });
   $('recb').addEventListener('click', function () { if (S.screen === 'rec') { S.screen = ''; render(); } else { recOpen(); } window.scrollTo(0, 0); });
   // 右上のメニュー（天柳事業所管理を開く）
   // 店舗直送の入力（選んだ店舗・数を覚える。合計だけ書き直す）

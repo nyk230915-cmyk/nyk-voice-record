@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script>window.RADIO_API = "https://script.google.com/macros/s/AKfycbw-Gq9Z07ns2s1wNFwTp57uVxYZj3ZHdG2JTihgVaQHErZWerSTiQU1-uCYOWF9oP4/exec";</script>
+<meta charset="utf-8">
+<title>現場連絡（試し）</title>
+<style>
+  :root { --ink:#1d2a36; --sub:#5f6b77; --line:#dde3e9; --green:#2f6f4f; --blue:#1f5f9e; --bg:#eef2f5; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; }
+  header { background: #1f2d3a; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  header b { font-size: 16px; }
+  header .me { margin-left: auto; font-size: 12px; background: rgba(255,255,255,.14); padding: 4px 10px; border-radius: 14px; border: 0; color: #fff; font-family: inherit; }
+  .test { background: #fff4d6; color: #7a5200; font-size: 12px; padding: 5px 14px; border-bottom: 1px solid #f0d9a0; }
+  .net { background: #fde8e6; color: #b42318; font-size: 12px; font-weight: 700; padding: 5px 14px; display: none; }
+  .to { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+  .to .chip { background: #e6f0fa; color: var(--blue); border-radius: 14px; padding: 4px 12px; }
+  .wait { margin-left: auto; font: inherit; font-size: 13px; font-weight: 800; border-radius: 18px; border: 2px solid var(--green); background: #fff; color: var(--green); padding: 5px 12px; cursor: pointer; }
+  .wait.on { background: var(--green); color: #fff; }
+  #log { flex: 1; overflow-y: auto; padding: 12px 14px 4px; }
+  .day { text-align: center; font-size: 11px; color: var(--sub); margin: 6px 0 10px; }
+  .m { display: flex; flex-direction: column; margin-bottom: 10px; max-width: 82%; }
+  .m.mine { margin-left: auto; align-items: flex-end; }
+  .m .who { font-size: 11px; color: var(--sub); margin: 0 6px 2px; }
+  .m .bub { background: #fff; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 9px 12px; font-size: 16px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  .m.mine .bub { background: #dff1e6; border-color: #bfe0cc; border-radius: 14px 14px 4px 14px; }
+  .m.pend .bub { opacity: .55; }
+  .m .meta { font-size: 10.5px; color: var(--sub); margin: 2px 6px 0; display: flex; gap: 6px; align-items: center; }
+  .tag { font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 5px; }
+  .tag.v { background: #e6f0fa; color: var(--blue); } .tag.r { background: #fde8e0; color: #b4441c; }
+  .play { font: inherit; font-size: 14px; font-weight: 800; border: 0; background: #b4441c; color: #fff; border-radius: 16px; padding: 6px 14px; cursor: pointer; }
+  .say { border: 0; background: none; font-size: 15px; cursor: pointer; padding: 0 2px; }
+  .flash { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); background: #b42318; color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.25); display: none; z-index: 9; }
+  .bar { background: #fff; border-top: 1px solid var(--line); padding: 8px 10px 10px; }
+  .row { display: flex; gap: 8px; align-items: flex-end; }
+  textarea { flex: 1; font: inherit; font-size: 16px; border: 1px solid #c6d3dc; border-radius: 12px; padding: 9px 11px; resize: none; height: 44px; max-height: 120px; }
+  .btn { font: inherit; font-weight: 800; border-radius: 12px; border: 1px solid #c6d3dc; background: #fff; height: 44px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+  .btn.send { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn.mic.on { background: #1f5f9e; color: #fff; border-color: #1f5f9e; }
+  .ptt { margin-top: 8px; width: 100%; height: 58px; border-radius: 30px; border: 0; background: #c0612b; color: #fff; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  .ptt.on { background: #b42318; box-shadow: 0 0 0 6px rgba(180,35,24,.25); }
+  .hint { font-size: 11px; color: var(--sub); margin-top: 5px; text-align: center; }
+  .ring { position: fixed; inset: 0; background: linear-gradient(#1f3b2d, #0f1f17); color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 30; text-align: center; padding: 20px; }
+  .ring .ic { font-size: 64px; animation: shake .5s infinite; }
+  @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+  .ring .from { font-size: 24px; font-weight: 900; } .ring .sub { font-size: 14px; opacity: .8; } .ring .pv { font-size: 16px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; max-width: 90%; }
+  .ring .bs { display: flex; gap: 26px; margin-top: 10px; }
+  .ring button { font: inherit; font-size: 17px; font-weight: 900; color: #fff; border: 0; border-radius: 40px; width: 120px; height: 64px; cursor: pointer; }
+  .ring .ok { background: #22a35a; } .ring .ng { background: #c0392b; }
+  .cover { position: fixed; inset: 0; background: rgba(20,30,40,.55); display: none; align-items: center; justify-content: center; z-index: 20; }
+  .cover > div { background: #fff; border-radius: 18px; padding: 22px 26px; text-align: center; font-weight: 800; font-size: 18px; max-width: 86%; line-height: 1.6; }
+  .cover small { display: block; font-size: 12.5px; color: var(--sub); font-weight: 700; margin-top: 6px; }
+  .cover input { font: inherit; font-size: 18px; width: 100%; margin-top: 12px; padding: 10px; border: 1px solid #c6d3dc; border-radius: 10px; }
+  .cover .big { display: block; width: 100%; margin-top: 10px; font: inherit; font-size: 17px; font-weight: 900; padding: 14px; border-radius: 14px; border: 0; background: var(--green); color: #fff; cursor: pointer; }
+  .cover .big.b2 { background: var(--blue); }
+  .cover .msg { color: #b42318; font-size: 13px; min-height: 18px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header><b>📣 現場連絡</b><span class="me" id="me"></span></header>
+<div class="test">🧪 試し（登録した端末（事務所のパソコン・作業場のタブレット）だけで使います。インフォメーションやほかの端末には何も送りません）</div>
+<div class="net" id="net">⚠ 通信できません。電波を確認してください（つながると自動で戻ります）</div>
+<div class="to"><span>送り先</span><span class="chip" id="to"></span><button class="wait" id="wait" type="button"></button></div>
+<div id="log"><div class="day">読み込んでいます…</div></div>
+<div class="flash" id="flash"></div>
+<div class="bar">
+  <div class="row">
+    <textarea id="txt" placeholder="連絡を入力（🎤で話して入力もできます）"></textarea>
+    <button class="btn mic" id="mic" type="button" title="話して文字にする">🎤</button>
+    <button class="btn send" id="send" type="button">送信</button>
+  </div>
+  <button class="ptt" id="ptt" type="button">🎙️ 押している間だけ話す（無線機）</button>
+  <div class="hint">離すと送ります（30秒まで）。相手の画面が開いていれば、着信音が鳴って流れます</div>
+</div>
+<div class="ring" id="ring"><div class="ic">📞</div><div class="from" id="ringFrom"></div><div class="sub" id="ringSub"></div><div class="pv" id="ringPv"></div><div class="bs"><button class="ng" id="ringNg" type="button">あとで</button><button class="ok" id="ringOk" type="button">応答</button></div></div>
+<div class="cover" id="unlock"><div>👆 画面をさわってください<small>さわると、届いた時に着信音が鳴って声で読み上げるようになります（開いた時に1回だけ）</small></div></div>
+<div class="cover" id="pick"><div>この端末は登録されていません<small>NYKインフォメーションの右上の名前を押して、「📣 現場連絡の端末」で登録してから、もう一度開いてください</small></div></div>
+<div class="cover" id="gate"><div>合言葉を入れてください<small>NYKインフォメーションと同じ合言葉です</small><input id="pass" type="password" autocomplete="current-password"><button class="big" id="passOk" type="button">開く</button><div class="msg" id="gateMsg"></div></div></div>
+<script>
+(function(){
+  var DEV = { pc: '事務所のパソコン', tab: '作業場のタブレット' };
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+  var ls = function(k, v){ try { if (v === undefined) { return localStorage.getItem(k); } if (v === null) { localStorage.removeItem(k); } else { localStorage.setItem(k, v); } } catch (e) { return null; } };
+  // かぎ：このページの合言葉 → 天柳事業所管理 → NYKインフォメーション（同じ場所なので、どれかで入れていれば聞かない）
+  var KEY = ls('nykRadioKey') || ls('nyk-voice-key-v1') || ls('nykKey') || '';
+  // 端末のしるし：インフォメーションで登録した時に作ったもの（別の場所で開いた時は ?d= で受け取る）。どの枠かはサーバーに聞く
+  var qd = new URLSearchParams(location.search).get('d'); if (qd && /^[a-z0-9]{16,40}$/.test(qd)) { ls('nykRadioDevId', qd); history.replaceState(null, '', location.pathname); }
+  var DID = ls('nykRadioDevId') || '', me = '', to = '';
+  var LIST = [], LAST = 0, seen = {}, first = true, waitOn = ls('nykRadioMute') !== '1', unlocked = false, audioCache = {}, pollTm = null, busy = false;
+
+  function call(fn){
+    var args = [].slice.call(arguments, 1); if (fn !== 'login') { args.unshift(KEY); }
+    return fetch(window.RADIO_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function(r){ return r.json(); }).catch(function(){ throw new Error('NET'); })
+      .then(function(j){ if (j && j.ok) { return j.result; } var e = new Error(j && j.error || '通信できませんでした'); throw e; })
+      .catch(function(e){ if (/AUTH/.test(e.message)) { KEY = ''; ls('nykRadioKey', null); showGate(); } if (/UNREG/.test(e.message)) { unreg(); } throw e; });
+  }
+  function showGate(){ $('gate').style.display = 'flex'; setTimeout(function(){ $('pass').focus(); }, 50); }
+  $('passOk').onclick = function(){
+    var p = $('pass').value; if (!p.trim()) { return; } $('gateMsg').textContent = '確かめています…';
+    call('login', p).then(function(r){ if (!r || !r.ok) { $('gateMsg').textContent = '合言葉がちがいます'; return; } KEY = r.key; ls('nykRadioKey', KEY); $('pass').value = ''; $('gate').style.display = 'none'; start(); })
+      .catch(function(){ $('gateMsg').textContent = '通信できませんでした'; });
+  };
+  $('pass').addEventListener('keydown', function(e){ if (e.key === 'Enter') { $('passOk').click(); } });
+  function unreg(){ me = ''; clearTimeout(pollTm); ringStop(); $('pick').style.display = 'flex'; $('unlock').style.display = 'none'; }
+
+  function hm(t){ var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function drawWait(){ $('wait').className = 'wait' + (waitOn ? ' on' : ''); $('wait').textContent = waitOn ? '📞 着信ON' : '🔕 着信OFF'; $('unlock').style.display = me && KEY && waitOn && !unlocked ? 'flex' : 'none'; }
+  function draw(){
+    var h = '', atEnd = $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 60;
+    if (!LIST.length) { h = '<div class="day">まだ連絡はありません</div>'; }
+    LIST.forEach(function(m){
+      var mine = m.from === me;
+      h += '<div class="m' + (mine ? ' mine' : '') + (m.pend ? ' pend' : '') + '"><span class="who">' + esc(DEV[m.from] || m.from) + ' → ' + esc(DEV[m.to] || m.to) + '</span>' +
+        (m.kind === 'radio' ? '<div class="bub"><button class="play" data-id="' + esc(m.id) + '">▶ 無線 ' + (m.sec || 0) + '秒</button></div>' : '<div class="bub">' + esc(m.text) + '</div>') +
+        '<span class="meta">' + (m.kind === 'voice' ? '<span class="tag v">🎤 音声入力</span>' : m.kind === 'radio' ? '<span class="tag r">🎙️ 無線</span>' : '') + (m.pend ? '送信中…' : hm(m.t)) +
+        (m.kind !== 'radio' ? '<button class="say" data-say="' + esc(m.id) + '" title="読み上げる">🔊</button>' : '') + (mine && m.st === 'heard' ? '・聞いた' : mine && m.st === 'later' ? '・あとで' : '') + '</span></div>';
+    });
+    $('log').innerHTML = h; if (atEnd || first) { $('log').scrollTop = $('log').scrollHeight; }
+  }
+  function speak(text){ try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; speechSynthesis.speak(u); } catch (e) {} }
+  function getAudio(id){ if (audioCache[id]) { return Promise.resolve(audioCache[id]); } return call('radioAudio', DID, id).then(function(a){ audioCache[id] = a; return a; }); }
+  function play(m){ getAudio(m.id).then(function(a){ if (a) { new Audio(a).play().catch(function(){}); } }).catch(function(){}); }
+  function flash(t){ $('flash').textContent = t; $('flash').style.display = 'block'; clearTimeout(flash.tm); flash.tm = setTimeout(function(){ $('flash').style.display = 'none'; }, 4000); }
+
+  // ---------- 着信（端末の中で作る音） ----------
+  var AC = null, ringTm = null, ringAuto = null, ringQ = [];
+  function tone(t0, f1, f2, d){ var o1 = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(); o1.frequency.value = f1; o2.frequency.value = f2; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.setValueAtTime(0.3, t0 + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o1.connect(g); o2.connect(g); g.connect(AC.destination); o1.start(t0); o2.start(t0); o1.stop(t0 + d); o2.stop(t0 + d); }
+  function ringOnce(){ if (!AC) { return; } try { AC.resume(); } catch (e) {} var t = AC.currentTime + 0.05; for (var i = 0; i < 2; i++) { tone(t + i * 0.6, 1000, 1300, 0.4); } }
+  function ringStart(m){ ringQ.push(m); if (ringTm) { $('ringSub').textContent = '着信 ' + ringQ.length + '件'; return; }
+    $('ringFrom').textContent = DEV[m.from] + 'から'; $('ringSub').textContent = m.kind === 'radio' ? '🎙️ 無線' : '📣 連絡'; $('ringPv').textContent = m.kind === 'radio' ? '▶ ' + (m.sec || 0) + '秒' : m.text;
+    $('ring').style.display = 'flex'; ringOnce(); ringTm = setInterval(ringOnce, 2600); ringAuto = setTimeout(function(){ ringAnswer(true); }, 15000);
+    if (m.kind === 'radio') { getAudio(m.id).catch(function(){}); } }
+  function ringStop(){ clearInterval(ringTm); clearTimeout(ringAuto); ringTm = null; $('ring').style.display = 'none'; }
+  function ringAnswer(ok){
+    var qq = ringQ; ringQ = []; ringStop();
+    qq.forEach(function(m, i){ m.st = ok ? 'heard' : 'later'; call('radioMark', DID, m.id, m.st).catch(function(){});
+      if (ok) { setTimeout(function(){ if (m.kind === 'radio') { play(m); } else { speak(DEV[m.from] + 'から。' + m.text); } }, i * 300); } });
+    draw();
+  }
+  $('ringOk').onclick = function(){ ringAnswer(true); }; $('ringNg').onclick = function(){ ringAnswer(false); };
+  function unlock(){ if (unlocked || !me || !KEY) { return; } unlocked = true;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
+    drawWait(); check(); }
+  document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
+  $('wait').onclick = function(){ waitOn = !waitOn; ls('nykRadioMute', waitOn ? '0' : '1'); drawWait(); };
+
+  // 自分あてで、まだ聞いていない連絡（開いた時は直近30分の分だけ）を鳴らす
+  function check(){
+    if (!waitOn || !unlocked) { return; }
+    LIST.forEach(function(m){ if (m.to !== me || m.st || ringQ.some(function(x){ return x.id === m.id; })) { return; }
+      if (!seen[m.id] || (Date.now() - m.t < 30 * 60000)) { if (!seen[m.id] || !seen[m.id].rung) { seen[m.id] = { rung: 1 }; ringStart(m); } } });
+  }
+  function poll(){
+    clearTimeout(pollTm); if (!KEY || !me) { return; }
+    if (busy) { pollTm = setTimeout(poll, 1000); return; }
+    busy = true;
+    call('radioGet', DID, first ? 0 : LAST).then(function(r){
+      busy = false; $('net').style.display = 'none';
+      if (r.all) { var pend = LIST.filter(function(m){ return m.pend; }); LIST = r.list.concat(pend); }
+      if (r.last) { LAST = r.last; }
+      if (r.all) {
+        LIST.forEach(function(m){ if (!first && !seen[m.id] && m.to === me) { flash('📣 ' + DEV[m.from] + 'から連絡'); } });
+        if (first) { LIST.forEach(function(m){ if (Date.now() - m.t >= 30 * 60000 || m.to !== me) { seen[m.id] = { rung: 1 }; } }); }
+        draw(); first = false; check();
+        LIST.forEach(function(m){ if (!seen[m.id]) { seen[m.id] = seen[m.id] || {}; } });
+      }
+      pollTm = setTimeout(poll, document.hidden ? 15000 : 3000);
+    }).catch(function(e){ busy = false; if (e.message === 'NET') { $('net').style.display = 'block'; } pollTm = setTimeout(poll, 6000); });
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { poll(); } });
+
+  function post(m){
+    m.pend = 1; m.id = 'p' + Date.now(); m.from = me; m.to = to; m.t = Date.now(); LIST.push(m); first = false; draw(); $('log').scrollTop = $('log').scrollHeight;
+    call('radioSend', DID, m.kind, m.text || '', m.sec || 0, m.audio || '').then(function(r){
+      var i = LIST.indexOf(m); if (i >= 0) { LIST[i] = r; } if (m.audio) { audioCache[r.id] = m.audio; } seen[r.id] = { rung: 1 }; draw(); LAST = 0; poll();
+    }).catch(function(e){ var i = LIST.indexOf(m); if (i >= 0) { LIST.splice(i, 1); } draw(); alert('送れませんでした：' + (e.message === 'NET' ? '通信できません' : e.message)); if (m.text) { $('txt').value = m.text; } });
+  }
+  $('send').onclick = function(){ var v = $('txt').value.trim(); if (!v) { return; } post({ kind: $('txt').dataset.voice ? 'voice' : 'text', text: v }); $('txt').value = ''; delete $('txt').dataset.voice; };
+  $('txt').addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { $('send').click(); } });
+  $('log').addEventListener('click', function(e){
+    var b = e.target.closest('[data-id],[data-say]'); if (!b) { return; }
+    var id = b.getAttribute('data-id') || b.getAttribute('data-say'), m = LIST.filter(function(x){ return x.id === id; })[0];
+    if (!m) { return; } if (m.kind === 'radio') { play(m); } else { speak(m.text); }
+  });
+  // 🎤 話して文字にする（端末の音声認識）
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+  $('mic').onclick = function(){
+    if (!SR) { alert('この端末のブラウザは音声入力に対応していません'); return; }
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'ja-JP'; rec.interimResults = true; var base = $('txt').value;
+    rec.onresult = function(e){ var t = ''; for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; } $('txt').value = base + t; $('txt').dataset.voice = '1'; };
+    rec.onend = function(){ rec = null; $('mic').classList.remove('on'); };
+    rec.onerror = function(){ rec = null; $('mic').classList.remove('on'); };
+    rec.start(); $('mic').classList.add('on');
+  };
+  // 🎙️ 無線機：押している間だけ録音（30秒まで）→ 離すと送る。アイパッドでも流せるよう mp4 を先に使う
+  var mr = null, chunks = [], t0 = 0, mrTm = null, stream = null;
+  function pttDown(e){ e.preventDefault(); if (mr) { return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { alert('この端末のブラウザは録音に対応していません'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(st){
+      stream = st; chunks = []; t0 = Date.now();
+      var type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].filter(function(t){ return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];
+      mr = new MediaRecorder(st, type ? { mimeType: type, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+      mr.ondataavailable = function(ev){ if (ev.data.size) { chunks.push(ev.data); } };
+      mr.onstop = function(){ clearTimeout(mrTm); st.getTracks().forEach(function(t){ t.stop(); }); var sec = Math.max(1, Math.round((Date.now() - t0) / 1000)), blob = new Blob(chunks, { type: mr.mimeType || type || 'audio/webm' }); mr = null;
+        if (sec < 1 || blob.size < 500) { return; }
+        var fr = new FileReader(); fr.onload = function(){ post({ kind: 'radio', audio: fr.result, sec: sec }); }; fr.readAsDataURL(blob); };
+      mr.start(); mrTm = setTimeout(pttUp, 30000); $('ptt').classList.add('on'); $('ptt').textContent = '🔴 録音中… 離すと送ります';
+    }).catch(function(){ alert('マイクが使えません（許可してください）'); });
+  }
+  function pttUp(){ if (mr && mr.state === 'recording') { mr.stop(); } $('ptt').classList.remove('on'); $('ptt').textContent = '🎙️ 押している間だけ話す（無線機）'; }
+  $('ptt').addEventListener('pointerdown', pttDown); $('ptt').addEventListener('pointerup', pttUp); $('ptt').addEventListener('pointercancel', pttUp); $('ptt').addEventListener('pointerleave', pttUp);
+  $('ptt').addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  function start(){
+    if (!KEY) { showGate(); return; }
+    if (!DID) { unreg(); return; }
+    call('devCheck', DID).then(function(sl){ if (!sl) { unreg(); return; } me = sl; to = me === 'pc' ? 'tab' : 'pc';
+      $('me').textContent = 'この端末：' + DEV[me]; $('to').textContent = DEV[to]; drawWait(); poll(); })
+      .catch(function(e){ if (e.message === 'NET') { $('net').style.display = 'block'; setTimeout(start, 6000); } });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
