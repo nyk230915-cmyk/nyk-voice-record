@@ -168,6 +168,27 @@
   function rvAnnounce(ac, list) { if (!list.length) { return; } var said = false;
     var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); };
     go(); }   // ピンポンパンポンはなし（2026-12-05 ユーザー希望）
+  // ---- 着信音・録音の再生（<audio>。iPad でもさわらずに鳴らせるよう、最初にさわった時に準備）----
+  var RV_AU = { ring: null, play: null, ok: false };
+  function rvWav() {   // ルルッ ルルッ（1000Hz＋1300Hz、0.4秒×2）＋休み。最初の0.3秒は無音（準備の再生で音が出ないように）
+    var sr = 16000, len = Math.floor(sr * 2.9), pre = Math.floor(sr * 0.3), b = new ArrayBuffer(44 + len * 2), v = new DataView(b);
+    var w = function (o, s) { for (var i = 0; i < s.length; i++) { v.setUint8(o + i, s.charCodeAt(i)); } };
+    w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
+    for (var i = 0; i < len; i++) { var t = (i - pre) / sr, a = 0;
+      if (t >= 0 && (t < 0.4 || (t >= 0.6 && t < 1.0))) { var tt = t < 0.4 ? t : t - 0.6, env = Math.min(1, tt / 0.02, (0.4 - tt) / 0.03); a = env * 0.4 * (Math.sin(2 * Math.PI * 1000 * t) + Math.sin(2 * Math.PI * 1300 * t)) / 2; }
+      v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, a)) * 32767), true); }
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function rvAuUnlock() {   // さわった時に呼ぶ（無音の頭だけ再生してすぐ止める）
+    if (RV_AU.ok) { return; } RV_AU.ok = true;
+    try { var u = rvWav(); RV_AU.ring = new Audio(u); RV_AU.ring.loop = true; RV_AU.play = new Audio(u);
+      [RV_AU.ring, RV_AU.play].forEach(function (el) { var p = el.play(); var st = function () { try { el.pause(); el.currentTime = 0; } catch (e) {} }; if (p && p.then) { p.then(function () { setTimeout(st, 60); }).catch(function () {}); } else { setTimeout(st, 60); } });
+    } catch (e) {}
+  }
+  function rvRingStart(fallback) { var r = RV_AU.ring; if (!r) { fallback(); return; } try { r.currentTime = 0; var p = r.play(); if (p && p.catch) { p.catch(function () { fallback(); }); } } catch (e) { fallback(); } }
+  function rvRingStop() { try { if (RV_AU.ring) { RV_AU.ring.pause(); RV_AU.ring.currentTime = 0; } } catch (e) {} }
+  function rvPlayUrl(url) { try { if (RV_AU.play) { RV_AU.play.loop = false; RV_AU.play.src = url; return RV_AU.play.play().catch(function () {}); } new Audio(url).play().catch(function () {}); } catch (e) {} }
   function speak(text){ rvSpeak(text); }
   // 声の設定
   function drawVoice(){ var vs = rvList(), want = ls('nykRadioVoice') || '', auto = rvPick();
@@ -180,7 +201,7 @@
   [].forEach.call(document.querySelectorAll('[data-rate]'), function(b){ b.onclick = function(){ ls('nykRadioRate', b.getAttribute('data-rate')); drawVoice(); }; });
   $('vtry').onclick = function(){ rvSpeak('作業場のタブレットから。鶏もも260/280を10c/s、明日の朝までにお願いします。'); };
   function getAudio(id){ if (audioCache[id]) { return Promise.resolve(audioCache[id]); } return call('radioAudio', DID, id).then(function(a){ audioCache[id] = a; return a; }); }
-  function play(m){ getAudio(m.id).then(function(a){ if (a) { new Audio(a).play().catch(function(){}); } }).catch(function(){}); }
+  function play(m){ getAudio(m.id).then(function(a){ if (a) { rvPlayUrl(a); } }).catch(function(){}); }
   function flash(t){ $('flash').textContent = t; $('flash').style.display = 'block'; clearTimeout(flash.tm); flash.tm = setTimeout(function(){ $('flash').style.display = 'none'; }, 4000); }
 
   // ---------- 着信（端末の中で作る音） ----------
@@ -190,9 +211,9 @@
   function ringOnce(){ if (!AC) { return; } try { AC.resume(); } catch (e) {} var t = AC.currentTime + 0.05; for (var i = 0; i < 2; i++) { tone(t + i * 0.6, 1000, 1300, 0.4); } }
   function ringStart(m){ ringQ.push(m); if (ringTm) { $('ringSub').textContent = '着信 ' + ringQ.length + '件'; return; }
     $('ringFrom').textContent = DEV[m.from] + 'から'; $('ringSub').textContent = m.kind === 'radio' ? '🎙️ 無線' : '📣 連絡'; $('ringPv').textContent = m.kind === 'radio' ? '▶ ' + (m.sec || 0) + '秒' : m.text;
-    $('ring').style.display = 'flex'; ringOnce(); ringTm = setInterval(ringOnce, 2600); ringAuto = setTimeout(function(){ ringAnswer(true); }, 15000);
+    $('ring').style.display = 'flex'; rvRingStart(function(){ ringOnce(); ringTm = setInterval(ringOnce, 2600); }); ringTm = ringTm || -1; ringAuto = setTimeout(function(){ ringAnswer(true); }, 15000);
     if (m.kind === 'radio') { getAudio(m.id).catch(function(){}); } }
-  function ringStop(){ clearInterval(ringTm); clearTimeout(ringAuto); ringTm = null; $('ring').style.display = 'none'; }
+  function ringStop(){ rvRingStop(); clearInterval(ringTm); clearTimeout(ringAuto); ringTm = null; $('ring').style.display = 'none'; }
   function ringAnswer(ok){
     var qq = ringQ; ringQ = []; ringStop();
     qq.forEach(function(m, i){ m.st = ok ? 'heard' : 'later'; call('radioMark', DID, m.id, m.st).catch(function(){});
@@ -204,7 +225,7 @@
   function unlock(ev){ if (unlocked || !me || !KEY || (ev && ev.isTrusted === false)) { return; } unlocked = true;
     try { var u = new SpeechSynthesisUtterance('読み上げ、オン'); u.lang = 'ja-JP'; u.volume = 0.6; var v0 = rvPick(); if (v0) { u.voice = v0; } speechSynthesis.speak(u); } catch (e) {}
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
-    drawWait(); check(); }
+    rvAuUnlock(); drawWait(); check(); }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, true); });   // 指を離した時（iPad はここでないと音を出せない）
   $('wait').onclick = function(){ waitOn = !waitOn; ls('nykRadioMute', waitOn ? '0' : '1'); drawWait(); };
 

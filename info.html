@@ -2655,6 +2655,27 @@
   function rvAnnounce(ac, list) { if (!list.length) { return; } var said = false;
     var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); };
     go(); }   // ピンポンパンポンはなし（2026-12-05 ユーザー希望）
+  // ---- 着信音・録音の再生（<audio>。iPad でもさわらずに鳴らせるよう、最初にさわった時に準備）----
+  var RV_AU = { ring: null, play: null, ok: false };
+  function rvWav() {   // ルルッ ルルッ（1000Hz＋1300Hz、0.4秒×2）＋休み。最初の0.3秒は無音（準備の再生で音が出ないように）
+    var sr = 16000, len = Math.floor(sr * 2.9), pre = Math.floor(sr * 0.3), b = new ArrayBuffer(44 + len * 2), v = new DataView(b);
+    var w = function (o, s) { for (var i = 0; i < s.length; i++) { v.setUint8(o + i, s.charCodeAt(i)); } };
+    w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
+    for (var i = 0; i < len; i++) { var t = (i - pre) / sr, a = 0;
+      if (t >= 0 && (t < 0.4 || (t >= 0.6 && t < 1.0))) { var tt = t < 0.4 ? t : t - 0.6, env = Math.min(1, tt / 0.02, (0.4 - tt) / 0.03); a = env * 0.4 * (Math.sin(2 * Math.PI * 1000 * t) + Math.sin(2 * Math.PI * 1300 * t)) / 2; }
+      v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, a)) * 32767), true); }
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function rvAuUnlock() {   // さわった時に呼ぶ（無音の頭だけ再生してすぐ止める）
+    if (RV_AU.ok) { return; } RV_AU.ok = true;
+    try { var u = rvWav(); RV_AU.ring = new Audio(u); RV_AU.ring.loop = true; RV_AU.play = new Audio(u);
+      [RV_AU.ring, RV_AU.play].forEach(function (el) { var p = el.play(); var st = function () { try { el.pause(); el.currentTime = 0; } catch (e) {} }; if (p && p.then) { p.then(function () { setTimeout(st, 60); }).catch(function () {}); } else { setTimeout(st, 60); } });
+    } catch (e) {}
+  }
+  function rvRingStart(fallback) { var r = RV_AU.ring; if (!r) { fallback(); return; } try { r.currentTime = 0; var p = r.play(); if (p && p.catch) { p.catch(function () { fallback(); }); } } catch (e) { fallback(); } }
+  function rvRingStop() { try { if (RV_AU.ring) { RV_AU.ring.pause(); RV_AU.ring.currentTime = 0; } } catch (e) {} }
+  function rvPlayUrl(url) { try { if (RV_AU.play) { RV_AU.play.loop = false; RV_AU.play.src = url; return RV_AU.play.play().catch(function () {}); } new Audio(url).play().catch(function () {}); } catch (e) {} }
   var RDN = { pc: '事務所のパソコン', tab: '作業場のタブレット' }, rdQ = [], rdSeen = {}, rdLast = 0, rdFirst = true, rdTm = null, rdRingTm = null, rdAuto = null, rdBusyP = false;
   function rdTone(t0, f1, f2, d) { var o1 = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(); o1.frequency.value = f1; o2.frequency.value = f2;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.setValueAtTime(0.3, t0 + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
@@ -2664,7 +2685,7 @@
     var m = rdQ[0]; if (!m) { return; }
     $('rdrFr').textContent = (RDN[m.from] || '') + 'から'; $('rdrSb').textContent = (m.kind === 'radio' ? '🎙️ 無線' : '📣 連絡') + (rdQ.length > 1 ? '（' + rdQ.length + '件）' : '');
     $('rdrPv').textContent = m.kind === 'radio' ? '▶ ' + (m.sec || 0) + '秒' : m.text;
-    if ($('rdring').hidden) { $('rdring').hidden = false; rdRingOnce(); rdRingTm = setInterval(rdRingOnce, 2600); if (rdUnlocked) { rdAuto = setTimeout(function () { rdAnswer(true); }, 15000); } else { rdNtN = 0; rdNotify(); } }
+    if ($('rdring').hidden) { $('rdring').hidden = false; rvRingStart(function () { rdRingOnce(); rdRingTm = setInterval(rdRingOnce, 2600); }); if (rdUnlocked) { rdAuto = setTimeout(function () { rdAnswer(true); }, 15000); } else { rdNtN = 0; rdNotify(); } }
     rdTip();
   }
   var rdUnlocked = false, rdSay = [];
@@ -2681,7 +2702,7 @@
   function rdUnlock(ev) {
     if (rdUnlocked || (ev && ev.isTrusted === false)) { return; } rdUnlocked = true;   // 本当に指で押した時だけ（画面の中から自動で押したボタンは数えない）
     try { var u = new SpeechSynthesisUtterance('読み上げ、オン'); u.lang = 'ja-JP'; u.volume = 0.6; var v0 = rvPick(); if (v0) { u.voice = v0; } speechSynthesis.speak(u); } catch (e) {}
-    audioUnlock(); rdTip();
+    audioUnlock(); rvAuUnlock(); rdTip();
     var bt = ev && ev.target && ev.target.closest && ev.target.closest('#rdring button');
     rdSayFlush();   // さわる前に届いていた文字の連絡を読む（さわった時に読むと iPad でも声が出る）
     if (!$('rdring').hidden && !bt) { rdAnswer(true); }   // さわる前に届いていた連絡：押したらすぐ読み上げ（ボタンを押した時はそのボタンの動き）
@@ -2697,8 +2718,8 @@
     rdNtTm = setTimeout(rdNotify, 12000);
   }
   function rdNotifyClose() { clearTimeout(rdNtTm); rdNtTm = null; rdNtN = 0; try { if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistration().then(function (r) { if (r) { r.getNotifications({ tag: 'nyk-radio' }).then(function (ns) { ns.forEach(function (n) { n.close(); }); }); } }); } } catch (e) {} }
-  function rdStop() { rdNotifyClose(); clearInterval(rdRingTm); clearTimeout(rdAuto); rdRingTm = null; $('rdring').hidden = true; }
-  function rdPlay(m) { rdApi('radioAudio', [store.get('nykRadioDevId'), m.id]).then(function (a) { if (a) { new Audio(a).play().catch(function () {}); } }).catch(function () {}); }
+  function rdStop() { rvRingStop(); rdNotifyClose(); clearInterval(rdRingTm); clearTimeout(rdAuto); rdRingTm = null; $('rdring').hidden = true; }
+  function rdPlay(m) { rdApi('radioAudio', [store.get('nykRadioDevId'), m.id]).then(function (a) { if (a) { rvPlayUrl(a); } }).catch(function () {}); }
   function rdAnswer(ok) {
     var qq = rdQ; rdQ = []; rdStop();
     qq.forEach(function (m, i) { rdApi('radioMark', [store.get('nykRadioDevId'), m.id, ok ? 'heard' : 'later']).catch(function () {});
@@ -2816,6 +2837,8 @@
             // スマホ幅では上の4つのボタン（注文数・製造・集計・配送）を1行に収める（はみ出して「配送」が切れないように）
             '@media (max-width: 440px) { #vtabs button { flex: 1 1 0; min-width: 0; padding: 9px 2px; font-size: 13.5px; text-align: center; } }' +
             '@media (max-width: 350px) { #vtabs { gap: 4px; } #vtabs button { font-size: 12px; } }'; d.head.appendChild(st); } catch (e) {}
+        // 中（天柳事業所管理）を押した時も、現場連絡の読み上げ・音の準備をする（枠の中のタップは外のページに届かないため）
+        try { var d2 = f.contentDocument; ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (evn) { d2.addEventListener(evn, function (e) { audioUnlock(); rdUnlock(e); }, true); }); } catch (e) {}
         f.style.visibility = ''; tySize(); var ld = w.querySelector('.tyld'); if (ld) { ld.remove(); }
       });
       w.appendChild(f);
