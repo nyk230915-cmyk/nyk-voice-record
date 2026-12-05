@@ -140,7 +140,8 @@
   function rvScore(v) { var n = v.name, s = 0;
     if (/Natural|Neural|Online/i.test(n)) { s += 50; } if (/Premium|プレミアム/i.test(n)) { s += 45; } if (/Enhanced|拡張/i.test(n)) { s += 40; }
     if (/Google/i.test(n)) { s += 30; } if (/Nanami/i.test(n)) { s += 6; } if (/Kyoko|O-ren|Otoya|Hattori/i.test(n)) { s += 4; } if (!v.localService) { s += 2; } return s; }
-  function rvPick() { var vs = rvList(), want = rvLs('nykRadioVoice'); if (!vs.length) { return null; }
+  var RV_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function rvPick() { var vs = rvList(), want = rvLs('nykRadioVoice'); if (!vs.length || (RV_IOS && !want)) { return null; }
     for (var i = 0; i < vs.length; i++) { if (vs[i].name === want) { return vs[i]; } }
     return vs.slice().sort(function (a, b) { return rvScore(b) - rvScore(a); })[0]; }
   function rvText(t) {
@@ -200,11 +201,11 @@
     draw();
   }
   $('ringOk').onclick = function(){ ringAnswer(true); }; $('ringNg').onclick = function(){ ringAnswer(false); };
-  function unlock(){ if (unlocked || !me || !KEY) { return; } unlocked = true;
-    try { var u = new SpeechSynthesisUtterance('、'); u.lang = 'ja-JP'; u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  function unlock(ev){ if (unlocked || !me || !KEY || (ev && ev.isTrusted === false)) { return; } unlocked = true;
+    try { var u = new SpeechSynthesisUtterance('読み上げ、オン'); u.lang = 'ja-JP'; u.volume = 0.6; var v0 = rvPick(); if (v0) { u.voice = v0; } speechSynthesis.speak(u); } catch (e) {}
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
     drawWait(); check(); }
-  document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, true); });   // 指を離した時（iPad はここでないと音を出せない）
   $('wait').onclick = function(){ waitOn = !waitOn; ls('nykRadioMute', waitOn ? '0' : '1'); drawWait(); };
 
   // 自分あてで、まだ聞いていない連絡（開いた時は直近30分の分だけ）を鳴らす
