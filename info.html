@@ -525,7 +525,7 @@
   .rds .rdbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 1px solid #c0612b; background: #fff; color: #a3501f; font-weight: 800; font-size: 15px; cursor: pointer; }
   .rdring { position: fixed; inset: 0; z-index: 9000; background: linear-gradient(#1f3b2d, #0f1f17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
   .rdring[hidden], .rdtip[hidden], .rdub[hidden] { display: none; }
-  .rdb .rdc { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; border-radius: 10px; background: #fff; color: #b42318; font-size: 12px; font-weight: 900; margin-left: 5px; padding: 0 5px; }
+  .rdb .rdc { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #e5322d; color: #fff; border: 2px solid #fff; font-size: 13px; font-weight: 900; margin-left: 6px; padding: 0 5px; text-align: center; }
   .rdub { position: fixed; left: 50%; transform: translateX(-50%); z-index: 8998; width: min(94vw, 520px); background: #b42318; color: #fff; border-radius: 0 0 14px 14px; padding: 10px 14px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
   .rdub .go { margin-left: auto; background: #fff; color: #b42318; border-radius: 16px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
   .rdtip { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 8999; width: min(92vw, 460px); background: #c0612b; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; font-weight: 800; font-size: 16px; line-height: 1.5; cursor: pointer; animation: rdpulse 1.6s infinite; }
@@ -2700,7 +2700,7 @@
   function rdUnreadDraw() {
     var n = store.get('nykRadioSlot') && S.key && S.name ? rdUnread : 0;
     $('rdb').innerHTML = '📣 連絡' + (n ? '<span class="rdc">' + n + '</span>' : '');
-    $('rdub').hidden = !n; if (n) { $('rdubT').textContent = '📣 まだ見ていない連絡が ' + n + ' 件あります'; var tp = document.querySelector('.top'); $('rdub').style.top = (tp ? Math.max(0, tp.getBoundingClientRect().bottom) : 0) + 'px'; }
+    $('rdub').hidden = true; if (false) { $('rdubT').textContent = '📣 まだ見ていない連絡が ' + n + ' 件あります'; var tp = document.querySelector('.top'); $('rdub').style.top = (tp ? Math.max(0, tp.getBoundingClientRect().bottom) : 0) + 'px'; }
   }
   $('rdub').addEventListener('click', function () { rdOpen(); });
   // 文字の連絡：着信の画面は出さずにすぐ読み上げ。さわる前（ブラウザが声を止めている間）は通知と案内を出し、さわった時に読む
