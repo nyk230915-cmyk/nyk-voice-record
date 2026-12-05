@@ -233,7 +233,7 @@
   }
   $('ringOk').onclick = function(){ ringAnswer(true); }; $('ringNg').onclick = function(){ ringAnswer(false); };
   function unlock(ev){ if (unlocked || !me || !KEY || (ev && ev.isTrusted === false)) { return; } unlocked = true;
-    try { var u = new SpeechSynthesisUtterance('読み上げ、オン'); u.lang = 'ja-JP'; u.volume = 0.6; var v0 = rvPick(); if (v0) { u.voice = v0; } speechSynthesis.speak(u); } catch (e) {}
+    try { var u = new SpeechSynthesisUtterance('、'); u.lang = 'ja-JP'; u.volume = 0; var v0 = rvPick(); if (v0) { u.voice = v0; } speechSynthesis.speak(u); } catch (e) {}
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
     rvAuUnlock(); drawWait(); check(); }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, true); });   // 指を離した時（iPad はここでないと音を出せない）

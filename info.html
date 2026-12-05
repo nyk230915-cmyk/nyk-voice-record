@@ -801,7 +801,7 @@
 <div id="upd"></div>
 <div id="feat"></div>
 <div class="rdub" id="rdub" hidden><span id="rdubT"></span><span class="go">見る ›</span></div>
-<div class="rdtip" id="rdtip" hidden>👆 画面を1回さわってください<small>📣 現場連絡の着信音と読み上げを使えるようにします（開くたびに1回）</small></div>
+<div class="rdtip" id="rdtip" hidden></div>
 <div class="rdring" id="rdring" hidden><div class="ic">📞</div><div class="fr" id="rdrFr"></div><div class="sb" id="rdrSb"></div><div class="pv" id="rdrPv"></div><div class="tch" id="rdrTch" hidden>👆 画面を押すとメッセージを読み上げます</div><div class="bs"><button type="button" class="rdng" id="rdrNg">あとで</button><button type="button" class="rdok" id="rdrOk">応答</button></div><button type="button" class="rdop" id="rdrOp">📣 連絡の画面を開く</button></div>
 <script>
 (function () {
@@ -2713,10 +2713,9 @@
       if (res === 'start') { rdBlocked = false; l.forEach(function (m) { rdApi('radioMark', [store.get('nykRadioDevId'), m.id, 'heard']).catch(function () {}); }); }
       else { rdBlocked = true; rdSay = l.concat(rdSay); rdTip(); rdNtN = 0; rdNotify(); }   // 声が出せなかった：画面を押した時に読む
     });
-    toast('📣 ' + (RDN[l[0].from] || '') + 'から連絡：' + l.map(function (m) { return m.text; }).join(' ／ '));
   }
-  function rdTip() { $('rdtip').hidden = (rdUnlocked && !rdBlocked) || !store.get('nykRadioSlot') || !S.key || !S.name; $('rdrTch').hidden = rdUnlocked;
-    $('rdtip').innerHTML = rdSay.length ? '📣 連絡が届いています（' + rdSay.length + '件）<small>👆 画面をさわると読み上げます</small>' : '👆 画面を1回さわってください<small>📣 現場連絡が届いた時に自動で読み上げるようにします（開くたびに1回）</small>'; }
+  function rdTip() { $('rdtip').hidden = !rdSay.length || (rdUnlocked && !rdBlocked) || !store.get('nykRadioSlot') || !S.key || !S.name; $('rdrTch').hidden = rdUnlocked;
+    $('rdtip').innerHTML = rdSay.length ? '📣 連絡が届いています（' + rdSay.length + '件）<small>👆 画面をさわると読み上げます</small>' : ''; }
   function rdUnlock(ev) {
     if (ev && ev.isTrusted === false) { return; }
     if (rdUnlocked) {
@@ -2724,7 +2723,7 @@
       return;
     }
     rdUnlocked = true;   // 本当に指で押した時だけ（画面の中から自動で押したボタンは数えない）
-    try { var u = new SpeechSynthesisUtterance('読み上げ、オン'); u.lang = 'ja-JP'; u.volume = 0.6; var v0 = rvPick(); if (v0) { u.voice = v0; } speechSynthesis.speak(u); } catch (e) {}
+    try { var u = new SpeechSynthesisUtterance('、'); u.lang = 'ja-JP'; u.volume = 0; var v0 = rvPick(); if (v0) { u.voice = v0; } speechSynthesis.speak(u); } catch (e) {}
     audioUnlock(); rvAuUnlock(); rdTip();
     setTimeout(function () { rdDiag('unlock ev=' + (ev && ev.type) + ' voices=' + rvList().length + ' ac=' + (AC && AC.state) + ' ring=' + !!RV_AU.ring); }, 300);
     var bt = ev && ev.target && ev.target.closest && ev.target.closest('#rdring button');
@@ -2733,7 +2732,7 @@
   }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, rdUnlock, true); });   // 指を離した時（iPad はここでないと音・読み上げを出せない）
   var rdNtTm = null, rdNtN = 0;
-  function rdNotify() {
+  function rdNotify() { return;   // 端末の通知は出さない（知らせは上の帯と下の「届いています」だけ）
     clearTimeout(rdNtTm); rdNtTm = null; if ((rdUnlocked && !rdBlocked) || !(rdQ[0] || rdSay[0]) || rdNtN >= 5 || !('Notification' in window) || Notification.permission !== 'granted') { return; }
     var m = rdQ[0] || rdSay[0]; if (!m) { return; } rdNtN++;
     var t = '📣 ' + (RDN[m.from] || '') + 'から' + (m.kind === 'radio' ? '無線' : '連絡'), o = { body: m.kind === 'radio' ? '🎙️ ' + (m.sec || 0) + '秒' : m.text, tag: 'nyk-radio', renotify: true, requireInteraction: true, data: { url: 'info.html' }, icon: 'icon-192.png' };
