@@ -499,6 +499,15 @@
   .seg button { flex: 1; border: 0; background: #fff; padding: 10px 0; font-weight: 800; }
   .seg .on { background: var(--accent); color: #fff; }
   .lbl { font-weight: 800; font-size: 14px; margin: 14px 0 6px; text-align: left; }
+  .nm .nmt.sm { font-size: 14px; font-weight: 800; }
+  .nmsys { font-size: 20px; font-weight: 900; text-align: left; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .nm .lbl { margin-top: 21px; }
+  .nmhelp { display: block; width: 100%; text-align: left; font-size: 14px; font-weight: 800; color: var(--accent, #1f5fa8); background: none; border: 0; padding: 0 0 18px; }
+  .nmok { margin-top: 8px; background: #e8f6ee; color: #1d7a45; border: 1px solid #b9dfc8; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 800; text-align: center; }
+  .lblt { display: flex; width: 100%; align-items: center; justify-content: space-between; background: none; border: 0; padding: 0; color: inherit; font-family: inherit; }
+  .lblt { font-size: 14px; font-weight: 800; }
+  .lblt span { background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; border-radius: 9px; padding: 4px 12px; }
+
   /* 使い方 */
   .hph { display: flex; align-items: center; gap: 8px; margin: 2px 2px 6px; }
   /* 📋 記録（鶏もも解凍記録） */
@@ -1938,14 +1947,15 @@
   // ============================================================
   function nameHtml(first) {
     var cur = S.pickName != null ? S.pickName : S.name, other = cur && NAMES.indexOf(cur) < 0 ? cur : '';
-    return '<div class="nm"><div class="nmt">👤 ' + (first ? 'あなたの名前を選んでください' : '名前・文字の大きさ') + '</div>' +
+    var names = NAMES.concat(other ? [other] : []);   // 前に自分で入れた名前の人は、その名前も出す（その他の枠はなし）
+    return '<div class="nm">' + (first ? '' : '<div class="nmsys">⚙️ システムの設定</div><button type="button" class="nmhelp" id="helpopen">📖 使い方を見る</button>') + '<div class="nmt' + (first ? '' : ' sm') + '">👤 ' + (first ? 'あなたの名前を選んでください' : '名前・文字の大きさ') + '</div>' +
       '<div class="nms">チェックを付けたときに、名前が表示されます。' + (first ? '<br>このスマホでは次から聞きません（右上からいつでも変えられます）' : '') + '</div>' +
-      '<div class="ng">' + NAMES.map(function (n) { return '<button type="button" class="nb' + (cur === n ? ' on' : '') + '" data-name="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<div class="nother"><input id="oname" placeholder="その他（名前を入れる）" value="' + esc(other) + '" maxlength="10"></div>' +
-      (first ? '' : '<div class="lbl">文字の大きさ</div><div class="seg"><button type="button" data-big="0" class="' + ($('app').classList.contains('big') ? '' : 'on') + '">標準</button><button type="button" data-big="1" class="' + ($('app').classList.contains('big') ? 'on' : '') + '">大</button></div>' + pushBoxHtml()) +
+      '<div class="ng">' + names.map(function (n) { return '<button type="button" class="nb' + (cur === n ? ' on' : '') + '" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
+      '<div style="margin-top:18px"><button type="button" class="btn" id="nameok"' + (cur ? '' : ' disabled') + '>' + (cur ? esc(cur) + ' で' + (first ? '始める' : '決定') : '名前を選んでください') + '</button></div>' +
+      (!first && S.nameMsg ? '<div class="nmok">✓ ' + esc(S.nameMsg) + ' で登録しました</div>' : '') +
+      (first ? '' : pushBoxHtml() + '<div class="lbl">文字の大きさ</div><div class="seg"><button type="button" data-big="0" class="' + ($('app').classList.contains('big') ? '' : 'on') + '">標準</button><button type="button" data-big="1" class="' + ($('app').classList.contains('big') ? 'on' : '') + '">大</button></div>') +
       (first ? '' : rdSetHtml()) +
-      '<div style="margin-top:14px"><button type="button" class="btn" id="nameok"' + (cur ? '' : ' disabled') + '>' + (cur ? esc(cur) + ' で' + (first ? '始める' : '決定') : '名前を選んでください') + '</button></div>' +
-      (first ? '' : '<button type="button" class="link" style="text-align:center;padding-top:12px" id="helpopen">📖 使い方を見る</button><button type="button" class="link" style="text-align:center" id="namecancel">閉じる</button>') + '</div>';
+      (first ? '' : '<button type="button" class="link" style="text-align:center;padding-top:26px;font-size:14px;font-weight:800" id="namecancel">閉じる</button>') + '</div>';
   }
 
   // ============================================================
@@ -2619,7 +2629,7 @@
     if (S.data) { render(); } else { $('view').hidden = true; $('lock').hidden = false; }
     window.scrollTo(0, 0);
   }
-  function showName(first) { S.screen = first ? 'name1' : 'name'; S.pickName = null; if (!first) { rdLoad(); } render(); window.scrollTo(0, 0); }
+  function showName(first) { S.screen = first ? 'name1' : 'name'; S.pickName = null; S.nameMsg = ''; if (!first) { rdLoad(); } render(); window.scrollTo(0, 0); }
   // ============================================================
   // 📣 現場連絡（試し）：端末の登録（別のサーバー。登録した端末だけが使う）
   // ============================================================
@@ -3104,7 +3114,7 @@
   }
   // 名前・文字の大きさの画面の中の「🔔 通知」
   function pushBoxHtml() {
-    var h = '<div class="lbl">🔔 通知の設定</div><div class="pbox">', mesca = true;
+    var h = '<button type="button" class="lbl lblt" data-pbt="1">🔔 通知の設定<span>' + (S.pbOpen ? '閉じる ▲' : '開く ▼') + '</span></button><div class="pbox"' + (S.pbOpen ? '' : ' hidden') + '>';
     if (!PUSH.ok) { h += '<div class="pnote">通知は、iPhone用の入口（info.html）を「ホーム画面に追加」したアプリから設定できます。</div>'; }
     else if (!PUSH.sub) {
       h += '<div class="pnote">議事録の更新・システムの改修・要発注・天柳事業所の集計・今日の作業の残りを、スマホに通知します。</div>' +
@@ -3312,7 +3322,7 @@
       if (b.hasAttribute('data-hp')) { var hk = b.getAttribute('data-hp'); S.helpOpen = S.helpOpen || {}; S.helpOpen[hk] = !S.helpOpen[hk]; helpRedraw(); return; }
     if (b.hasAttribute('data-man')) { manOpen(b.getAttribute('data-man')); return; }
     if (!S.data) { return; }
-    if (b.hasAttribute('data-name')) { S.pickName = b.getAttribute('data-name'); render(); return; }
+    if (b.hasAttribute('data-name')) { S.pickName = b.getAttribute('data-name'); S.nameMsg = ''; render(); return; }
     if (b.hasAttribute('data-push')) { var pa = b.getAttribute('data-push'); if (pa === 'on') { pushOn(); } else if (pa === 'off') { pushOff(); } else if (pa === 'test') { pushTest(); } else if (pa === 'set') { PUSH.msg = ''; showName(false); } else if (pa === 'hide') { store.set('nykPushHide', '1'); render(); } return; }
     if (b.hasAttribute('data-pushk')) { pushPref(b.getAttribute('data-pushk')); return; }
     if (b.hasAttribute('data-gotab')) { go(b.getAttribute('data-gotab')); return; }
@@ -3328,12 +3338,17 @@
     if (b.hasAttribute('data-sai')) { S.saItem = b.getAttribute('data-sai'); render(); return; }
     if (b.hasAttribute('data-sam')) { S.saMonth = b.getAttribute('data-sam'); render(); return; }
     if (b.hasAttribute('data-sak')) { var kk = b.getAttribute('data-sak'); if (kk === '__all') { S.saKinds = null; } else { var ks = {}; stockAllRows(S.saItem).forEach(function (x) { ks[x.kind] = 1; }); if (!S.saKinds) { S.saKinds = Object.assign({}, ks); } if (S.saKinds[kk]) { delete S.saKinds[kk]; } else { S.saKinds[kk] = 1; } if (Object.keys(ks).every(function (z) { return S.saKinds[z]; })) { S.saKinds = null; } } render(); return; }
+    if (b.hasAttribute('data-pbt')) { S.pbOpen = !S.pbOpen; render(); return; }
     if (b.hasAttribute('data-big')) { var big = b.getAttribute('data-big') === '1'; $('app').classList.toggle('big', big); store.set('nykBig', big ? '1' : ''); render(); return; }
     if (b.id === 'nameok') {
       var n = (S.pickName != null ? S.pickName : S.name || '').trim(); if (!n) { return; }
-      S.name = n; store.set('nykName', n); S.pickName = null; S.screen = ''; render(); window.scrollTo(0, 0); toast(n + ' で登録しました'); checkUpd(false); return;
+      var wasFirst = S.screen === 'name1';
+      S.name = n; store.set('nykName', n); S.pickName = null;
+      if (wasFirst) { S.screen = ''; render(); window.scrollTo(0, 0); toast(n + ' で登録しました'); }
+      else { S.nameMsg = n; render(); }
+      checkUpd(false); return;
     }
-    if (b.id === 'namecancel') { S.pickName = null; S.screen = ''; render(); return; }
+    if (b.id === 'namecancel') { S.pickName = null; S.nameMsg = ''; S.screen = ''; render(); return; }
     if (b.hasAttribute('data-kd')) {
       var kda = b.getAttribute('data-kd');
       if (kda === 'open') { var dl0 = ((S.data.direct || {})[b.getAttribute('data-d')] || {}).l || []; S.kdEdit = { d: b.getAttribute('data-d'), l: dl0.length ? dl0.map(function (x) { return [x[0], String(x[1])]; }) : [['', '']] }; kdDraw(); return; }
