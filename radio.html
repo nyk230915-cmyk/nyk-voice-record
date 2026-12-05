@@ -3,7 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<script>window.RADIO_API = "https://script.google.com/macros/s/AKfycbw-Gq9Z07ns2s1wNFwTp57uVxYZj3ZHdG2JTihgVaQHErZWerSTiQU1-uCYOWF9oP4/exec";</script>
+<script>window.RADIO_API = "https://script.google.com/macros/s/AKfycbw-Gq9Z07ns2s1wNFwTp57uVxYZj3ZHdG2JTihgVaQHErZWerSTiQU1-uCYOWF9oP4/exec"; window.INFO_GAS = "https://script.google.com/macros/s/AKfycbyPyrxRmq0bkNTfc2An1kmiNYEf6FEtfsQ411QPHxh98MYoT839gxq-z0ZmVAxKB0pxlA/exec";</script>
 <meta charset="utf-8">
 <title>現場連絡（試し）</title>
 <style>
@@ -20,6 +20,14 @@
   .to .chip { background: #e6f0fa; color: var(--blue); border-radius: 14px; padding: 4px 12px; }
   .wait { margin-left: auto; font: inherit; font-size: 13px; font-weight: 800; border-radius: 18px; border: 2px solid var(--green); background: #fff; color: var(--green); padding: 5px 12px; cursor: pointer; }
   .wait.on { background: var(--green); color: #fff; }
+  header .back { color: #fff; text-decoration: none; font-size: 13px; font-weight: 800; background: rgba(255,255,255,.16); border-radius: 16px; padding: 5px 11px; white-space: nowrap; }
+  .vbtn { font: inherit; font-size: 13px; font-weight: 800; border-radius: 18px; border: 2px solid var(--line); background: #fff; color: var(--ink); padding: 5px 10px; cursor: pointer; }
+  .vset { display: none; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 14px; font-size: 13px; }
+  .vset.on { display: block; }
+  .vset label { display: block; font-weight: 800; margin: 6px 0 3px; } .vset select { width: 100%; font: inherit; font-size: 15px; padding: 7px; border-radius: 8px; border: 1px solid var(--line); }
+  .vset .rates { display: flex; gap: 6px; } .vset .rates button, .vset .try { flex: 1; font: inherit; font-size: 14px; font-weight: 800; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .vset .rates button.on { background: var(--green); border-color: var(--green); color: #fff; } .vset .try { display: block; width: 100%; margin-top: 8px; background: #e6f0fa; color: var(--blue); border-color: #c7dcf0; }
+  .vset .note { color: var(--sub); font-size: 11.5px; line-height: 1.6; margin-top: 6px; }
   #log { flex: 1; overflow-y: auto; padding: 12px 14px 4px; }
   .day { text-align: center; font-size: 11px; color: var(--sub); margin: 6px 0 10px; }
   .m { display: flex; flex-direction: column; margin-bottom: 10px; max-width: 82%; }
@@ -60,10 +68,11 @@
 </style>
 </head>
 <body>
-<header><b>📣 現場連絡</b><span class="me" id="me"></span></header>
+<header><a class="back" id="back" href="info.html">← インフォメーション</a><b>📣 現場連絡</b><span class="me" id="me"></span></header>
 <div class="test">🧪 試し（登録した端末（事務所のパソコン・作業場のタブレット）だけで使います。インフォメーションやほかの端末には何も送りません）</div>
 <div class="net" id="net">⚠ 通信できません。電波を確認してください（つながると自動で戻ります）</div>
-<div class="to"><span>送り先</span><span class="chip" id="to"></span><button class="wait" id="wait" type="button"></button></div>
+<div class="to"><span>送り先</span><span class="chip" id="to"></span><button class="wait" id="wait" type="button"></button><button class="vbtn" id="vbtn" type="button">🔊 声</button></div>
+<div class="vset" id="vset"><label>読み上げる声</label><select id="vsel"></select><label>速さ</label><div class="rates"><button type="button" data-rate="0.85">ゆっくり</button><button type="button" data-rate="1">ふつう</button><button type="button" data-rate="1.15">はやい</button></div><button type="button" class="try" id="vtry">▶ 試しに聞く</button><div class="note">「自動」はこの端末でいちばん自然な声を選びます。iPad は「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で、名前に「拡張」や「プレミアム」が付く声をダウンロードすると、より自然になります（パソコンは Edge で開くと「Natural」の声が使えます）。</div></div>
 <div id="log"><div class="day">読み込んでいます…</div></div>
 <div class="flash" id="flash"></div>
 <div class="bar">
@@ -88,6 +97,8 @@
   // かぎ：このページの合言葉 → 天柳事業所管理 → NYKインフォメーション（同じ場所なので、どれかで入れていれば聞かない）
   var KEY = ls('nykRadioKey') || ls('nyk-voice-key-v1') || ls('nykKey') || '';
   // 端末のしるし：インフォメーションで登録した時に作ったもの（別の場所で開いた時は ?d= で受け取る）。どの枠かはサーバーに聞く
+  var qb = new URLSearchParams(location.search).get('b'); if (qb === 'g' || qb === 'p') { ls('nykRadioBack', qb); }
+  if (ls('nykRadioBack') === 'g' && window.INFO_GAS) { $('back').href = window.INFO_GAS; }
   var qd = new URLSearchParams(location.search).get('d'); if (qd && /^[a-z0-9]{16,40}$/.test(qd)) { ls('nykRadioDevId', qd); history.replaceState(null, '', location.pathname); }
   var DID = ls('nykRadioDevId') || '', me = '', to = '';
   var LIST = [], LAST = 0, seen = {}, first = true, waitOn = ls('nykRadioMute') !== '1', unlocked = false, audioCache = {}, pollTm = null, busy = false;
@@ -122,7 +133,42 @@
     });
     $('log').innerHTML = h; if (atEnd || first) { $('log').scrollTop = $('log').scrollHeight; }
   }
-  function speak(text){ try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; speechSynthesis.speak(u); } catch (e) {} }
+  var rvLs = ls;
+  // ---- 読み上げの声（いちばん自然な日本語の声を選ぶ・言い方を読みやすく直す）----
+  //  端末に入っている声のうち、Natural／Online（Edge）・拡張／プレミアム（iPad）・Google を優先。選んだ声は nykRadioVoice に覚える
+  function rvList() { try { return speechSynthesis.getVoices().filter(function (v) { return /^ja/i.test(v.lang) || /日本|Japan/.test(v.name); }); } catch (e) { return []; } }
+  function rvScore(v) { var n = v.name, s = 0;
+    if (/Natural|Neural|Online/i.test(n)) { s += 50; } if (/Premium|プレミアム/i.test(n)) { s += 45; } if (/Enhanced|拡張/i.test(n)) { s += 40; }
+    if (/Google/i.test(n)) { s += 30; } if (/Nanami/i.test(n)) { s += 6; } if (/Kyoko|O-ren|Otoya|Hattori/i.test(n)) { s += 4; } if (!v.localService) { s += 2; } return s; }
+  function rvPick() { var vs = rvList(), want = rvLs('nykRadioVoice'); if (!vs.length) { return null; }
+    for (var i = 0; i < vs.length; i++) { if (vs[i].name === want) { return vs[i]; } }
+    return vs.slice().sort(function (a, b) { return rvScore(b) - rvScore(a); })[0]; }
+  function rvText(t) {
+    return String(t || '')
+      .replace(/(\d+)\s*[cｃCＣ]\s*[\/／]\s*[sｓSＳ]/g, '$1ケース').replace(/[cｃ]\s*[\/／]\s*[sｓ]/gi, 'ケース')
+      .replace(/(\d)\s*(kg|㎏|ｋｇ)/gi, '$1キロ').replace(/(\d)\s*[pｐ](?![a-zA-Z])/g, '$1パック')
+      .replace(/(\d+)\s*[\/／]\s*(\d+)/g, '$1から$2').replace(/[・｜|]/g, '、').replace(/[（(]/g, '、').replace(/[）)]/g, '、')
+      .replace(/\n+/g, '。').replace(/[ 　]+/g, ' ');
+  }
+  function rvSpeak(text) {
+    try {
+      speechSynthesis.cancel();
+      var parts = rvText(text).replace(/([。！？!?])/g, '$1\n').split('\n').filter(function (x) { return x.trim(); }), v = rvPick();
+      parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p); u.lang = 'ja-JP'; if (v) { u.voice = v; } u.rate = +rvLs('nykRadioRate') || 1.0; u.pitch = 1.0; u.volume = 1; speechSynthesis.speak(u); });
+    } catch (e) {}
+  }
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { rvList(); if (window.rvChanged) { window.rvChanged(); } }; } catch (e) {}
+  function speak(text){ rvSpeak(text); }
+  // 声の設定
+  function drawVoice(){ var vs = rvList(), want = ls('nykRadioVoice') || '', auto = rvPick();
+    $('vsel').innerHTML = '<option value="">自動（' + esc(auto && !want ? auto.name : (vs.length ? vs.slice().sort(function(a, b){ return rvScore(b) - rvScore(a); })[0].name : 'この端末の声')) + '）</option>' +
+      vs.map(function(v){ return '<option value="' + esc(v.name) + '"' + (v.name === want ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('');
+    var r = String(+ls('nykRadioRate') || 1); [].forEach.call(document.querySelectorAll('[data-rate]'), function(b){ b.classList.toggle('on', b.getAttribute('data-rate') === r); }); }
+  window.rvChanged = drawVoice;
+  $('vbtn').onclick = function(){ $('vset').classList.toggle('on'); drawVoice(); };
+  $('vsel').onchange = function(){ ls('nykRadioVoice', this.value || null); };
+  [].forEach.call(document.querySelectorAll('[data-rate]'), function(b){ b.onclick = function(){ ls('nykRadioRate', b.getAttribute('data-rate')); drawVoice(); }; });
+  $('vtry').onclick = function(){ rvSpeak('作業場のタブレットから。鶏もも260/280を10c/s、明日の朝までにお願いします。'); };
   function getAudio(id){ if (audioCache[id]) { return Promise.resolve(audioCache[id]); } return call('radioAudio', DID, id).then(function(a){ audioCache[id] = a; return a; }); }
   function play(m){ getAudio(m.id).then(function(a){ if (a) { new Audio(a).play().catch(function(){}); } }).catch(function(){}); }
   function flash(t){ $('flash').textContent = t; $('flash').style.display = 'block'; clearTimeout(flash.tm); flash.tm = setTimeout(function(){ $('flash').style.display = 'none'; }, 4000); }

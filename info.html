@@ -523,6 +523,14 @@
   .rds .rdh { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
   .rds .rdn { font-size: 12px; color: var(--sub); line-height: 1.6; }
   .rds .rdbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 1px solid #c0612b; background: #fff; color: #a3501f; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .rdring { position: fixed; inset: 0; z-index: 9000; background: linear-gradient(#1f3b2d, #0f1f17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+  .rdring[hidden] { display: none; }
+  .rdring .ic { font-size: 64px; animation: rdshake .5s infinite; }
+  @keyframes rdshake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+  .rdring .fr { font-size: 24px; font-weight: 900; } .rdring .sb { font-size: 14px; opacity: .8; } .rdring .pv { font-size: 17px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; max-width: 90%; white-space: pre-wrap; }
+  .rdring .bs { display: flex; gap: 18px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+  .rdring button { display: inline-block; white-space: nowrap; padding: 0; font: inherit; font-size: 17px; font-weight: 900; color: #fff; border: 0; border-radius: 40px; width: 120px; height: 64px; cursor: pointer; }
+  .rdring .rdok { background: #22a35a; } .rdring .rdng { background: #c0392b; } .rdring .rdop { background: rgba(255,255,255,.18); width: auto; padding: 0 18px; height: 48px; font-size: 15px; }
   .rds .rdbtn.un { border-color: var(--line); color: #b42318; }
   .rds .rdme { font-weight: 800; color: #2f6f4f; font-size: 15px; margin: 4px 0; }
   .rkd { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -785,6 +793,7 @@
 <div id="layer"></div>
 <div id="upd"></div>
 <div id="feat"></div>
+<div class="rdring" id="rdring" hidden><div class="ic">📞</div><div class="fr" id="rdrFr"></div><div class="sb" id="rdrSb"></div><div class="pv" id="rdrPv"></div><div class="bs"><button type="button" class="rdng" id="rdrNg">あとで</button><button type="button" class="rdok" id="rdrOk">応答</button></div><button type="button" class="rdop" id="rdrOp">📣 連絡の画面を開く</button></div>
 <script>
 (function () {
   'use strict';
@@ -2605,6 +2614,73 @@
     rdApi('devList', [store.get('nykRadioDevId')]).then(function (r) { S.rd = r; if (r.mine) { store.set('nykRadioSlot', r.mine); } else { store.del('nykRadioSlot'); } if (S.screen === 'name') { render(); } })
       .catch(function () { S.rd = { err: 1 }; if (S.screen === 'name') { render(); } });
   }
+  // ---- 着信（インフォメーションを開いている間）：登録した端末だけ見張る。登録していない端末は何もしない ----
+  var rvLs = function (k) { return store.get(k); };
+  // ---- 読み上げの声（いちばん自然な日本語の声を選ぶ・言い方を読みやすく直す）----
+  //  端末に入っている声のうち、Natural／Online（Edge）・拡張／プレミアム（iPad）・Google を優先。選んだ声は nykRadioVoice に覚える
+  function rvList() { try { return speechSynthesis.getVoices().filter(function (v) { return /^ja/i.test(v.lang) || /日本|Japan/.test(v.name); }); } catch (e) { return []; } }
+  function rvScore(v) { var n = v.name, s = 0;
+    if (/Natural|Neural|Online/i.test(n)) { s += 50; } if (/Premium|プレミアム/i.test(n)) { s += 45; } if (/Enhanced|拡張/i.test(n)) { s += 40; }
+    if (/Google/i.test(n)) { s += 30; } if (/Nanami/i.test(n)) { s += 6; } if (/Kyoko|O-ren|Otoya|Hattori/i.test(n)) { s += 4; } if (!v.localService) { s += 2; } return s; }
+  function rvPick() { var vs = rvList(), want = rvLs('nykRadioVoice'); if (!vs.length) { return null; }
+    for (var i = 0; i < vs.length; i++) { if (vs[i].name === want) { return vs[i]; } }
+    return vs.slice().sort(function (a, b) { return rvScore(b) - rvScore(a); })[0]; }
+  function rvText(t) {
+    return String(t || '')
+      .replace(/(\d+)\s*[cｃCＣ]\s*[\/／]\s*[sｓSＳ]/g, '$1ケース').replace(/[cｃ]\s*[\/／]\s*[sｓ]/gi, 'ケース')
+      .replace(/(\d)\s*(kg|㎏|ｋｇ)/gi, '$1キロ').replace(/(\d)\s*[pｐ](?![a-zA-Z])/g, '$1パック')
+      .replace(/(\d+)\s*[\/／]\s*(\d+)/g, '$1から$2').replace(/[・｜|]/g, '、').replace(/[（(]/g, '、').replace(/[）)]/g, '、')
+      .replace(/\n+/g, '。').replace(/[ 　]+/g, ' ');
+  }
+  function rvSpeak(text) {
+    try {
+      speechSynthesis.cancel();
+      var parts = rvText(text).replace(/([。！？!?])/g, '$1\n').split('\n').filter(function (x) { return x.trim(); }), v = rvPick();
+      parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p); u.lang = 'ja-JP'; if (v) { u.voice = v; } u.rate = +rvLs('nykRadioRate') || 1.0; u.pitch = 1.0; u.volume = 1; speechSynthesis.speak(u); });
+    } catch (e) {}
+  }
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { rvList(); if (window.rvChanged) { window.rvChanged(); } }; } catch (e) {}
+  var RDN = { pc: '事務所のパソコン', tab: '作業場のタブレット' }, rdQ = [], rdSeen = {}, rdLast = 0, rdFirst = true, rdTm = null, rdRingTm = null, rdAuto = null, rdBusyP = false;
+  function rdTone(t0, f1, f2, d) { var o1 = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(); o1.frequency.value = f1; o2.frequency.value = f2;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.setValueAtTime(0.3, t0 + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o1.connect(g); o2.connect(g); g.connect(AC.destination); o1.start(t0); o2.start(t0); o1.stop(t0 + d); o2.stop(t0 + d); }
+  function rdRingOnce() { try { if (!AC) { return; } if (AC.state === 'suspended') { AC.resume(); } var t = AC.currentTime + 0.05; rdTone(t, 1000, 1300, 0.4); rdTone(t + 0.6, 1000, 1300, 0.4); } catch (e) {} }
+  function rdShow() {
+    var m = rdQ[0]; if (!m) { return; }
+    $('rdrFr').textContent = (RDN[m.from] || '') + 'から'; $('rdrSb').textContent = (m.kind === 'radio' ? '🎙️ 無線' : '📣 連絡') + (rdQ.length > 1 ? '（' + rdQ.length + '件）' : '');
+    $('rdrPv').textContent = m.kind === 'radio' ? '▶ ' + (m.sec || 0) + '秒' : m.text;
+    if ($('rdring').hidden) { $('rdring').hidden = false; rdRingOnce(); rdRingTm = setInterval(rdRingOnce, 2600); rdAuto = setTimeout(function () { rdAnswer(true); }, 15000); }
+  }
+  function rdStop() { clearInterval(rdRingTm); clearTimeout(rdAuto); rdRingTm = null; $('rdring').hidden = true; }
+  function rdPlay(m) { rdApi('radioAudio', [store.get('nykRadioDevId'), m.id]).then(function (a) { if (a) { new Audio(a).play().catch(function () {}); } }).catch(function () {}); }
+  function rdAnswer(ok) {
+    var qq = rdQ; rdQ = []; rdStop();
+    qq.forEach(function (m, i) { rdApi('radioMark', [store.get('nykRadioDevId'), m.id, ok ? 'heard' : 'later']).catch(function () {});
+      if (ok) { setTimeout(function () { if (m.kind === 'radio') { rdPlay(m); } else { rvSpeak((RDN[m.from] || '') + 'から。' + m.text); } }, i * 300); } });
+  }
+  function rdPoll() {
+    clearTimeout(rdTm); var slot = store.get('nykRadioSlot'), did = store.get('nykRadioDevId');
+    if (!slot || !did || !S.key) { rdTm = setTimeout(rdPoll, 30000); return; }
+    if (rdBusyP) { return; } rdBusyP = true;
+    rdApi('radioGet', [did, rdFirst ? 0 : rdLast]).then(function (r) {
+      rdBusyP = false; if (r.last) { rdLast = r.last; }
+      if (r.all) {
+        r.list.forEach(function (m) {
+          if (rdSeen[m.id]) { return; } rdSeen[m.id] = 1;
+          if (m.to !== slot || m.st) { return; }
+          if (rdFirst && Date.now() - m.t >= 30 * 60000) { return; }   // 開いた時は直近30分の分だけ
+          rdQ.push(m);
+        });
+        rdFirst = false; rdShow();
+      }
+      rdTm = setTimeout(rdPoll, document.hidden ? 15000 : 4000);
+    }).catch(function (e) { rdBusyP = false; if (/UNREG/.test(e.message)) { store.del('nykRadioSlot'); render(); } rdTm = setTimeout(rdPoll, 10000); });
+  }
+  $('rdrOk').addEventListener('click', function () { rdAnswer(true); });
+  $('rdrNg').addEventListener('click', function () { rdAnswer(false); });
+  $('rdrOp').addEventListener('click', function () { rdStop(); rdQ = []; rdOpen(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { rdPoll(); } });
+  setTimeout(rdPoll, 1500);
   function rdSetHtml() {
     var r = S.rd, h = '<div class="rds"><div class="rdh">📣 現場連絡の端末（試し）</div>';
     if (!r) { return h + '<div class="rdn">読み込み中…</div></div>'; }
@@ -3010,7 +3086,12 @@
   // ============================================================
   $('tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) { go(b.getAttribute('data-tab')); } });
   $('me').addEventListener('click', function () { showName(false); });
-  $('rdb').addEventListener('click', function () { window.open(RADIO_PAGE + '?d=' + encodeURIComponent(store.get('nykRadioDevId')), 'nykRadio'); });
+  function rdOpen() {
+    var u = RADIO_PAGE + '?d=' + encodeURIComponent(store.get('nykRadioDevId') || '') + '&b=' + (window.NYK_API ? 'p' : 'g');
+    if (window.NYK_API) { location.href = u; return; }
+    var a = document.createElement('a'); a.href = u; a.target = '_top'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  $('rdb').addEventListener('click', rdOpen);
   $('recb').addEventListener('click', function () { if (S.screen === 'rec') { S.screen = ''; render(); } else { recOpen(); } window.scrollTo(0, 0); });
   // 右上のメニュー（天柳事業所管理を開く）
   // 店舗直送の入力（選んだ店舗・数を覚える。合計だけ書き直す）
