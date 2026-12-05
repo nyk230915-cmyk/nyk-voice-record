@@ -159,13 +159,15 @@
   }
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { rvList(); if (window.rvChanged) { window.rvChanged(); } }; } catch (e) {}
   // ピンポンパンポン（上がる4つの音）。鳴り終わるまでの時間（ミリ秒）を返す
-  function rvChime(ac) { try { if (!ac) { return 0; } if (ac.state === 'suspended') { ac.resume(); } var t0 = ac.currentTime + 0.05;
+  function rvChime(ac, done) { try { if (!ac) { return 0; } if (ac.state === 'suspended') { ac.resume(); } var t0 = ac.currentTime + 0.05;
     [698, 880, 1047, 1397].forEach(function (f, i) { var o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.42; o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.9); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.95); });
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.9); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.95); if (i === 3 && done) { o.onended = done; } });
     return 2200; } catch (e) { return 0; } }
   var RV_PLACE = { pc: '事務所', tab: '作業場' };
-  function rvAnnounce(ac, list) { if (!list.length) { return; } var w = rvChime(ac);
-    setTimeout(function () { rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); }, w); }
+  function rvAnnounce(ac, list) { if (!list.length) { return; } var said = false;
+    var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); };
+    var w = rvChime(ac, function () { setTimeout(go, 300); });   // 最後の音が鳴り終わってから読む
+    setTimeout(go, w ? w + 1500 : 0); }
   function speak(text){ rvSpeak(text); }
   // 声の設定
   function drawVoice(){ var vs = rvList(), want = ls('nykRadioVoice') || '', auto = rvPick();

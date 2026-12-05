@@ -524,7 +524,11 @@
   .rds .rdn { font-size: 12px; color: var(--sub); line-height: 1.6; }
   .rds .rdbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 1px solid #c0612b; background: #fff; color: #a3501f; font-weight: 800; font-size: 15px; cursor: pointer; }
   .rdring { position: fixed; inset: 0; z-index: 9000; background: linear-gradient(#1f3b2d, #0f1f17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
-  .rdring[hidden] { display: none; }
+  .rdring[hidden], .rdtip[hidden] { display: none; }
+  .rdtip { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 8999; width: min(92vw, 460px); background: #c0612b; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; font-weight: 800; font-size: 16px; line-height: 1.5; cursor: pointer; animation: rdpulse 1.6s infinite; }
+  .rdtip small { display: block; font-weight: 600; font-size: 12px; opacity: .92; margin-top: 2px; }
+  @keyframes rdpulse { 0%,100% { box-shadow: 0 8px 28px rgba(0,0,0,.28); } 50% { box-shadow: 0 8px 28px rgba(192,97,43,.75); } }
+  .rdring .tch { font-size: 15px; font-weight: 800; background: #f2c14e; color: #3a2a00; border-radius: 10px; padding: 8px 14px; }
   .rdring .ic { font-size: 64px; animation: rdshake .5s infinite; }
   @keyframes rdshake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
   .rdring .fr { font-size: 24px; font-weight: 900; } .rdring .sb { font-size: 14px; opacity: .8; } .rdring .pv { font-size: 17px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 14px; max-width: 90%; white-space: pre-wrap; }
@@ -793,7 +797,8 @@
 <div id="layer"></div>
 <div id="upd"></div>
 <div id="feat"></div>
-<div class="rdring" id="rdring" hidden><div class="ic">📞</div><div class="fr" id="rdrFr"></div><div class="sb" id="rdrSb"></div><div class="pv" id="rdrPv"></div><div class="bs"><button type="button" class="rdng" id="rdrNg">あとで</button><button type="button" class="rdok" id="rdrOk">応答</button></div><button type="button" class="rdop" id="rdrOp">📣 連絡の画面を開く</button></div>
+<div class="rdtip" id="rdtip" hidden>👆 画面を1回さわってください<small>📣 現場連絡の着信音と読み上げを使えるようにします（開くたびに1回）</small></div>
+<div class="rdring" id="rdring" hidden><div class="ic">📞</div><div class="fr" id="rdrFr"></div><div class="sb" id="rdrSb"></div><div class="pv" id="rdrPv"></div><div class="tch" id="rdrTch" hidden>👆 画面を押すとメッセージを読み上げます</div><div class="bs"><button type="button" class="rdng" id="rdrNg">あとで</button><button type="button" class="rdok" id="rdrOk">応答</button></div><button type="button" class="rdop" id="rdrOp">📣 連絡の画面を開く</button></div>
 <script>
 (function () {
   'use strict';
@@ -2641,13 +2646,15 @@
   }
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { rvList(); if (window.rvChanged) { window.rvChanged(); } }; } catch (e) {}
   // ピンポンパンポン（上がる4つの音）。鳴り終わるまでの時間（ミリ秒）を返す
-  function rvChime(ac) { try { if (!ac) { return 0; } if (ac.state === 'suspended') { ac.resume(); } var t0 = ac.currentTime + 0.05;
+  function rvChime(ac, done) { try { if (!ac) { return 0; } if (ac.state === 'suspended') { ac.resume(); } var t0 = ac.currentTime + 0.05;
     [698, 880, 1047, 1397].forEach(function (f, i) { var o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.42; o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.9); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.95); });
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.9); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.95); if (i === 3 && done) { o.onended = done; } });
     return 2200; } catch (e) { return 0; } }
   var RV_PLACE = { pc: '事務所', tab: '作業場' };
-  function rvAnnounce(ac, list) { if (!list.length) { return; } var w = rvChime(ac);
-    setTimeout(function () { rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); }, w); }
+  function rvAnnounce(ac, list) { if (!list.length) { return; } var said = false;
+    var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); };
+    var w = rvChime(ac, function () { setTimeout(go, 300); });   // 最後の音が鳴り終わってから読む
+    setTimeout(go, w ? w + 1500 : 0); }
   var RDN = { pc: '事務所のパソコン', tab: '作業場のタブレット' }, rdQ = [], rdSeen = {}, rdLast = 0, rdFirst = true, rdTm = null, rdRingTm = null, rdAuto = null, rdBusyP = false;
   function rdTone(t0, f1, f2, d) { var o1 = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(); o1.frequency.value = f1; o2.frequency.value = f2;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.setValueAtTime(0.3, t0 + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
@@ -2657,9 +2664,30 @@
     var m = rdQ[0]; if (!m) { return; }
     $('rdrFr').textContent = (RDN[m.from] || '') + 'から'; $('rdrSb').textContent = (m.kind === 'radio' ? '🎙️ 無線' : '📣 連絡') + (rdQ.length > 1 ? '（' + rdQ.length + '件）' : '');
     $('rdrPv').textContent = m.kind === 'radio' ? '▶ ' + (m.sec || 0) + '秒' : m.text;
-    if ($('rdring').hidden) { $('rdring').hidden = false; rdRingOnce(); rdRingTm = setInterval(rdRingOnce, 2600); rdAuto = setTimeout(function () { rdAnswer(true); }, 15000); }
+    if ($('rdring').hidden) { $('rdring').hidden = false; rdRingOnce(); rdRingTm = setInterval(rdRingOnce, 2600); if (rdUnlocked) { rdAuto = setTimeout(function () { rdAnswer(true); }, 15000); } else { rdNtN = 0; rdNotify(); } }
+    rdTip();
   }
-  function rdStop() { clearInterval(rdRingTm); clearTimeout(rdAuto); rdRingTm = null; $('rdring').hidden = true; }
+  var rdUnlocked = false;
+  function rdTip() { $('rdtip').hidden = rdUnlocked || !store.get('nykRadioSlot') || !S.key || !S.name; $('rdrTch').hidden = rdUnlocked; }
+  function rdUnlock(ev) {
+    if (rdUnlocked) { return; } rdUnlocked = true;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    audioUnlock(); rdTip();
+    var bt = ev && ev.target && ev.target.closest && ev.target.closest('#rdring button');
+    if (!$('rdring').hidden && !bt) { rdAnswer(true); }   // さわる前に届いていた連絡：押したらすぐ読み上げ（ボタンを押した時はそのボタンの動き）
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, rdUnlock, true); });
+  var rdNtTm = null, rdNtN = 0;
+  function rdNotify() {
+    clearTimeout(rdNtTm); if (rdUnlocked || $('rdring').hidden || rdNtN >= 5 || !('Notification' in window) || Notification.permission !== 'granted') { return; }
+    var m = rdQ[0]; if (!m) { return; } rdNtN++;
+    var t = '📣 ' + (RDN[m.from] || '') + 'から' + (m.kind === 'radio' ? '無線' : '連絡'), o = { body: m.kind === 'radio' ? '🎙️ ' + (m.sec || 0) + '秒' : m.text, tag: 'nyk-radio', renotify: true, requireInteraction: true, data: { url: 'info.html' }, icon: 'icon-192.png' };
+    var p = ('serviceWorker' in navigator && window.NYK_API) ? navigator.serviceWorker.getRegistration().then(function (r) { if (r) { return r.showNotification(t, o); } throw 0; }) : Promise.reject(0);
+    p.catch(function () { try { new Notification(t, o); } catch (e) {} });
+    rdNtTm = setTimeout(rdNotify, 12000);
+  }
+  function rdNotifyClose() { clearTimeout(rdNtTm); rdNtN = 0; try { if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistration().then(function (r) { if (r) { r.getNotifications({ tag: 'nyk-radio' }).then(function (ns) { ns.forEach(function (n) { n.close(); }); }); } }); } } catch (e) {} }
+  function rdStop() { rdNotifyClose(); clearInterval(rdRingTm); clearTimeout(rdAuto); rdRingTm = null; $('rdring').hidden = true; }
   function rdPlay(m) { rdApi('radioAudio', [store.get('nykRadioDevId'), m.id]).then(function (a) { if (a) { new Audio(a).play().catch(function () {}); } }).catch(function () {}); }
   function rdAnswer(ok) {
     var qq = rdQ; rdQ = []; rdStop();
@@ -2669,7 +2697,7 @@
   }
   function rdPoll() {
     clearTimeout(rdTm); var slot = store.get('nykRadioSlot'), did = store.get('nykRadioDevId');
-    if (!slot || !did || !S.key) { rdTm = setTimeout(rdPoll, 30000); return; }
+    rdTip(); if (!slot || !did || !S.key) { rdTm = setTimeout(rdPoll, 30000); return; }
     if (rdBusyP) { return; } rdBusyP = true;
     rdApi('radioGet', [did, rdFirst ? 0 : rdLast]).then(function (r) {
       rdBusyP = false; if (r.last) { rdLast = r.last; }
