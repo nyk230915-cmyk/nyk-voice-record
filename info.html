@@ -525,7 +525,7 @@
   .rds .rdbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 1px solid #c0612b; background: #fff; color: #a3501f; font-weight: 800; font-size: 15px; cursor: pointer; }
   .rdring { position: fixed; inset: 0; z-index: 9000; background: linear-gradient(#1f3b2d, #0f1f17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
   .rdring[hidden], .rdtip[hidden], .rdub[hidden] { display: none; }
-  .rdb .rdc { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #e5322d; color: #fff; border: 2px solid #fff; font-size: 13px; font-weight: 900; margin-left: 6px; padding: 0 5px; text-align: center; }
+  .rdb .rdc { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #fff; color: #b42318; border: 0; font-size: 13px; font-weight: 900; margin-left: 6px; padding: 0 5px; text-align: center; }
   .rdub { position: fixed; left: 50%; transform: translateX(-50%); z-index: 8998; width: min(94vw, 520px); background: #b42318; color: #fff; border-radius: 0 0 14px 14px; padding: 10px 14px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
   .rdub .go { margin-left: auto; background: #fff; color: #b42318; border-radius: 16px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
   .rdtip { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 8999; width: min(92vw, 460px); background: #c0612b; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; font-weight: 800; font-size: 16px; line-height: 1.5; cursor: pointer; animation: rdpulse 1.6s infinite; }
@@ -2660,7 +2660,14 @@
   var RV_PLACE = { pc: '事務所', tab: '作業場' };
   function rvAnnounce(ac, list, cb) { if (!list.length) { return; } var said = false;
     var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。'), cb); };
-    go(); }   // ピンポンパンポンはなし（2026-12-05 ユーザー希望）
+    rvWarm(go); }   // ピンポンパンポンはなし（2026-12-05 ユーザー希望）
+  // iPad：しばらく何も読まないと最初の読み上げが止まったままになり、次の読み上げで動き出す → 無音の発話を別々に最大3回出して起こしてから読む
+  function rvWarm(next) { var n = 0, ok = false;
+    var fin = function () { if (ok) { return; } ok = true; setTimeout(next, 150); };
+    var one = function () { if (ok) { return; } n++;
+      try { try { speechSynthesis.resume(); } catch (e) {} var u = new SpeechSynthesisUtterance('、'); u.lang = 'ja-JP'; u.volume = 0; u.onstart = fin; u.onend = fin; speechSynthesis.speak(u); } catch (e) { fin(); return; }
+      setTimeout(function () { if (ok) { return; } if (n < 3) { one(); } else { fin(); } }, 1500); };
+    one(); }
   // ---- 着信音・録音の再生（<audio>。iPad でもさわらずに鳴らせるよう、最初にさわった時に準備）----
   var RV_AU = { ring: null, play: null, ok: false };
   function rvWav() {   // ルルッ ルルッ（1000Hz＋1300Hz、0.4秒×2）＋休み。最初の0.3秒は無音（準備の再生で音が出ないように）
