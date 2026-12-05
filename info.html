@@ -525,6 +525,17 @@
   .rds .rdbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 1px solid #c0612b; background: #fff; color: #a3501f; font-weight: 800; font-size: 15px; cursor: pointer; }
   .rdring { position: fixed; inset: 0; z-index: 9000; background: linear-gradient(#1f3b2d, #0f1f17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
   .rdring[hidden], .rdtip[hidden], .rdub[hidden] { display: none; }
+  .al.m1 { border-color: #9cc0ea; background: #eef5fd; } .al.m1 b { color: #1f5fa8; } .al.m1 .an { background: #2f6db5; }
+  .al.m1 .mqr { display: flex; align-items: center; } .al.m1 .alh { flex: 1; min-width: 0; }
+  .mqx { flex: none; width: 30px; height: 30px; margin-right: 6px; border-radius: 50%; border: 0; background: #d6e6f8; color: #1f5fa8; font-size: 13px; font-weight: 900; }
+  .mqd { font-size: 13.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; color: #1f2733; padding: 8px 0 4px; }
+  .pkr { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border: 1px solid #e3e7ee; border-radius: 12px; padding: 10px 12px; color: var(--text); }
+  .pkr .pki { flex: none; font-size: 18px; width: 22px; text-align: center; }
+  .pkr .t { flex: 1; min-width: 0; } .pkr .t b { display: block; font-size: 14px; line-height: 1.4; } .pkr .t small { display: block; color: #6b7280; font-size: 12px; line-height: 1.45; margin-top: 1px; }
+  .pkr .sw { flex: none; width: 52px; height: 30px; border-radius: 15px; background: #cfd5de; position: relative; transition: background .15s; }
+  .pkr .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .15s; }
+  .pkr.on .sw { background: #2f6db5; } .pkr.on .sw::after { left: 25px; }
+  .pkr.dis { opacity: .55; }
   .rdb .rdc { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #fff; color: #b42318; border: 0; font-size: 13px; font-weight: 900; margin-left: 6px; padding: 0 5px; text-align: center; }
   .rdub { position: fixed; left: 50%; transform: translateX(-50%); z-index: 8998; width: min(94vw, 520px); background: #b42318; color: #fff; border-radius: 0 0 14px 14px; padding: 10px 14px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
   .rdub .go { margin-left: auto; background: #fff; color: #b42318; border-radius: 16px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
@@ -1181,7 +1192,7 @@
     return { main: wk((m ? m[1] : s).trim()) || '—', sub: m ? wk(m[2].replace(/[）)]$/, '')) : (it.subs[0] || '') };
   }
   function homeHtml() {
-    var t = today(), c = S.cal, h = '<div class="dayhead">' + mdLong(t) + ' <span class="badge">今日</span></div>' + pushInviteHtml();
+    var t = today(), c = S.cal, h = '<div class="dayhead">' + mdLong(t) + ' <span class="badge">今日</span></div>' + mnRowHtml() + pushInviteHtml();
     // 上の行（今日の作業 未完了 → 天柳事業所 目方未入力 → 鶏もも解凍記録 → 要確認 → 要発注 → 単価未登録）
     h += prevLeftBannerHtml();
     h += workLeftBannerHtml();
@@ -1997,7 +2008,7 @@
           '🏢 <b>天柳事業所の目方</b>：今日の作業に天柳事業所があり、18時を過ぎても目方がエクセル（天柳事業所 管理）に入っていないとき（23時まで1時間おき）。「全て完了」を押したのにエクセルに入力できなかったときは、時間に関係なくすぐ届きます。ホームの「要確認」の上にも「天柳事業所 目方未入力／エクセル未入力」が出て、エクセルに入力できると消えます',
           '🏭 <b>今日の作業の残り</b>：18時の時点でチェックが付いていない作業があるとき（1日1回）']) +
         '<b>自分で変えられること（ほかの人には影響しません）</b>' +
-        ul(['右上の「👤 名前」→「🔔 スマホへの通知」で、<b>受け取る種類を5つそれぞれオン・オフ</b>できます（押すとすぐ保存）',
+        ul(['右上の「👤 名前」→「🔔 通知の設定」で、<b>受け取る種類をそれぞれオン・オフ</b>できます（押すとすぐ保存）', '同じ「🔔 通知の設定」の一番下の「🔍 <b>MESCA検索結果の通知</b>」をオンにすると、MESCA検索の結果がホームの日付の下に<b>青い行</b>で出て（押すと全文・✕でその端末だけ消える）、<b>スマホにも通知</b>が届きます（スマホへの通知を受け取る設定をしている時）。<b>はじめはオフ</b>',
           '「<b>通知を止める</b>」でそのスマホへの通知を全部止められます。もう一度「🔔 通知を受け取る」で元に戻ります',
           'スマホとタブレットなど<b>2台で使うときは、それぞれで設定</b>します',
           '音・ロック画面に出すかなどは、iPhone の「設定」→「通知」→「NYKインフォ」で変えられます']) +
@@ -3031,6 +3042,9 @@
   //  通知の中身はサーバー（push_log）に置き、スマホへは合図だけ届く。sw.js が中身を聞きに行って表示する
   // ============================================================
   var PUSH = { ok: !!(window.NYK_API && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window), reg: null, sub: null, prefs: null, kinds: null, busy: false, msg: '' };
+  var PUSH_INFO = { min: ['📝', '新しい議事録が入った時'], sys: ['🛠', 'インフォメーションが新しくなった時'], ord: ['🛒', '発注が必要な品目が増えた時'], ty: ['🏢', '18時を過ぎても天柳事業所の集計が終わっていない時'], work: ['✅', '18時に終わっていない作業がある時'], kt: ['🧊', '18時に鶏もも解凍記録が終わっていない時'] };
+  function pkRow(attr, on, icon, title, sub, dis) { return '<button type="button" class="pkr' + (on ? ' on' : '') + (dis ? ' dis' : '') + '" ' + attr + '><span class="pki">' + icon + '</span><span class="t"><b>' + title + '</b><small>' + sub + '</small></span><span class="sw"></span></button>'; }
+  function mnSetRow() { return pkRow('data-mn="sw"', mnOn(), '🔍', 'MESCA検索結果の通知', 'ホームに青い行で表示＋スマホに通知（はじめはオフ）'); }
   var PUSH_KINDS = { min: '議事録の更新', sys: 'システムの改修', ord: '要発注が増えた', ty: '天柳事業所の目方（エクセル未入力）', work: '今日の作業の残り（18時）', kt: '鶏もも解凍記録が未完了（18時）' };
   function pushNeedHome() { return IOS && !(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); }
   function b64uToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '==='.slice((s.length + 3) % 4); var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); } return u; }
@@ -3090,7 +3104,7 @@
   }
   // 名前・文字の大きさの画面の中の「🔔 通知」
   function pushBoxHtml() {
-    var h = '<div class="lbl">🔔 スマホへの通知</div><div class="pbox">';
+    var h = '<div class="lbl">🔔 通知の設定</div><div class="pbox">', mesca = true;
     if (!PUSH.ok) { h += '<div class="pnote">通知は、iPhone用の入口（info.html）を「ホーム画面に追加」したアプリから設定できます。</div>'; }
     else if (!PUSH.sub) {
       h += '<div class="pnote">議事録の更新・システムの改修・要発注・天柳事業所の集計・今日の作業の残りを、スマホに通知します。</div>' +
@@ -3098,11 +3112,12 @@
         (!pushNeedHome() && Notification.permission === 'denied' ? '<div class="pnote warn">このスマホでは通知が止まっています。' + (IOS ? 'iPhoneの「設定」→「通知」→「NYKインフォ」→「通知を許可」をオンにしてから押してください。' : 'ブラウザの設定で、このページの通知を「許可」にしてから押してください。') + '</div>' : '') +
         '<button type="button" class="btn" data-push="on"' + (PUSH.busy ? ' disabled' : '') + '>🔔 通知を受け取る</button>';
     } else {
-      h += '<div class="pnote">受け取る通知（押すと切り替え）</div><div class="pks">' + Object.keys(PUSH_KINDS).map(function (k) {
-        var on = !PUSH.prefs || PUSH.prefs[k] !== false;
-        return '<button type="button" class="pk' + (on ? ' on' : '') + '" data-pushk="' + k + '"><span>' + (on ? '✓' : '') + '</span>' + PUSH_KINDS[k] + '</button>';
-      }).join('') + '</div><div class="pbt"><button type="button" class="link" data-push="test">テストの通知を送る</button><button type="button" class="link" data-push="off">通知を止める</button></div>';
+      h += '<div class="pks">' + Object.keys(PUSH_KINDS).map(function (k) {
+        var on = !PUSH.prefs || PUSH.prefs[k] !== false, inf = PUSH_INFO[k] || ['🔔', ''];
+        return pkRow('data-pushk="' + k + '"', on, inf[0], PUSH_KINDS[k], inf[1]);
+      }).join('') + mnSetRow() + '</div><div class="pbt"><button type="button" class="link" data-push="test">テストの通知を送る</button><button type="button" class="link" data-push="off">通知を止める</button></div>';
     }
+    if (!(PUSH.ok && PUSH.sub)) { h += '<div class="pks" style="margin-top:10px">' + mnSetRow() + '</div>'; }   // スマホへの通知を受け取っていない端末でも、青い行は使える
     return h + (PUSH.msg ? '<div class="pmsg">' + esc(PUSH.msg) + '</div>' : '') + '</div>';
   }
   // ホームの「まだ通知を設定していません」
@@ -3140,7 +3155,7 @@
   function load() {
     return api('getData', [S.key]).then(function (d) {
       var first = !S.data;
-      S.data = d; ckApplyPend(S.data.checks); S.cal = parseCal(d.text); S.cal.orders = ordSort(S.cal.orders);
+      S.data = d; mnDraw(); ckApplyPend(S.data.checks); S.cal = parseCal(d.text); S.cal.orders = ordSort(S.cal.orders);
       if (first) {
         var t = today();
         S.minDate = d.dates.indexOf(t) >= 0 ? t : (d.dates[0] || '');
@@ -3157,6 +3172,29 @@
       checkUpd(!first);
     }).catch(onErr);
   }
+  // ---- MESCA検索結果の通知（ホームの日付の下の青い1行）。端末ごとにオン・オフ（はじめはオフ）。✕で消したかも端末ごと ----
+  var MN_OPEN = false;
+  function mnOn() { return store.get('nykMescaNotice') === '1'; }
+  function mnCur() { var n = S.key && S.data && (S.data.mnotice || [])[0]; return n && mnOn() && store.get('nykMescaHide') !== n.id ? n : null; }
+  function mnRowHtml() {
+    var n = mnCur(); if (!n) { return ''; }
+    var short = String(n.title || 'MESCA検索').replace(/^MESCA検索結果\s*/, '');
+    return '<div class="al m1"><div class="mqr"><button type="button" class="alh" data-mn="tg"><span>' + (n.kind === 'info' ? '⚠️' : '🔍') + '</span><b>MESCA' + (n.kind === 'info' ? '' : '検索結果') + '</b>' +
+      (short && n.kind !== 'info' ? '<span class="an">' + esc(short) + '</span>' : '') + '<span class="as">' + esc(n.kind === 'info' ? (n.title || '') + ' ' + (n.sub || '') : (n.sub || '')) + '</span><span class="ar">' + (MN_OPEN ? '▲' : '▼') + '</span></button>' +
+      '<button type="button" class="mqx" data-mn="x" aria-label="この端末で消す">✕</button></div>' +
+      (MN_OPEN ? '<div class="ald"><div class="mqd">' + esc(n.text || '（詳しい内容はありません）') + '</div></div>' : '') + '</div>';
+  }
+  function mnRedraw() { if (S.tab === 'home' && !S.screen && !S.kgEdit && !S.tyEdit && !S.kdEdit && !S.mvEdit) { render(); } }
+  function mnDraw() {}
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-mn]'); if (!b) { return; }
+    var a = b.getAttribute('data-mn'), n = S.data && (S.data.mnotice || [])[0];
+    if (a === 'x') { if (n) { store.set('nykMescaHide', n.id); } MN_OPEN = false; mnRedraw(); return; }
+    if (a === 'tg') { MN_OPEN = !MN_OPEN; mnRedraw(); return; }
+    if (a === 'sw') { var on = !mnOn(); store.set('nykMescaNotice', on ? '1' : '0'); b.classList.toggle('on', on);
+      if (PUSH.sub && PUSH.prefs) { PUSH.prefs.mesca = on; api('pushReg', [S.key, PUSH.sub.toJSON(), S.name, PUSH.prefs]).then(function (r) { PUSH.prefs = r.prefs; }).catch(function () { toast('保存できませんでした', true); }); }
+      toast(on ? 'この端末にMESCA検索結果の通知を出します' : 'この端末ではMESCA検索結果の通知を出しません'); }
+  });
   function poll() {
     if (!S.data || document.hidden) { return; }
     api('poll', [S.key]).then(function (r) {
@@ -3165,6 +3203,7 @@
       var ch = JSON.stringify(r.checks) !== JSON.stringify(S.data.checks), kc = r.karaage && JSON.stringify(r.karaage) !== JSON.stringify(S.data.karaage || {});
       var mc = r.mesca && JSON.stringify(r.mesca) !== JSON.stringify(S.data.mesca || {}); if (mc) { S.data.mesca = r.mesca; kc = true; }
       if (r.tenryu && JSON.stringify(r.tenryu) !== JSON.stringify(S.data.tenryu || {})) { S.data.tenryu = r.tenryu; kc = true; }
+      if (r.mnotice && JSON.stringify(r.mnotice) !== JSON.stringify(S.data.mnotice || [])) { var nid = (S.data.mnotice || [])[0]; S.data.mnotice = r.mnotice; if (!nid || nid.id !== (r.mnotice[0] || {}).id) { MN_OPEN = false; } kc = true; }
       if (r.direct && JSON.stringify(r.direct) !== JSON.stringify(S.data.direct || {})) { S.data.direct = r.direct; kc = true; }
       if (ch) { S.data.checks = ckApplyPend(r.checks); } if (kc) { S.data.karaage = r.karaage; }
       // 今日の鶏もも解凍記録（記録中の人・完了）が変わった時と、18時をまたいだ時（ホームの赤いお知らせ）も描き直す
