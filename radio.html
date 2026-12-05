@@ -38,6 +38,11 @@
   .m.pend .bub { opacity: .55; }
   .m .meta { font-size: 10.5px; color: var(--sub); margin: 2px 6px 0; display: flex; gap: 6px; align-items: center; }
   .tag { font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 5px; }
+  .tag.n { background: #b42318; color: #fff; }
+  .m.new .bub { border: 2px solid #e0533d; background: #fff6f4; }
+  .unr { display: flex; align-items: center; gap: 8px; color: #b42318; font-size: 12px; font-weight: 800; margin: 10px 0 12px; }
+  .unr::before, .unr::after { content: ''; flex: 1; border-top: 2px solid #e0533d; }
+  .rd { font-weight: 800; } .rd.no { color: #b42318; } .rd.ok { color: var(--green); }
   .tag.v { background: #e6f0fa; color: var(--blue); } .tag.r { background: #fde8e0; color: #b4441c; }
   .play { font: inherit; font-size: 14px; font-weight: 800; border: 0; background: #b4441c; color: #fff; border-radius: 16px; padding: 6px 14px; cursor: pointer; }
   .say { border: 0; background: none; font-size: 15px; cursor: pointer; padding: 0 2px; }
@@ -101,7 +106,7 @@
   if (ls('nykRadioBack') === 'g' && window.INFO_GAS) { $('back').href = window.INFO_GAS; }
   var qd = new URLSearchParams(location.search).get('d'); if (qd && /^[a-z0-9]{16,40}$/.test(qd)) { ls('nykRadioDevId', qd); history.replaceState(null, '', location.pathname); }
   var DID = ls('nykRadioDevId') || '', me = '', to = '';
-  var LIST = [], LAST = 0, seen = {}, first = true, waitOn = ls('nykRadioMute') !== '1', unlocked = false, audioCache = {}, pollTm = null, busy = false;
+  var SEEN = { pc: 0, tab: 0 }, SEEN0 = -1, seenSent = 0, LIST = [], LAST = 0, seen = {}, first = true, waitOn = ls('nykRadioMute') !== '1', unlocked = false, audioCache = {}, pollTm = null, busy = false;
 
   function call(fn){
     var args = [].slice.call(arguments, 1); if (fn !== 'login') { args.unshift(KEY); }
@@ -124,12 +129,14 @@
   function draw(){
     var h = '', atEnd = $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 60;
     if (!LIST.length) { h = '<div class="day">まだ連絡はありません</div>'; }
+    var unr = false;
     LIST.forEach(function(m){
-      var mine = m.from === me;
-      h += '<div class="m' + (mine ? ' mine' : '') + (m.pend ? ' pend' : '') + '"><span class="who">' + esc(DEV[m.from] || m.from) + ' → ' + esc(DEV[m.to] || m.to) + '</span>' +
+      var mine = m.from === me, nw = !mine && m.to === me && SEEN0 >= 0 && m.t > SEEN0;
+      if (nw && !unr) { unr = true; h += '<div class="unr">ここから未読</div>'; }
+      h += '<div class="m' + (mine ? ' mine' : '') + (m.pend ? ' pend' : '') + (nw ? ' new' : '') + '"><span class="who">' + esc(DEV[m.from] || m.from) + ' → ' + esc(DEV[m.to] || m.to) + '</span>' +
         (m.kind === 'radio' ? '<div class="bub"><button class="play" data-id="' + esc(m.id) + '">▶ 無線 ' + (m.sec || 0) + '秒</button></div>' : '<div class="bub">' + esc(m.text) + '</div>') +
-        '<span class="meta">' + (m.kind === 'voice' ? '<span class="tag v">🎤 音声入力</span>' : m.kind === 'radio' ? '<span class="tag r">🎙️ 無線</span>' : '') + (m.pend ? '送信中…' : hm(m.t)) +
-        (m.kind !== 'radio' ? '<button class="say" data-say="' + esc(m.id) + '" title="読み上げる">🔊</button>' : '') + (mine && m.st === 'heard' ? '・聞いた' : mine && m.st === 'later' ? '・あとで' : '') + '</span></div>';
+        '<span class="meta">' + (nw ? '<span class="tag n">未読</span>' : '') + (m.kind === 'voice' ? '<span class="tag v">🎤 音声入力</span>' : m.kind === 'radio' ? '<span class="tag r">🎙️ 無線</span>' : '') + (m.pend ? '送信中…' : hm(m.t)) +
+        (m.kind !== 'radio' ? '<button class="say" data-say="' + esc(m.id) + '" title="読み上げる">🔊</button>' : '') + (mine && !m.pend ? (SEEN[m.to] >= m.t ? '<span class="rd ok">既読</span>' : '<span class="rd no">未読</span>') : '') + (mine && m.st === 'heard' ? '・読み上げた' : mine && m.st === 'later' ? '・あとで' : '') + '</span></div>';
     });
     $('log').innerHTML = h; if (atEnd || first) { $('log').scrollTop = $('log').scrollHeight; }
   }
@@ -151,12 +158,14 @@
       .replace(/(\d+)\s*[\/／]\s*(\d+)/g, '$1から$2').replace(/[・｜|]/g, '、').replace(/[（(]/g, '、').replace(/[）)]/g, '、')
       .replace(/\n+/g, '。').replace(/[ 　]+/g, ' ');
   }
-  function rvSpeak(text) {
+  function rvSpeak(text, cb) {
+    var done = false, tmo = 0, fin = function (r) { if (done) { return; } done = true; clearTimeout(tmo); if (cb) { cb(r); } };
+    if (cb) { tmo = setTimeout(function () { fin(speechSynthesis.speaking ? 'start' : 'timeout'); }, 4000); }
     try {
       try { speechSynthesis.resume(); } catch (e) {}
       var parts = rvText(text).replace(/([。！？!?])/g, '$1\n').split('\n').filter(function (x) { return x.trim(); }), v = rvPick();
-      parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p); u.lang = 'ja-JP'; if (v) { u.voice = v; } u.rate = +rvLs('nykRadioRate') || 1.0; u.pitch = 1.0; u.volume = 1; speechSynthesis.speak(u); });
-    } catch (e) {}
+      parts.forEach(function (p, i) { var u = new SpeechSynthesisUtterance(p); u.lang = 'ja-JP'; if (v) { u.voice = v; } u.rate = +rvLs('nykRadioRate') || 1.0; u.pitch = 1.0; u.volume = 1; if (i === 0) { u.onstart = function () { fin('start'); }; u.onerror = function (e) { fin('error:' + (e && e.error)); }; } speechSynthesis.speak(u); });
+    } catch (e) { fin('error:' + e.message); }
   }
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { rvList(); if (window.rvChanged) { window.rvChanged(); } }; } catch (e) {}
   // ピンポンパンポン（上がる4つの音）。鳴り終わるまでの時間（ミリ秒）を返す
@@ -165,8 +174,8 @@
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.9); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.95); if (i === 3 && done) { o.onended = done; } });
     return 2200; } catch (e) { return 0; } }
   var RV_PLACE = { pc: '事務所', tab: '作業場' };
-  function rvAnnounce(ac, list) { if (!list.length) { return; } var said = false;
-    var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); };
+  function rvAnnounce(ac, list, cb) { if (!list.length) { return; } var said = false;
+    var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。'), cb); };
     go(); }   // ピンポンパンポンはなし（2026-12-05 ユーザー希望）
   // ---- 着信音・録音の再生（<audio>。iPad でもさわらずに鳴らせるよう、最初にさわった時に準備）----
   var RV_AU = { ring: null, play: null, ok: false };
@@ -186,7 +195,8 @@
       [RV_AU.ring, RV_AU.play].forEach(function (el) { var p = el.play(); var st = function () { try { el.pause(); el.currentTime = 0; } catch (e) {} }; if (p && p.then) { p.then(function () { setTimeout(st, 60); }).catch(function () {}); } else { setTimeout(st, 60); } });
     } catch (e) {}
   }
-  function rvRingStart(fallback) { var r = RV_AU.ring; if (!r) { fallback(); return; } try { r.currentTime = 0; var p = r.play(); if (p && p.catch) { p.catch(function () { fallback(); }); } } catch (e) { fallback(); } }
+  function rvRingStart(fallback, cb) { var r = RV_AU.ring, ng = function (x) { fallback(); if (cb) { cb('ng:' + x); } }; if (!r) { ng('noaudio'); return; }
+    try { r.currentTime = 0; var p = r.play(); if (p && p.then) { p.then(function () { if (cb) { cb('ok'); } }).catch(function (e) { ng(e && e.name); }); } else if (cb) { cb('ok'); } } catch (e) { ng(e.name); } }
   function rvRingStop() { try { if (RV_AU.ring) { RV_AU.ring.pause(); RV_AU.ring.currentTime = 0; } } catch (e) {} }
   function rvPlayUrl(url) { try { if (RV_AU.play) { RV_AU.play.loop = false; RV_AU.play.src = url; return RV_AU.play.play().catch(function () {}); } new Audio(url).play().catch(function () {}); } catch (e) {} }
   function speak(text){ rvSpeak(text); }
@@ -246,16 +256,20 @@
       busy = false; $('net').style.display = 'none';
       if (r.all) { var pend = LIST.filter(function(m){ return m.pend; }); LIST = r.list.concat(pend); }
       if (r.last) { LAST = r.last; }
+      if (r.seen) { SEEN = r.seen; if (SEEN0 < 0) { SEEN0 = +SEEN[me] || 0; } }
       if (r.all) {
         LIST.forEach(function(m){ if (!first && !seen[m.id] && m.to === me) { flash('📣 ' + DEV[m.from] + 'から連絡'); } });
         if (first) { LIST.forEach(function(m){ if (Date.now() - m.t >= 30 * 60000 || m.to !== me) { seen[m.id] = { rung: 1 }; } }); }
-        draw(); first = false; check();
+        draw(); first = false; check(); markSeen();
         LIST.forEach(function(m){ if (!seen[m.id]) { seen[m.id] = seen[m.id] || {}; } });
       }
       pollTm = setTimeout(poll, document.hidden ? 15000 : 3000);
     }).catch(function(e){ busy = false; if (e.message === 'NET') { $('net').style.display = 'block'; } pollTm = setTimeout(poll, 6000); });
   }
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { poll(); } });
+  // チャットの画面を見ている時：自分あての連絡を「見た」にする（印は開いている間は残す）
+  function markSeen(){ if (document.hidden || !me) { return; } var mx = 0; LIST.forEach(function(m){ if (m.to === me && !m.pend && m.t > mx) { mx = m.t; } });
+    if (mx > (+SEEN[me] || 0) && mx > seenSent) { seenSent = mx; call('radioSeen', DID, mx).then(function(s){ if (s) { SEEN = s; } }).catch(function(){ seenSent = 0; }); } }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { poll(); markSeen(); } });
 
   function post(m){
     m.pend = 1; m.id = 'p' + Date.now(); m.from = me; m.to = to; m.t = Date.now(); LIST.push(m); first = false; draw(); $('log').scrollTop = $('log').scrollHeight;
