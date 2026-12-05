@@ -166,8 +166,7 @@
   var RV_PLACE = { pc: '事務所', tab: '作業場' };
   function rvAnnounce(ac, list) { if (!list.length) { return; } var said = false;
     var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); };
-    var w = rvChime(ac, function () { setTimeout(go, 300); });   // 最後の音が鳴り終わってから読む
-    setTimeout(go, w ? w + 1500 : 0); }
+    go(); }   // ピンポンパンポンはなし（2026-12-05 ユーザー希望）
   function speak(text){ rvSpeak(text); }
   // 声の設定
   function drawVoice(){ var vs = rvList(), want = ls('nykRadioVoice') || '', auto = rvPick();

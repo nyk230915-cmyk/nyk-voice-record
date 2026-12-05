@@ -2653,8 +2653,7 @@
   var RV_PLACE = { pc: '事務所', tab: '作業場' };
   function rvAnnounce(ac, list) { if (!list.length) { return; } var said = false;
     var go = function () { if (said) { return; } said = true; rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); };
-    var w = rvChime(ac, function () { setTimeout(go, 300); });   // 最後の音が鳴り終わってから読む
-    setTimeout(go, w ? w + 1500 : 0); }
+    go(); }   // ピンポンパンポンはなし（2026-12-05 ユーザー希望）
   var RDN = { pc: '事務所のパソコン', tab: '作業場のタブレット' }, rdQ = [], rdSeen = {}, rdLast = 0, rdFirst = true, rdTm = null, rdRingTm = null, rdAuto = null, rdBusyP = false;
   function rdTone(t0, f1, f2, d) { var o1 = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(); o1.frequency.value = f1; o2.frequency.value = f2;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.setValueAtTime(0.3, t0 + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
