@@ -152,7 +152,7 @@
   }
   function rvSpeak(text) {
     try {
-      speechSynthesis.cancel();
+      try { speechSynthesis.resume(); } catch (e) {}
       var parts = rvText(text).replace(/([。！？!?])/g, '$1\n').split('\n').filter(function (x) { return x.trim(); }), v = rvPick();
       parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p); u.lang = 'ja-JP'; if (v) { u.voice = v; } u.rate = +rvLs('nykRadioRate') || 1.0; u.pitch = 1.0; u.volume = 1; speechSynthesis.speak(u); });
     } catch (e) {}
@@ -201,7 +201,7 @@
   }
   $('ringOk').onclick = function(){ ringAnswer(true); }; $('ringNg').onclick = function(){ ringAnswer(false); };
   function unlock(){ if (unlocked || !me || !KEY) { return; } unlocked = true;
-    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    try { var u = new SpeechSynthesisUtterance('、'); u.lang = 'ja-JP'; u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
     drawWait(); check(); }
   document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
@@ -211,7 +211,10 @@
   function check(){
     if (!waitOn || !unlocked) { return; }
     LIST.forEach(function(m){ if (m.to !== me || m.st || ringQ.some(function(x){ return x.id === m.id; })) { return; }
-      if (!seen[m.id] || (Date.now() - m.t < 30 * 60000)) { if (!seen[m.id] || !seen[m.id].rung) { seen[m.id] = { rung: 1 }; ringStart(m); } } });
+      if (!seen[m.id] || (Date.now() - m.t < 30 * 60000)) { if (!seen[m.id] || !seen[m.id].rung) { seen[m.id] = { rung: 1 };
+        if (m.kind === 'radio') { ringStart(m); }   // 無線（録音）は着信の画面
+        else { m.st = 'heard'; call('radioMark', DID, m.id, 'heard').catch(function(){}); rvAnnounce(AC, [m]); flash('📣 ' + DEV[m.from] + 'から連絡'); draw(); }   // 文字の連絡はすぐ読み上げ
+      } } });
   }
   function poll(){
     clearTimeout(pollTm); if (!KEY || !me) { return; }

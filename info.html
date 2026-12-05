@@ -2639,7 +2639,7 @@
   }
   function rvSpeak(text) {
     try {
-      speechSynthesis.cancel();
+      try { speechSynthesis.resume(); } catch (e) {}
       var parts = rvText(text).replace(/([。！？!?])/g, '$1\n').split('\n').filter(function (x) { return x.trim(); }), v = rvPick();
       parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p); u.lang = 'ja-JP'; if (v) { u.voice = v; } u.rate = +rvLs('nykRadioRate') || 1.0; u.pitch = 1.0; u.volume = 1; speechSynthesis.speak(u); });
     } catch (e) {}
@@ -2666,26 +2666,36 @@
     if ($('rdring').hidden) { $('rdring').hidden = false; rdRingOnce(); rdRingTm = setInterval(rdRingOnce, 2600); if (rdUnlocked) { rdAuto = setTimeout(function () { rdAnswer(true); }, 15000); } else { rdNtN = 0; rdNotify(); } }
     rdTip();
   }
-  var rdUnlocked = false;
-  function rdTip() { $('rdtip').hidden = rdUnlocked || !store.get('nykRadioSlot') || !S.key || !S.name; $('rdrTch').hidden = rdUnlocked; }
+  var rdUnlocked = false, rdSay = [];
+  // 文字の連絡：着信の画面は出さずにすぐ読み上げ。さわる前（ブラウザが声を止めている間）は通知と案内を出し、さわった時に読む
+  function rdSayFlush() {
+    if (!rdSay.length) { return; }
+    if (!rdUnlocked) { rdTip(); if (!rdNtTm) { rdNtN = 0; rdNotify(); } return; }
+    var l = rdSay; rdSay = []; rdNotifyClose(); rdTip();
+    l.forEach(function (m) { rdApi('radioMark', [store.get('nykRadioDevId'), m.id, 'heard']).catch(function () {}); });
+    rvAnnounce(AC, l); toast('📣 ' + (RDN[l[0].from] || '') + 'から連絡：' + l.map(function (m) { return m.text; }).join(' ／ '));
+  }
+  function rdTip() { $('rdtip').hidden = rdUnlocked || !store.get('nykRadioSlot') || !S.key || !S.name; $('rdrTch').hidden = rdUnlocked;
+    $('rdtip').innerHTML = rdSay.length ? '📣 連絡が届いています（' + rdSay.length + '件）<small>👆 画面をさわると読み上げます</small>' : '👆 画面を1回さわってください<small>📣 現場連絡が届いた時に自動で読み上げるようにします（開くたびに1回）</small>'; }
   function rdUnlock(ev) {
     if (rdUnlocked) { return; } rdUnlocked = true;
-    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    try { var u = new SpeechSynthesisUtterance('、'); u.lang = 'ja-JP'; u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
     audioUnlock(); rdTip();
     var bt = ev && ev.target && ev.target.closest && ev.target.closest('#rdring button');
+    rdSayFlush();   // さわる前に届いていた文字の連絡を読む（さわった時に読むと iPad でも声が出る）
     if (!$('rdring').hidden && !bt) { rdAnswer(true); }   // さわる前に届いていた連絡：押したらすぐ読み上げ（ボタンを押した時はそのボタンの動き）
   }
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, rdUnlock, true); });
   var rdNtTm = null, rdNtN = 0;
   function rdNotify() {
-    clearTimeout(rdNtTm); if (rdUnlocked || $('rdring').hidden || rdNtN >= 5 || !('Notification' in window) || Notification.permission !== 'granted') { return; }
-    var m = rdQ[0]; if (!m) { return; } rdNtN++;
+    clearTimeout(rdNtTm); rdNtTm = null; if (rdUnlocked || !(rdQ[0] || rdSay[0]) || rdNtN >= 5 || !('Notification' in window) || Notification.permission !== 'granted') { return; }
+    var m = rdQ[0] || rdSay[0]; if (!m) { return; } rdNtN++;
     var t = '📣 ' + (RDN[m.from] || '') + 'から' + (m.kind === 'radio' ? '無線' : '連絡'), o = { body: m.kind === 'radio' ? '🎙️ ' + (m.sec || 0) + '秒' : m.text, tag: 'nyk-radio', renotify: true, requireInteraction: true, data: { url: 'info.html' }, icon: 'icon-192.png' };
     var p = ('serviceWorker' in navigator && window.NYK_API) ? navigator.serviceWorker.getRegistration().then(function (r) { if (r) { return r.showNotification(t, o); } throw 0; }) : Promise.reject(0);
     p.catch(function () { try { new Notification(t, o); } catch (e) {} });
     rdNtTm = setTimeout(rdNotify, 12000);
   }
-  function rdNotifyClose() { clearTimeout(rdNtTm); rdNtN = 0; try { if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistration().then(function (r) { if (r) { r.getNotifications({ tag: 'nyk-radio' }).then(function (ns) { ns.forEach(function (n) { n.close(); }); }); } }); } } catch (e) {} }
+  function rdNotifyClose() { clearTimeout(rdNtTm); rdNtTm = null; rdNtN = 0; try { if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistration().then(function (r) { if (r) { r.getNotifications({ tag: 'nyk-radio' }).then(function (ns) { ns.forEach(function (n) { n.close(); }); }); } }); } } catch (e) {} }
   function rdStop() { rdNotifyClose(); clearInterval(rdRingTm); clearTimeout(rdAuto); rdRingTm = null; $('rdring').hidden = true; }
   function rdPlay(m) { rdApi('radioAudio', [store.get('nykRadioDevId'), m.id]).then(function (a) { if (a) { new Audio(a).play().catch(function () {}); } }).catch(function () {}); }
   function rdAnswer(ok) {
@@ -2705,9 +2715,9 @@
           if (rdSeen[m.id]) { return; } rdSeen[m.id] = 1;
           if (m.to !== slot || m.st) { return; }
           if (rdFirst && Date.now() - m.t >= 30 * 60000) { return; }   // 開いた時は直近30分の分だけ
-          rdQ.push(m);
+          if (m.kind === 'radio') { rdQ.push(m); } else { rdSay.push(m); }
         });
-        rdFirst = false; rdShow();
+        rdFirst = false; rdSayFlush(); rdShow();
       }
       rdTm = setTimeout(rdPoll, document.hidden ? 15000 : 4000);
     }).catch(function (e) { rdBusyP = false; if (/UNREG/.test(e.message)) { store.del('nykRadioSlot'); render(); } rdTm = setTimeout(rdPoll, 10000); });
