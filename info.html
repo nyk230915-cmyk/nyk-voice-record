@@ -2640,6 +2640,14 @@
     } catch (e) {}
   }
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { rvList(); if (window.rvChanged) { window.rvChanged(); } }; } catch (e) {}
+  // ピンポンパンポン（上がる4つの音）。鳴り終わるまでの時間（ミリ秒）を返す
+  function rvChime(ac) { try { if (!ac) { return 0; } if (ac.state === 'suspended') { ac.resume(); } var t0 = ac.currentTime + 0.05;
+    [698, 880, 1047, 1397].forEach(function (f, i) { var o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.42; o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.9); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.95); });
+    return 2200; } catch (e) { return 0; } }
+  var RV_PLACE = { pc: '事務所', tab: '作業場' };
+  function rvAnnounce(ac, list) { if (!list.length) { return; } var w = rvChime(ac);
+    setTimeout(function () { rvSpeak(list.map(function (m) { return (RV_PLACE[m.from] || '') + 'から連絡です。' + m.text; }).join('。')); }, w); }
   var RDN = { pc: '事務所のパソコン', tab: '作業場のタブレット' }, rdQ = [], rdSeen = {}, rdLast = 0, rdFirst = true, rdTm = null, rdRingTm = null, rdAuto = null, rdBusyP = false;
   function rdTone(t0, f1, f2, d) { var o1 = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(); o1.frequency.value = f1; o2.frequency.value = f2;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.setValueAtTime(0.3, t0 + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
@@ -2656,7 +2664,8 @@
   function rdAnswer(ok) {
     var qq = rdQ; rdQ = []; rdStop();
     qq.forEach(function (m, i) { rdApi('radioMark', [store.get('nykRadioDevId'), m.id, ok ? 'heard' : 'later']).catch(function () {});
-      if (ok) { setTimeout(function () { if (m.kind === 'radio') { rdPlay(m); } else { rvSpeak((RDN[m.from] || '') + 'から。' + m.text); } }, i * 300); } });
+      if (ok && m.kind === 'radio') { setTimeout(function () { rdPlay(m); }, i * 300); } });
+    if (ok) { rvAnnounce(AC, qq.filter(function (m) { return m.kind !== 'radio'; })); }
   }
   function rdPoll() {
     clearTimeout(rdTm); var slot = store.get('nykRadioSlot'), did = store.get('nykRadioDevId');
