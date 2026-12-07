@@ -2052,7 +2052,7 @@
         sec('🥩', '注文タブの見方（注文数・製造・配送）', ul(['<b>🥩 注文数</b>：肉の種類ごとの数。「▼ 品目」で品目ごとの数が開きます', '<b>🏭 製造</b>：作る品目を規格ごとに（チョップ・カット・挽肉などで絞り込み）。種類分けと順番は一番下の「⚙️ 製造の設定」', '<b>🚚 配送</b>：納品先ごとの個口数とkg。数のある欄を押すと中身が出ます。オレンジの「納品日」は、納品日なのにまだ注文がない日', 'パソコンの「天柳事業所 管理」のエクセルから自動で読み込みます（新しい注文は1分ほどで入ります）']), { man: ['ord'] }) +
         sec('🎙️', '集計の付け方（完了・目方・全て完了）', ul(['「🎙️ 集計」で納品日を選ぶ（「明日」「2日分」か、日付を選ぶ）', '終わった行の「<b>完了</b>」を押す。黄色の欄は目方（kg）を入れる', '最後に「<b>✅ 全て完了</b>」。漏れがあると番号と赤い枠で教えてくれます。漏れが無ければエクセルに入り、ホームの作業にもチェックが付きます', '「🎤 音声で集計する」で、声でも付けられます（話し方は集計の一番下の「設定・使い方」）', '18時を過ぎても目方がエクセルに入っていないと、ホームに「天柳事業所 目方未入力」が出ます']), { man: ['ordt'] })) +
       grp('rec', '📋', '記録（鶏もも解凍記録）', '毎日の解凍の条件と朝の肉の状態',
-        sec('🧊', '鶏もも解凍記録の入れ方', ul(['右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。第1・第2作業場とパック数は、明日の行に出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '第1作業場と第2作業場の<b>解凍数の合計が、今日の作業の「解凍」の数と違うと入力完了できません</b>（違う数が出ます。解凍数を直してから押してください）', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
+        sec('🧊', '鶏もも解凍記録の入れ方', ul(['右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。第1・第2作業場とパック数は、明日の行に出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '第1作業場と第2作業場の<b>解凍数の合計が、今日の作業の「解凍」の数と違うと入力完了できません</b>（違う数が出ます。解凍数を直してから押してください）。表の行から直すときも、前日の作業の「解凍」の数と違うと保存できません', '表の行から直して保存しても、その日の「必須」（今日の解凍数・解凍終了時間など）が空のままだと<b>未完了</b>のままです（表の日付の横に「未完了」）。「続きを入れる」から残りを入れて「入力完了」を押してください', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
         sec('📊', '表の見方・エクセル', ul(['行の日付＝カットした日。朝の肉の状態・カット時芯温・備考・外気温はその日の内容、<b>前日解凍終了時間・第1／第2作業場（解凍数・解凍条件）・パック数は前の日に入れた解凍の内容</b>です（前の日の記録で直します）', '外気温は「前日解凍終了時間」から10:00まで1時間ごと（赤＝その日の最高・青＝最低）。気象庁（アメダス）の実際の温度で、まだの時間は薄い字の予想', '第1・第2作業場の<b style="color:#d0311f">赤い字</b>は、解凍の条件（換気扇〜暖房風向き）が前の日から変わったところ（エクセルも同じ）', '積算温度＝外気温の合計、平均温度＝外気温の平均、解凍時間＝前日解凍終了時間〜10:00', '‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（表と同じ並び・パソコンの電源が入っている時）']))) +
       grp('cal', '🗓', 'カレンダー・議事録・検索', '予定と過去のミーティングを見る',
         sec('📝', '議事録・カレンダーの見方', ul(['上の日付の帯を<b>横にスクロール</b>して、見たい日を押す（🗣＝ミーティングがあった日）', '下の「‹ ○○の議事録」で前後のミーティングへ', '<b>カレンダー</b>は灰色の7日分を押すと「今日から7日間」、それより前や先の日を押すと、その日の情報だけが出ます', '新しい議事録が入ると、議事録タブに <b style="color:#e0342a">●</b> が付きます'])) +
@@ -2240,6 +2240,11 @@
   // 第1・第2作業場とパック数は、前の日の夕方にする解凍の準備。入れるのはその日の記録だが、表・エクセルでは翌日の行に出す（2026-12-02）
   function ktPrevF(f) { return !!f.g || f.k === 'pack'; }
   function ktDone(r) { return !!r && !r.draft && !KT_F.every(function (f) { return f.k === 'prevEnd' || f.k === 'temps' || ktEmpty(f, r); }); }
+  // 「必須」が全部入っている（＝入力完了）。表の行から直しただけの日（朝の肉の状態だけ入って、今日の解凍数などが空）は未完了のまま（2026-12-07）
+  //  必須の「前日解凍終了時間」は、入力の窓では「今日の解凍終了時間」（記録の end）
+  function ktFull(r) { return ktDone(r) && KT_F.every(function (f) { if (!ktConf(f.k).req || f.t === 'temps') { return true; } return f.k === 'prevEnd' ? String(r.end || '').trim() !== '' : !ktEmpty(f, r); }); }
+  function ktPart(r) { return ktDone(r) && !ktFull(r); }
+  function ktLate(d, r) { return d >= '2026-12-01' && ktPart(r); }   // 表で「未完了」と出す日（解凍終了時間の欄ができる前の11月までは出さない）
   // 記録の画面を開いている間は1分ごとに読み直す（ほかの人の「記録中」や入力完了を出すため。入力の窓を開いている間は読まない）
   setInterval(function () {
     if (S.screen !== 'rec' || S.ktEdit || document.hidden || !S.kt || S.ktLoading) { return; }
@@ -2265,7 +2270,7 @@
   function ktDays(m) { var y = +m.slice(0, 4), mo = +m.slice(5, 7), n = new Date(y, mo, 0).getDate(), out = []; for (var d = 1; d <= n; d++) { out.push(m + '-' + pad(d)); } return out; }
   function recHtml() {
     var m = S.ktMonth, kt = S.kt && S.kt.month === m ? S.kt : null, recs = kt ? kt.recs : {}, t = today();
-    var y = +m.slice(0, 4), mo = +m.slice(5, 7), cnt = Object.keys(recs).filter(function (d) { return ktDone(recs[d]); }).length;
+    var y = +m.slice(0, 4), mo = +m.slice(5, 7), cnt = Object.keys(recs).filter(function (d) { return ktDone(recs[d]) && !ktLate(d, recs[d]); }).length;
     var prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
     var h = '<div class="hph"><div class="hpm">📋 記録</div><button type="button" class="hpx" data-rec="close">閉じる ✕</button></div>' +
       '<div class="rkd"><button type="button" class="on">🧊 鶏もも解凍記録</button></div>' +
@@ -2278,7 +2283,7 @@
     if (m === t.slice(0, 7)) {
       // 読み込み中は、ホームのデータ（今日の状態 S.data.kt）で先に出す。最新が届くまで押しても開かない（古い中身で上書きしないように）
       var tr = recs[t], ld = !S.ktFresh || !kt, sk = S.data && S.data.kt && S.data.kt.date === t ? S.data.kt : null;
-      var tst = ld && sk ? sk.st : tr && tr.draft ? 'draft' : ktDone(tr) ? 'done' : '', tby = ld && sk ? sk.by : tr ? tr.by || '' : '';
+      var tst = ld && sk ? sk.st : tr && (tr.draft || ktPart(tr)) ? 'draft' : ktFull(tr) ? 'done' : '', tby = ld && sk ? sk.by : tr ? tr.by || '' : '';
       var busy = tst === 'draft', wait = ld ? '<small class="kld">確認中…</small>' : '';
       h += '<button type="button" class="btn rtd' + (busy ? ' kbusy' : '') + (ld ? ' kwait' : '') + '" data-ktd="' + t + '">' + (busy ? '✎ ' + esc(tby) + 'さんが記録中' + (wait || '<small>続きを入れる ›</small>') : tst === 'done' ? '✎ 今日（' + md(t) + '）の記録を直す' + wait : '＋ 記録を始める' + (wait || '<small>（今日 ' + md(t) + '）</small>')) + '</button>';
     }
@@ -2304,7 +2309,7 @@
       var r0 = recs[d], r = ktDone(r0) ? r0 : null, wd = wday(d), fut = d > t;
       var pd0 = addDays(d, -1), rp0 = pd0.slice(0, 7) === m ? recs[pd0] : kt.prevRec, rp = ktDone(rp0) ? rp0 : null;
       var chg = {}; if (rp) { if (lastC) { condF.forEach(function (f) { var c = String(ktGetV(rp, f.k) || ''); if (c !== '' && c !== lastC[f.k]) { chg[f.k] = 1; } }); } lastC = {}; condF.forEach(function (f) { lastC[f.k] = String(ktGetV(rp, f.k) || ''); }); }
-      h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日' + (r0 && r0.draft ? '<small class="kdr">記録中</small>' : '') + '</th><td>' + WD[wd] + '</td>' +
+      h += '<tr class="' + (d === t ? 'ktoday ' : '') + (r && !ktLate(d, r0) ? 'khas ' : '') + (fut ? 'kfut ' : '') + (wd === 0 ? 'ksun' : wd === 6 ? 'ksat' : '') + '"' + (fut ? '' : ' data-ktd="' + d + '"') + '><th class="kd">' + (+d.slice(8)) + '日' + (r0 && r0.draft ? '<small class="kdr">記録中</small>' : ktLate(d, r0) ? '<small class="kdr">未完了</small>' : '') + '</th><td>' + WD[wd] + '</td>' +
         KT_F.map(function (f) {
           if (f.k === 'temps') {
             var tm = {}, tp = {}, sum = 0, cnt = 0, mx = -999, mn = 999; ((r0 && r0.temps) || []).forEach(function (x) { var hh = parseInt(x[0], 10), v = parseFloat(x[1]); if (!isNaN(hh) && !isNaN(v)) { tm[hh] = v; if (x[2] === 'p') { tp[hh] = 1; } sum += v; cnt++; mx = Math.max(mx, v); mn = Math.min(mn, v); } });
@@ -2421,7 +2426,7 @@
     // 自動入力：まだ入れていない日と、記録中（途中保存）の日の空いている「自動」の項目に、設定の内容を入れる
     //  固定の内容が空の「自動」の項目（第1・第2作業場・パック数）は、前の日（いちばん近い入力完了の日）の記録と同じ内容を入れる（2026-12-02）
     var prv = null; Object.keys(recs).sort().forEach(function (x) { if (x < d && ktDone(recs[x])) { prv = recs[x]; } }); if (!prv && S.kt.prevRec) { prv = S.kt.prevRec; }
-    if (bare || (r && r.draft)) { KT_F.forEach(function (f) { var c = ktConf(f.k); if (!c.auto || f.t === 'temps' || f.k === 'prevEnd' || !(bare || ktEmpty(f, v))) { return; } var av = c.fix != null && c.fix !== '' ? c.fix : prv && ktPrevF(f) ? ktGetV(prv, f.k) : ''; if (av !== '') { ktSetV(v, f.k, av); autos[f.k] = 1; } }); }
+    if (bare || (r && (r.draft || ktPart(r)))) { KT_F.forEach(function (f) { var c = ktConf(f.k); if (!c.auto || f.t === 'temps' || f.k === 'prevEnd' || !(bare || ktEmpty(f, v))) { return; } var av = c.fix != null && c.fix !== '' ? c.fix : prv && ktPrevF(f) ? ktGetV(prv, f.k) : ''; if (av !== '') { ktSetV(v, f.k, av); autos[f.k] = 1; } }); }
     // 今日の解凍終了時間＝翌日の記録の前日解凍終了時間（月末なら翌月1日の分をサーバーから）
     //  （翌日の前日解凍終了時間に入るのは入力完了したときだけ。記録中は今日の記録の end に持っておく）
     var nd = addDays(d, 1), end = (r && r.end) || (nd.slice(0, 7) === d.slice(0, 7) ? ktGetV(recs[nd] || {}, 'prevEnd') : ((S.kt && S.kt.nextEnd) || ''));
@@ -2486,7 +2491,7 @@
         // ホームの「今日の作業」の記録の行も、すぐ合わせる（記録中の名前・入力完了のチェック。サーバーにも付いている）
         var rr = r && r.recs && r.recs[e.d];
         if (S.data && e.d === today()) {
-          S.data.kt = { date: e.d, st: ktDone(rr) ? 'done' : rr && rr.draft ? 'draft' : '', by: rr ? (rr.by || S.name) : '' };
+          S.data.kt = { date: e.d, st: ktFull(rr) ? 'done' : rr && (rr.draft || ktPart(rr)) ? 'draft' : '', by: rr ? (rr.by || S.name) : '' };
           if (S.data.kt.st === 'done') { var ck = checkKey(e.d, 'rec', REC_ITEMS[0]); if (!S.data.checks[ck]) { var n = new Date(); S.data.checks[ck] = { t: (n.getMonth() + 1) + '/' + n.getDate() + ' ' + pad(n.getHours()) + ':' + pad(n.getMinutes()), n: S.name }; } }
         }
         return r;
@@ -2557,6 +2562,12 @@
   function ktRowSave(e) {
     var miss = KT_F.filter(function (f) { return ktConf(f.k).req && !ktPrevF(f) && f.t !== 'temps' && ktEmpty(f, e.v); });
     if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
+    // 表の行の第1・第2作業場の解凍数は前の日の分 → 前の日の作業の「解凍」の数と合わないと保存できない（2026-12-07）
+    var wtp = ktWorkThaw(e.rpd);
+    if (wtp !== null) {
+      var p1 = parseFloat(ktGetV(e.v, 'w1.n')) || 0, p2 = parseFloat(ktGetV(e.v, 'w2.n')) || 0, ptot = Math.round((p1 + p2) * 100) / 100;
+      if (Math.abs(ptot - wtp) > 0.001) { e.tried = true; ktDraw('⚠ 解凍数が前日（' + md(e.rpd) + '）の作業と違います：第1作業場 ' + p1 + 'c/s＋第2作業場 ' + p2 + 'c/s＝' + ptot + 'c/s ／ 作業の解凍 ' + wtp + 'c/s。解凍数を直してから「保存」を押してください'); toast('解凍数が作業の数と違うので、保存できません', true); return; }
+    }
     var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
     var M = e.v, pe = String(M.prevEnd || '');
     ['w1', 'w2'].forEach(function (g) { if (!String(ktGetV(M, g + '.ht')).trim()) { ktSetV(M, g + '.timer', ''); } });
