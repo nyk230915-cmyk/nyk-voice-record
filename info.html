@@ -2843,7 +2843,7 @@
     if (!r) { return h + '<div class="rdn">読み込み中…</div></div>'; }
     if (r.err) { return h + '<div class="rdn">連絡のサーバーにつながりませんでした</div></div>'; }
     if (r.mine) {
-      return h + '<div class="rdme">この端末は「' + esc(r.slots[r.mine].name) + '」です</div><div class="rdn">右上の「📣 連絡」から開けます。登録を解除すると、ほかの端末でまたこの枠を選べるようになります。</div>' +
+      return h + '<div class="rdme">この端末は「' + esc(r.slots[r.mine].name) + '」です</div><div class="rdn">右上の「📣 連絡」から開けます。' + (r.mine === "tab" ? '今日のミーティングの議事録が更新されると、この画面を開いている間「今日のミーティングを更新しました」と読み上げます。' : '') + '登録を解除すると、ほかの端末でまたこの枠を選べるようになります。</div>' +
         '<button type="button" class="rdbtn" data-rd="test">🔊 音のテスト（押して3秒後に着信音と読み上げ）</button><div class="rdn" id="rdTestR"></div>' +
         '<button type="button" class="rdbtn un" data-rd="unreg">登録を解除する</button></div>';
     }
@@ -3202,7 +3202,7 @@
   // ============================================================
   function load() {
     return api('getData', [S.key]).then(function (d) {
-      var first = !S.data;
+      var first = !S.data, mtOld = first ? null : (S.data.minutes || {})[today()];
       S.data = d; mnDraw(); ckApplyPend(S.data.checks); S.cal = parseCal(d.text); S.cal.orders = ordSort(S.cal.orders);
       if (first) {
         var t = today();
@@ -3217,6 +3217,8 @@
       if (S.tab !== 'search' || first) { render(); }
       // 通知（鶏もも解凍記録が未完了）から開いたときは、記録のページへ
       if (first && /[?&]go=rec\b/.test(location.search) && S.name) { recOpen(); try { history.replaceState(null, '', location.pathname); } catch (x) {} }
+      // 作業場のタブレットだけ：今日の議事録が更新されたら声で知らせる（2026-12-07）
+      if (!first && store.get("nykRadioSlot") === "tab") { var mtNew = (d.minutes || {})[today()]; if (mtNew && String(mtNew).trim() && mtNew !== mtOld) { rvWarm(function () { rvSpeak("今日のミーティングを更新しました"); }); } }
       checkUpd(!first);
     }).catch(onErr);
   }
