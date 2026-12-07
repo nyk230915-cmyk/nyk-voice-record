@@ -575,6 +575,7 @@
   .rtd.kwait { opacity: .85; }
   .rtd .kld { font-weight: 700; }
   .ktb .kd .kdr { display: block; font-size: 9.5px; font-weight: 800; color: #c76a10; }
+  .kinf { font-size: 12.5px; color: #1d4f8a; background: #eaf2fc; border: 1px solid #c9dcf3; border-radius: 8px; padding: 8px 10px; margin: 6px 0 10px; line-height: 1.6; }
   .ksv { font-size: 12px; color: var(--muted, #667); background: #f3f6f9; border-radius: 8px; padding: 7px 10px; margin: 8px 0; line-height: 1.5; }
   .kan { font-size: 12px; color: #1f5f9e; background: #eaf3fc; border-radius: 8px; padding: 7px 10px; margin: 0 0 8px; line-height: 1.5; }
   .kan .ba { margin-right: 4px; }
@@ -2192,6 +2193,8 @@
   function ktSetV(v, k, val) { var p = k.split('.'); if (p.length === 2) { v[p[0]] = v[p[0]] || {}; v[p[0]][p[1]] = val; } else { v[k] = val; } }
   function ktConf(k) { return ((S.ktConf && S.ktConf.f) || {})[k] || {}; }
   function ktEmpty(f, v) { var x = ktGetV(v, f.k); return f.t === 'temps' ? !(x && x.length) : String(x || '').trim() === ''; }
+  // 必須が空の時のお知らせの名前：入力の窓の欄の名前と同じにする（解凍終了時間は今日／前日の日付つき・2026-12-07）
+  function ktLabelE(f, e) { if (f.k === 'prevEnd') { return e.row ? '前日（' + md(e.rpd || addDays(e.d, -1)) + '）の解凍終了時間' : '今日（' + md(e.d) + '）の解凍終了時間'; } return ktLabel(f); }
   function ktLabel(f) { return (f.g ? KT_G[f.g] + ' ' : '') + f.l; }
   function ktShow(f, x) {
     if (x == null || x === '' || (f.t === 'temps' && !x.length)) { return ''; }
@@ -2462,6 +2465,7 @@
     var top = KT_F.filter(function (f) { return !f.g; });
     $('layer').innerHTML = '<div class="mask"><div class="kdw ktdlg"><div class="kgtt"><b>🧊 鶏もも解凍記録<small class="kgd">' + mdLong(d) + (e.row ? ' の行を直す' : e.edit ? ' の記録を直す' : '') + '</small></b><button type="button" class="x" data-kt="cancel" aria-label="閉じる">✕</button></div>' +
       '<div class="klg"><em class="bq">必須</em>入れないと保存できません' + (e.edit ? '　入力した内容を表示しています（自動入力はしません）' : '　<em class="ba">自動</em>設定の内容が入っています') + '</div>' +
+      '<div class="kinf">' + (e.row ? 'この行（' + md(d) + '）では、<b>' + md(d) + 'の記録</b>（朝の肉の状態・カット時芯温・備考）と、<b>前日（' + md(pd) + '）に入れた内容</b>（' + md(pd) + 'の解凍終了時間・第1／第2作業場の解凍数と解凍条件・パック数）を直せます。前日の分を直すと' + md(pd) + 'の記録も直ります' : '今日（' + md(d) + '）の解凍終了時間・第1／第2作業場の解凍数と解凍条件・パック数は、表では<b>明日（' + md(addDays(d, 1)) + '）の行</b>に出ます。あとで直すときは' + md(addDays(d, 1)) + 'の行を押してください') + '</div>' +
       top.slice(0, 3).map(row).join('') +
       ['w1', 'w2'].map(function (g) { return '<div class="kwg"><div class="kwt">' + KT_G[g] + '<small>' + (e.row ? '前日（' + md(pd) + '）に入れた解凍数と解凍条件' : '今日の解凍 → 明日（' + md(addDays(d, 1)) + '）の行に入ります') + '</small></div>' + KT_F.filter(function (f) { return f.g === g; }).map(row).join('') + '</div>'; }).join('') +
       top.slice(3).filter(function (f) { return f.t !== 'temps'; }).map(row).join('') +
@@ -2561,7 +2565,7 @@
   });
   function ktRowSave(e) {
     var miss = KT_F.filter(function (f) { return ktConf(f.k).req && !ktPrevF(f) && f.t !== 'temps' && ktEmpty(f, e.v); });
-    if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
+    if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(function (f) { return ktLabelE(f, e); }).join('、')); return; }
     // 表の行の第1・第2作業場の解凍数は前の日の分 → 前の日の作業の「解凍」の数と合わないと保存できない（2026-12-07）
     var wtp = ktWorkThaw(e.rpd);
     if (wtp !== null) {
@@ -2597,7 +2601,7 @@
     // タイマーは暖房を使ったときだけ：暖房設定温度が空の作業場はタイマーも空にする
     ['w1', 'w2'].forEach(function (g) { if (!String(ktGetV(e.v, g + '.ht')).trim()) { ktSetV(e.v, g + '.timer', ''); } });
     var miss = KT_F.filter(function (f) { return ktConf(f.k).req && (f.k === 'prevEnd' ? !e.end : ktEmpty(f, e.v)); });
-    if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(ktLabel).join('、')); return; }
+    if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(function (f) { return ktLabelE(f, e); }).join('、')); return; }
     var wt = ktWorkThaw(e.d);
     if (wt !== null) {
       var n1 = parseFloat(ktGetV(e.v, 'w1.n')) || 0, n2 = parseFloat(ktGetV(e.v, 'w2.n')) || 0, tot = Math.round((n1 + n2) * 100) / 100;
