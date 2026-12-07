@@ -416,6 +416,16 @@ body #plan .msec tr.sz th{white-space:nowrap;max-width:none;position:static}
 #plan .en-sub{display:block;font-size:11px;color:#66788a;font-weight:400}
 #plan .chipN{background:#2f6f4f;color:#fff;border-radius:10px;padding:0 6px} #plan .chipM{color:#b45309;border:1.5px dashed #e0a458;border-radius:8px;padding:0 5px}
 @media (max-width:420px){.row{gap:6px;padding:6px}.row .wcol{flex-basis:62px}.row .dbtn{flex-basis:54px;font-size:15px}.row .no{flex-basis:34px;font-size:18px}}
+#ywBox { position: fixed; inset: 0; background: rgba(20,30,40,.45); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+#ywBox .ywc { background: #fff; border-radius: 16px; border-top: 8px solid #c62828; padding: 20px 24px; width: min(560px, 92vw); box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+#ywBox .ywt { font-size: 22px; font-weight: 800; color: #c62828; }
+#ywBox .ywr { font-size: 16px; margin: 6px 0 10px; color: #333; }
+#ywBox .ywm { font-size: 18px; font-weight: 700; line-height: 1.6; background: #fdecea; border-radius: 10px; padding: 10px 14px; }
+#ywBox table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 16px; }
+#ywBox td { padding: 6px 4px; border-bottom: 1px solid #eee; }
+#ywBox td:first-child { color: #666; width: 40%; }
+#ywBox td.ng { color: #c62828; font-weight: 800; font-size: 20px; }
+#ywBox .ywok { width: 100%; font-size: 20px; font-weight: 800; padding: 14px; border: 0; border-radius: 12px; background: #24364b; color: #fff; }
 </style>
 </head>
 <body>
@@ -509,6 +519,7 @@ body #plan .msec tr.sz th{white-space:nowrap;max-width:none;position:static}
     <b>追加注文</b>：ファイルを読み込み直して、作業中の納品日に新しい行が増えると、お知らせと「新規注文を追加しました」の声が出ます。「確認しました」を押すと消えます。<br>
     「番」を付けて話すと、番号と目方を聞き違えにくくなります。<br>
     <b>目方が必要な行</b>：発注量が空、または単位がkg以外の行（黄色の欄）。<br>
+    <b>目方の確認</b>：単位が「枚」「個」で備考に「100g」のような1枚の重さがある行は、1枚の重さ×発注量（例 100g×10枚＝1kg）の115%以上の目方を入れると、記録せずに「歩留まりが15%を超えているので、もう一度数量を確認して目方を入れ直してください」と出ます（声で言ったときも同じ）。同じ注文が2行に分かれているときも、その行の発注量で計算します。<br>
     <b>データ</b>：パソコンの天柳事業所 管理のファイル（「CSVファイル(印刷)」の表）を5分ごとに自動で読み込みます。エクセルで保存した内容が入ります。つけた完了・目方は読み込み直しても消えません（中身が変わった行には ⚠ が出ます）。
   </div>
   <button class="sbtn" id="logoutBtn" style="margin-top:8px">合言葉を入れ直す</button>
@@ -909,11 +920,37 @@ function normW(s){
   var n = parseFloat(s); if (isNaN(n) || n <= 0 || n >= 1000) { return null; }
   return String(Math.round(n * 1000) / 1000);
 }
+// 歩留まりの確認：単位が枚・個で、備考に「100g」のような1枚の重さがある行は、
+//   1枚の重さ×発注量（例 100g×10枚＝1kg）の115%以上の目方は受け付けない（数量の数え間違い・入れ間違いを防ぐ）
+var YIELD_MAX = 1.15;
+function wOver(r, w){
+  if (!r || !w) { return null; }
+  var u = String(r.unit || '').trim(); if (u !== '枚' && u !== '個') { return null; }
+  var g = String(r.memo || '').normalize('NFKC').match(/(\d+(?:\.\d+)?)\s*(?:g|グラム)/i), q = parseFloat(String(r.qty || '').normalize('NFKC'));
+  if (!g || !(q > 0)) { return null; }
+  var exp = Math.round(+g[1] * q) / 1000, lim = Math.round(exp * YIELD_MAX * 1000) / 1000;
+  return +w >= lim - 1e-9 ? { g: +g[1], q: q, u: u, exp: exp, lim: lim } : null;
+}
+function wOverMsg(d, r, w, o){
+  var two = selDates().length > 1, old = $('ywBox'); if (old) { old.remove(); }
+  var bx = document.createElement('div'); bx.id = 'ywBox';
+  bx.innerHTML = '<div class="ywc"><div class="ywt">⚠ 目方の入力をキャンセルしました</div>' +
+    '<div class="ywr">' + (two ? (+d.slice(8)) + '日の' : '') + r.no + '番　' + esc(shortEn(r.en)) + '　' + esc(r.item) + '</div>' +
+    '<div class="ywm">歩留まりが15%を超えているので、<br>もう一度数量を確認して目方を入れ直してください。</div>' +
+    '<table><tr><td>注文の重さ</td><td>' + o.g + 'g × ' + o.q + o.u + ' ＝ <b>' + fmtW(o.exp) + '</b></td></tr>' +
+    '<tr><td>入れた目方</td><td class="ng">' + fmtW(w) + '</td></tr>' +
+    '<tr><td>入れられる目方</td><td>' + fmtW(o.lim) + ' 未満（115%未満）</td></tr></table>' +
+    '<button class="ywok">OK（入れ直す）</button></div>';
+  document.body.appendChild(bx);
+  bx.querySelector('.ywok').onclick = function(){ bx.remove(); var i = document.querySelector('input.w[data-d="' + d + '"][data-no="' + r.no + '"]'); if (i) { i.value = ''; i.focus(); } };
+  say(r.no + '番、目方' + w + 'キロは、歩留まりが15パーセントを超えています。数量を確認して、目方を入れ直してください');
+}
 function setW(d, no, raw){
   var w = normW(raw);
   if (w === null) { showRes('ng', '目方が正しくありません', esc(raw)); render(); return; }
+  var r = findRow(d, no), ov = wOver(r, w);
+  if (ov) { wOverMsg(d, r, w, ov); render(); return; }
   lastUndo = { d: d, no: no, before: markOf(d, no) || {} };
-  var r = findRow(d, no);
   if (r) { say(headOf(d, r) + (w ? '、目方' + w + 'キロ' : '、目方を消しました'), null, true); }
   mark(d, no, { w: w }).then(function(){ showUndo(d, no, (w ? no+'番 目方 '+w+'kg' : no+'番 目方を消しました'), 'w'); });
 }
@@ -2225,6 +2262,8 @@ function apply(d, p){
     if (needW(r) && !m.w) { pending = { d: d, no: p.no, done: true }; dn += '。目方が未入力です。目方を言ってください'; }
     say(dn); return;
   }
+  var ovv = p.w ? wOver(r, p.w) : null;
+  if (ovv) { flash(d, p.no); pending = { d: d, no: p.no, done: !!p.done }; wOverMsg(d, r, p.w, ovv); return; }
   var q = {}; if (p.w) { q.w = p.w; } if (p.done) { q.done = true; }
   lastUndo = { d: d, no: p.no, before: m };
   // ボタンと同じく、送る返事を待たずにすぐ読み上げる（送れなかった時だけ知らせる）
