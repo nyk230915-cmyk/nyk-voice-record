@@ -244,7 +244,7 @@ header h1{white-space:nowrap}
 body.planOn #plan{display:block}
 /* 製造 */
 #mfgSet{display:none} body.mfgOn #mfgSet,body.oxOn #mfgSet{display:block}
-#vtabs button[data-v=ox].on{color:#2f6f4f;box-shadow:0 -3px 0 #2f6f4f inset,0 1px 3px #0002}
+#vtabs button[data-v=thaw].on,#vtabs button[data-v=ox].on{color:#2f6f4f;box-shadow:0 -3px 0 #2f6f4f inset,0 1px 3px #0002}
 #plan .oxwho{display:block;font-size:11px;font-weight:400;color:#2f6f4f;margin-top:1px}
 #plan .oxsp{font-size:11px;font-weight:400;color:#66788a;margin-left:5px}
 #plan .oxcv{display:block;font-size:10.5px;color:#2563eb;font-weight:700}
@@ -253,6 +253,73 @@ body.planOn #plan{display:block}
 #plan .oxuse{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
 #plan .oxuse button{font:inherit;font-size:14px;font-weight:700;height:34px;padding:0 14px;border-radius:17px;border:2px solid #c6d3dc;background:#fff;color:#3c4f61}
 #plan .oxuse button.on{background:#2f6f4f;border-color:#2f6f4f;color:#fff}
+#plan .oxuse button[data-oxuse=thaw]{border-color:#9cc3e6;color:#1d5f99}
+#plan .oxuse button[data-oxuse=thaw].on{background:#1d5f99;border-color:#1d5f99;color:#fff}
+#plan .thchk{font-size:14px;display:flex;align-items:center;gap:6px}
+#plan table.thaw td,#plan table.thaw th{white-space:nowrap}
+#plan table.thaw tbody th.thk{font-weight:700;white-space:normal;min-width:13em;max-width:17em}
+#plan table.thaw .thx{white-space:normal;line-height:1.35;margin-top:2px}
+#plan .thby{display:inline-block;margin-left:6px;font-size:11px;font-weight:400;color:#5b6b7a;background:#eef2f6;border-radius:8px;padding:0 6px}
+#plan .thx{display:block;font-size:11px;font-weight:400;color:#8a5a00}
+#plan table.thaw tr.thz td,#plan table.thaw tr.thz th{color:#9aa7b3}
+#plan table.thaw td.thn{white-space:normal;min-width:10em;font-size:12px;color:#4a5a69;text-align:left}
+#plan table.thaw tr.thst th,#plan table.thaw tr.thst td{background:#eef5fb}
+#plan input.threal{width:4.5em;font:inherit;padding:4px 6px;border:1px solid #c6d3dc;border-radius:6px;text-align:right}
+#plan .thleft{margin:10px 2px;font-size:13px}
+#plan .thleft summary{cursor:pointer;color:#3c4f61;font-weight:700}
+#plan .thleft li{margin:2px 0}
+#mfgSet table.thset{border-collapse:collapse;font-size:13px}
+#mfgSet table.thset th,#mfgSet table.thset td{border-bottom:1px solid #e3e9ee;padding:4px;white-space:nowrap}
+#mfgSet table.thset input,#mfgSet table.thset select{font:inherit;padding:4px 6px;border:1px solid #c6d3dc;border-radius:6px}
+#mfgSet .thno{color:#8a98a6;text-align:right}
+#plan tr.thch th.thk{padding-left:22px}
+#plan .thcm{color:#8a98a6;margin-right:4px;font-weight:400}
+#mfgSet .ox-seg.thru{flex-wrap:nowrap}
+#mfgSet .ox-seg.thru button{min-width:auto;height:30px;font-size:13px;padding:0 9px}
+#plan .thop{font:inherit;font-weight:700;background:none;border:0;padding:0;color:#1d3b57;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+#plan .thnm{min-width:0}
+#plan .thar{flex:none;margin-left:auto}
+#plan .thar{font-size:11px;color:#fff;background:#1d5f99;border-radius:9px;padding:1px 7px}
+#plan tr.thm.on th,#plan tr.thm.on td{background:#eef5fb}
+#plan .thwho{display:block;font-size:11px;font-weight:400;color:#66788a;margin-top:2px}
+#plan .thin{display:inline-flex;align-items:center;gap:3px}
+#plan .thin small{font-size:12px;color:#5b6b7a}
+#plan table.thaw tr.thd th{padding-left:14px;font-weight:400;font-size:13px;background:#f7fafc;white-space:nowrap;max-width:none}
+#plan table.thaw tr.thd .thx{white-space:normal;max-width:16em}
+#plan table.thaw tr.thd2 th,#plan table.thaw tr.thd2 td{border-top:0}
+#plan .thsm{font-size:10.5px;color:#66788a;font-weight:400}
+#plan .thit{margin-left:6px;color:#1d3b57}
+#plan .thit small{font-size:11px;color:#66788a}
+#plan table.thaw tr.thd td{background:#f7fafc;font-size:13px}
+#plan .thde{color:#1d5f99;font-weight:700}
+#plan table.thaw tr.thi th{padding-left:34px;font-weight:400;font-size:12.5px;color:#3c4f61}
+#plan table.thaw tr.thi td{font-size:12.5px;color:#3c4f61}
+#plan table.thaw tr.thgh th{background:#e8f1f9;color:#1d5f99;font-weight:700;text-align:left}
+#plan .thgs{margin-left:12px;font-size:12px;font-weight:400;color:#3c4f61}
+#mfgSet .thcols{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0;padding:8px 10px;background:#f4f7fa;border-radius:8px;font-size:14px}
+#mfgSet .thcols label{display:flex;align-items:center;gap:4px}
+#mfgSet .thcols .mhint{flex-basis:100%;font-size:12px;color:#66788a}
+#mfgSet .thxb.on{background:#1d5f99;color:#fff;border-color:#1d5f99}
+#mfgSet tr.thxr td{background:#f7fafc;white-space:nowrap;max-width:none}
+#plan table.thaw tr.thd .thx{white-space:normal;max-width:16em}
+#mfgSet .thxw{position:sticky;left:0;max-width:min(860px,calc(100vw - 70px))}
+#mfgSet .thxs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#mfgSet .thxs button{font:inherit;font-size:13px;padding:4px 10px;border-radius:14px;border:1px solid #c6d3dc;background:#fff;color:#2f6f4f}
+#mfgSet .thxs button.on{background:#fdecea;border-color:#e4a39b;color:#b42318;font-weight:700}
+#mfgSet .thxa{font-size:12px;color:#66788a;padding:4px 8px;border:1px dashed #c6d3dc;border-radius:14px}
+#plan table.thaw tr.thgh th{background:#e8f1f9;color:#1d5f99;font-weight:700;text-align:left;position:static}
+#plan .thgs{margin-left:12px;font-size:12px;font-weight:400;color:#3c4f61}
+#mfgSet .thcols{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0;padding:8px 10px;background:#f4f7fa;border-radius:8px;font-size:14px}
+#mfgSet .thcols label{display:flex;align-items:center;gap:4px}
+#mfgSet .thcols .mhint{flex-basis:100%;font-size:12px;color:#66788a}
+#mfgSet .thxb.on{background:#1d5f99;color:#fff;border-color:#1d5f99}
+#mfgSet tr.thxr td{background:#f7fafc;white-space:nowrap;max-width:none}
+#plan table.thaw tr.thd .thx{white-space:normal;max-width:16em}
+#mfgSet .thxw{position:sticky;left:0;max-width:min(860px,calc(100vw - 70px))}
+#mfgSet .thxs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#mfgSet .thxs button{font:inherit;font-size:13px;padding:4px 10px;border-radius:14px;border:1px solid #c6d3dc;background:#fff;color:#2f6f4f}
+#mfgSet .thxs button.on{background:#fdecea;border-color:#e4a39b;color:#b42318;font-weight:700}
+#mfgSet .thxa{font-size:12px;color:#66788a;padding:4px 8px;border:1px dashed #c6d3dc;border-radius:14px}
 #mfgSet .ox-opt{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px;color:#3c4f61;padding:2px 0 2px}
 #mfgSet .ox-opt .ox-seg button{height:28px;font-size:12.5px;min-width:auto;padding:0 9px}
 #mfgSet .ox-opt label{display:flex;align-items:center;gap:4px;white-space:nowrap}
@@ -453,7 +520,7 @@ body #plan .msec tr.sz th{white-space:nowrap;max-width:none;position:static}
 
 <div id="addAlert"><div class="box"><div class="t">🔔 新規注文が追加されました</div><div class="sub" id="addMsg"></div><ul id="addList"></ul><button id="addOk">確認しました</button></div></div>
 <div class="wrap">
-<div id="vtabs"><button data-v="meat" class="on">🥩 注文数</button><button data-v="mfg">🏭 製造</button><button data-v="tally">🎙️ 集計</button><button data-v="en">🚚 配送</button><button data-v="ox">🧪 注文（テスト）</button></div>
+<div id="vtabs"><button data-v="meat" class="on">🥩 注文数</button><button data-v="mfg">🏭 製造</button><button data-v="tally">🎙️ 集計</button><button data-v="en">🚚 配送</button><button data-v="ox">🧪 注文（テスト）</button><button data-v="thaw">🧊 解凍表</button></div>
 <div id="plan">
   <div class="pwrap">
     <div class="psel" id="planSel"></div>
@@ -1162,6 +1229,7 @@ function renderPlan(){
   if (!PLAN) { return; }
   if (PLAN_TAB === 'mfg') { renderMfg(); return; }
   if (PLAN_TAB === 'ox') { renderOx(); return; }
+  if (PLAN_TAB === 'thaw') { renderThawTab(); return; }
   var win = planDates();
   // 表示する範囲：「から」「まで」のプルダウン（同じ日にすればその日だけ）
   if (win.indexOf(PLAN_FROM) < 0) { PLAN_FROM = win[0]; }
@@ -1419,10 +1487,200 @@ function oxCell(x, cls){
   if (x.cv) { p.push('<span class="oxcv">換算あり</span>'); }
   return '<td class="'+(cls||'')+'">'+p.join('<br>')+'</td>';
 }
+// ===== 🧊 解凍表（エクセル「解凍表作成」シートを注文のデータから作る・2026-12-08） =====
+// 行の決まり：納品先 × 品目（または肉の種類）の kg を足す → +α％ → 1c/s の平均の重さで割って切り上げ＝解凍量(c/s)
+//  天柳事業所は「注文数」と同じ天柳事業所の注文、ほかの納品先は注文（テスト）の注文から。kg が空の注文は品目の換算（1p＝○kg など）を使う
+//  品目の行がある品目は、同じ納品先の肉の種類の行から自動で外す（二重に数えない）。ほかに外したい品目は行の設定の「除く品目」で選ぶ
+//  行の決まりは OX_CONF.thaw（まだ一度も変えていない時は THAW_DEF＝エクセルの解凍表の行）
+//  実数・在庫数は OX_CONF.thawReal / thawStock [納品日][行番号]。表に足す項目は OX_CONF.thawCols
+var THAW_DEF = [{"e":"天柳事業所","k":"輸入鶏もも240-260","by":"m","x":["鶏もも正肉240-260g","鶏もも正肉280-300g"],"p":10,"w":12},{"e":"天柳事業所","k":"輸入鶏もも260-280","by":"m","x":["鶏もも正肉240-260g","唐揚げ下味付"],"p":10,"w":12,"n":"切身、角切り、鶏もも小間、ブツ切り"},{"e":"天柳事業所","k":"国産鶏むね","by":"m","p":10,"w":12,"n":"鶏小間、鶏挽肉、鶏粗挽肉は鶏むね肉を使用"},{"e":"天柳事業所","k":"鶏もも正肉240-260g","by":"i","w":12,"n":"要サイズ統一"},{"e":"天柳事業所","k":"鶏もも正肉280-300g","by":"i","w":12,"n":"要サイズ統一"},{"e":"アメスク","k":"輸入鶏もも220-240","by":"m","w":12,"n":"規格指定なし、サイズ混合OK"},{"e":"アメスク","k":"輸入鶏もも240-260","by":"m","w":12,"n":"規格指定なし、サイズ混合OK"},{"e":"アメスク","k":"輸入鶏もも260-280","by":"m","w":12,"n":"規格指定なし、サイズ混合OK"},{"e":"アメスク","k":"輸入鶏もも280-300","by":"m","w":12,"n":"規格指定なし、サイズ混合OK"},{"e":"アメスク","k":"国産鶏もも","by":"m","w":12,"n":"規格指定なし、サイズ混合OK"},{"e":"天柳事業所","k":"タイ産鶏もも53-58g","by":"m","x":["唐揚げ下味付"],"p":10,"w":12},{"e":"天柳事業所","k":"唐揚げ下味付","by":"i","p":10,"w":12,"n":"タイ産53-58使用"},{"e":"天柳事業所","k":"タイ産鶏もも30-40g","by":"m","x":["唐揚げ下味付"],"p":10,"w":12},{"e":"天柳事業所","k":"鶏ムネ正肉","by":"i","w":12},{"e":"アメスク","k":"鶏むね開き","by":"i","p":26.5,"w":12},{"e":"アメスク","k":"鶏むね","by":"i","w":12,"n":"SEからチルド納品したもの使用"},{"e":"アミス","k":"鶏小間","by":"i","p":10,"w":12,"n":"タイ産53-58使用"},{"e":"アメスク","k":"手羽先","by":"i","w":12,"n":"SEからチルド納品したもの使用"},{"e":"アメスク","k":"鳥脂","by":"i","w":12},{"e":"天柳事業所","k":"輸入豚うで","by":"m","p":10,"w":18},{"e":"アメスク","k":"輸入豚うで","by":"m","p":10,"w":18,"n":"牛豚合挽肉（豚うで7割）"},{"e":"アミス","k":"豚小間","by":"i","p":10,"w":17.5},{"e":"アミス","k":"豚小間2","by":"i","p":10,"w":17.5},{"e":"アークランド","k":"ブラジル産豚うで","by":"m","p":10,"w":17.5,"n":"普段使用してる豚うでと違う肉"},{"e":"天柳事業所","k":"輸入豚バラ","by":"m","p":10,"w":17},{"e":"天柳事業所","k":"豚バラﾌﾞﾛｯｸ","by":"i","w":17},{"e":"竹國","k":"豚バラスライス","by":"i","p":10,"w":17},{"e":"アメスク","k":"豚バラスライス","by":"i","p":10,"w":17},{"e":"アメスク","k":"豚バラダイス","by":"i","p":10,"w":17},{"e":"アメスク","k":"豚バラブロックシングルベリー","by":"i","p":10,"w":17},{"e":"アークランド","k":"豚バラブロック5cm","by":"i","p":10,"w":17,"n":"普段使用してる豚バラと違う肉"},{"e":"アミス","k":"豚挽肉","by":"i","p":10,"w":17.5},{"e":"アメスク","k":"豚ミンチ","by":"i","p":10,"w":17.5},{"e":"アメスク","k":"豚挽","by":"i","p":10,"w":17.5},{"e":"天柳事業所","k":"輸入豚肩ロース","by":"m","x":["豚肩ロースネット巻き"],"p":15,"w":9},{"e":"天柳事業所","k":"豚肩ロースネット巻き","by":"i","w":9},{"e":"天柳事業所","k":"豚肩ロースﾌﾞﾛｯｸ","by":"i","w":9},{"e":"アメスク","k":"豚肩ブロック","by":"i","w":9,"n":"解凍表に重複しないように注意"},{"e":"天柳事業所","k":"輸入豚ロース","by":"m","p":10,"w":18.5},{"e":"天柳事業所","k":"豚ロースﾌﾞﾛｯｸ","by":"i","w":18.5},{"e":"竹國","k":"国産豚背油","by":"i","p":10,"w":10},{"e":"アミス","k":"ベーコン短冊","by":"i","p":10,"w":10},{"e":"アメスク","k":"ベーコンブロック","by":"i"},{"e":"アメスク","k":"ロースハム","by":"i","n":"1箱=10p=400枚　1p=500g=40枚"},{"e":"アメスク","k":"ロースハムブロック","by":"i","w":10},{"e":"天柳事業所","k":"輸入豚ヒレ","by":"m","p":10,"w":10},{"e":"天柳事業所","k":"豚モツ","by":"i","p":10,"w":10},{"e":"天柳事業所","k":"輸入牛バラ","by":"m","p":10,"w":17},{"e":"アメスク","k":"牛バラスライス","by":"i","p":10,"w":17},{"e":"アメスク","k":"牛肩スライス","by":"i","p":10,"w":17,"n":"3mmスライス×3cm×5cmカット"},{"e":"アメスク","k":"牛肩(チンジャオ用)","by":"i","p":10,"w":17,"n":"7～8mm×7～8mm×7～8mmカット"},{"e":"アメスク","k":"牛肩ダイスカット3cm角","by":"i","p":10,"w":17,"n":"3cm×3cm×3cmカット"},{"e":"天柳事業所","k":"輸入牛端材(カウミート)","by":"m","p":10,"w":27.2},{"e":"アメスク","k":"輸入牛端材(カウミート)","by":"m","p":10,"w":27.2,"n":"牛豚合挽肉（カウミート3割）"},{"e":"アメスク","k":"牛挽肉","by":"i","p":10,"w":27.2},{"e":"アメスク","k":"ビーフパティ","by":"i","p":10,"w":27.2},{"e":"アメスク","k":"牛骨","by":"i","p":10,"n":"SEから仕入"},{"e":"天柳事業所","k":"牛すじ","by":"i","p":10},{"e":"アメスク","k":"マトンミンチ","by":"i","p":10,"w":17}];
+var THAW_DAY = null, THAW_ALL = false, THAW_SET = false, THAW_XOPEN = {}, THAW_OPEN = {};
+// 実数の単位（品目 or 肉の種類ごと。はじめは c/s。kg にした物だけ OX_CONF.thawRU に入れる）
+function thawRU(k){ return ((OX_CONF.thawRU || {})[k]) === 'kg' ? 'kg' : 'c/s'; }
+var THAW_COLS = [['p', '+α・%'], ['w', '1c/s の重さ'], ['n', '備考']];
+function thawDefs(){ return OX_CONF.thaw || THAW_DEF; }
+function thawCols(){ return OX_CONF.thawCols || []; }
+// 合挽などの「A/B」の肉は割合で分ける（注文（テスト）の割合の設定。天柳事業所は 5:5）
+function thawMix(en, m){ return oxMix(en, m) || (en === '天柳事業所' && oxIsMix(m) && m.split('/').length === 2 ? [50, 50] : null); }
+// 注文（テスト）で「配送用」にした品目は解凍表に出さない（製造用・両方は出す）
+function thawShip(item, sp){ return (OX_CONF.use || {})[item + (sp ? '｜' + sp : '')] === 'ship'; }
+function thawRows(d){
+  var out = [];
+  var push = function(o){ var mx = thawMix(o.en, o.meat);
+    if (!mx) { out.push(o); return; }
+    o.meat.split('/').forEach(function(part, i){ if (mx[i] > 0) { out.push({ en: o.en, item: o.item, meat: part, kg: Math.round(o.kg * mx[i] / 100 * 1000) / 1000, cv: o.cv, pc: mx[i] }); } });
+  };
+  (OX.rows || []).filter(function(r){ return r[0] === d && !thawShip(r[2], r[3]); }).map(oxConv).forEach(function(r){
+    var kg = 0, hit = (r[5] || []).filter(function(p){ return p[1] === 'kg'; });
+    hit.forEach(function(p){ kg += p[0]; });
+    push({ en: r[1], item: r[2], meat: r[4] || '', kg: kg, cv: hit.some(function(p){ return p[2]; }) });
+  });
+  ((PLAN && PLAN.days && PLAN.days[d]) || []).forEach(function(r){
+    if (thawShip(String(r.item || ''), r.kik)) { return; }
+    var kg = parseFloat(r.kg); push({ en: '天柳事業所', item: String(r.item || ''), meat: String(r.meat || ''), kg: isNaN(kg) ? 0 : kg });
+  });
+  return out;
+}
+// 納品先ごとの「品目の行がある品目」（肉の種類の行から自動で外す）
+function thawItemSet(defs){ var s = {}; defs.forEach(function(df){ if (df.by !== 'm' && df.k) { (s[df.e] = s[df.e] || {})[df.k] = 1; } }); return s; }
+function thawCalc(d){
+  var defs = thawDefs(), rows = thawRows(d), used = rows.map(function(){ return 0; }), iset = thawItemSet(defs);
+  var res = defs.map(function(df, i){
+    var q = 0, cv = 0, auto = {}, man = {}, its = {};
+    rows.forEach(function(r, j){
+      if (r.en !== df.e) { return; }
+      if (df.by === 'm' ? r.meat !== df.k : r.item !== df.k) { return; }
+      if (df.by === 'm' && (iset[df.e] || {})[r.item]) { auto[r.item] = (auto[r.item] || 0) + r.kg; return; }
+      if (df.by === 'm' && df.x && df.x.indexOf(r.item) >= 0) { man[r.item] = (man[r.item] || 0) + r.kg; return; }
+      q += r.kg; used[j] = 1; if (r.cv) { cv = 1; } var ik = r.item + (r.pc ? '（' + r.pc + '%分）' : ''); its[ik] = (its[ik] || 0) + r.kg;
+    });
+    q = Math.round(q * 1000) / 1000;
+    var pl = Math.round(q * (1 + (df.p || 0) / 100) * 1000) / 1000, cs = df.w > 0 && q > 0 ? Math.ceil(pl / df.w - 1e-9) : 0;
+    return { i: i, df: df, q: q, pl: pl, cs: cs, cv: cv, auto: auto, man: man, its: its };
+  });
+  return { res: res, left: rows.filter(function(r, j){ return !used[j]; }) };
+}
+// その納品先・肉の種類に出てくる品目（除く品目を選ぶボタン用。今の注文・過去の注文・注文マスタから）
+function thawItemsOf(e, m){
+  var s = {};
+  (OX.rows || []).forEach(function(r){ if (r[1] === e && r[4] === m) { s[r[2]] = 1; } });
+  (OX.hist || []).forEach(function(h){ if (h[0] === e && h[1] === m && h[3]) { s[String(h[3]).split('｜')[0]] = 1; } });
+  if (e === '天柳事業所' && PLAN && PLAN.days) { Object.keys(PLAN.days).forEach(function(d){ (PLAN.days[d] || []).forEach(function(r){ if (r.meat === m && r.item) { s[r.item] = 1; } }); }); }
+  return Object.keys(s).sort();
+}
+function thawNum(n){ return n ? pNum(n) : '0'; }
+function renderThaw(){
+  var win = oxDates(), t0 = (PLAN && PLAN.today) || TODAY || isoToday();
+  if (win.indexOf(THAW_DAY) < 0) { THAW_DAY = win.filter(function(d){ return d > t0; })[0] || win[0]; }
+  var d = THAW_DAY, c = thawCalc(d), real = ((OX_CONF.thawReal || {})[d]) || {}, stock = ((OX_CONF.thawStock || {})[d]) || {}, cols = thawCols();
+  var has = function(k){ return cols.indexOf(k) >= 0; };
+  $('planSel').innerHTML = '<span class="lb">解凍する分の納品日</span><span class="rng"><select id="thawDay">' + win.map(function(x){ return '<option value="'+x+'"'+(x === d ? ' selected' : '')+'>'+planLab(x)+'</option>'; }).join('') + '</select></span>'
+        + '<div class="oxuse"><label class="thchk"><input type="checkbox" id="thawAll"'+(THAW_ALL ? ' checked' : '')+'> 解凍量が 0 の行も出す</label></div>';
+  $('thawDay').onchange = function(){ THAW_DAY = this.value; renderThaw(); };
+  $('thawAll').onchange = function(){ THAW_ALL = this.checked; renderThaw(); };
+  $('planNote').innerHTML = '🧊 エクセルの「解凍表作成」と同じ決まりで、<b>' + esc(planLab(d)) + '納品</b>の注文から作っています。数量(kg) に +α％を足して 1c/s の平均の重さで割り、切り上げた数が<b>解凍量</b>です。<b>同じ品目・肉の種類は納品先をまとめて1行</b>にしています（名前を押すと納品先・品目ごとの数量が開き、もう一度押すと閉じます）。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外して</b>、その肉の種類の行のすぐ下に少し下げて出しています（二重に数えません）。合挽などの2つの肉は割合で分けて、それぞれの肉の種類に足しています（アメスクは注文（テスト）の割合の設定・天柳事業所は 5:5）。注文（テスト）で「配送用」にした品目は出しません。天柳事業所は天柳事業所の注文、ほかは注文（テスト）の注文です（竹國は 0）。kg が空の注文は品目の換算を使います（<span style="color:#2563eb;font-weight:700">換算あり</span>）。アークランドのからあげ（タイ産53-58g）は出していません。+α・重さ・備考などは下の「⚙️ 解凍表の設定」で変えられます';
+  // 同じ「品目 or 肉の種類」の行は納品先をまとめて1行に（名前を押すと納品先・品目ごとの数量を開く／もう一度押すと閉じる）
+  var nc = 4 + (has('p') ? 2 : 0) + (has('w') ? 1 : 0) + (has('n') ? 1 : 0);
+  var h = '<thead><tr><th>品目 or 肉の種類</th><th>数量</th><th class="sum">解凍量</th><th>実数</th><th>在庫数</th>' + (has('p') ? '<th>+α</th><th>%</th>' : '') + (has('w') ? '<th>1c/s の重さ</th>' : '') + (has('n') ? '<th>備考</th>' : '') + '</tr></thead><tbody>';
+  var keys = [], G = {}, all = { q: 0, cs: 0 };
+  c.res.forEach(function(x){ var k = x.df.k; if (!G[k]) { G[k] = { list: [], q: 0, pl: 0, cs: 0, cv: 0, nw: 0 }; keys.push(k); } var g = G[k]; g.list.push(x); g.q += x.q; g.pl += x.pl; g.cs += x.cs; if (x.cv) { g.cv = 1; } if (!x.df.w && x.q > 0) { g.nw = 1; } all.q += x.q; all.cs += x.cs; });
+  var par = {}; c.res.forEach(function(x){ Object.keys(x.auto).forEach(function(it){ if (G[it] && it !== x.df.k && !par[it] && x.auto[it] > 0) { par[it] = x.df.k; } }); });
+  var ord = []; keys.forEach(function(k){ if (par[k] && G[par[k]]) { return; } ord.push(k); keys.forEach(function(c2){ if (par[c2] === k) { ord.push(c2); } }); }); keys = ord;
+  var uniq = function(a){ return a.filter(function(v, i){ return v !== '' && v != null && a.indexOf(v) === i; }); };
+  var any = 0;
+  keys.forEach(function(k){
+    var g = G[k]; if (!THAW_ALL && !(g.q > 0)) { return; }
+    any = 1;
+    var op = !!THAW_OPEN[k], ru = thawRU(k), rv = real[k] == null ? '' : real[k], sv = stock[k] == null ? '' : stock[k];
+    var ens = uniq(g.list.filter(function(x){ return x.q > 0; }).map(function(x){ return x.df.e; }));
+    var ps = uniq(g.list.map(function(x){ return x.df.p || 0; })), ws = uniq(g.list.map(function(x){ return x.df.w || ''; })), ns = uniq(g.list.map(function(x){ return x.df.n || ''; }));
+    var opt = function(pl, p, w, n){ return (has('p') ? '<td>' + (p ? thawNum(Math.round(pl * 1000) / 1000) + '<small>kg</small>' : '—') + '</td><td>' + (p ? esc(String(p)) + '%' : '—') + '</td>' : '') + (has('w') ? '<td>' + (w ? esc(String(w)) + '<small>kg</small>' : '—') + '</td>' : '') + (has('n') ? '<td class="thn">' + esc(n || '') + '</td>' : ''); };
+    h += '<tr class="thm' + (par[k] ? ' thch' : '') + (g.cs ? '' : ' thz') + (op ? ' on' : '') + '"><th class="thk"><button type="button" class="thop" data-tho="' + esc(k) + '"><span class="thnm">' + esc(k) + '<span class="thwho">' + esc(ens.join('・') || '注文なし') + '</span></span><span class="thar">' + (op ? '▲' : '▼') + '</span></button>'
+      + '</th>'
+      + '<td><b>' + thawNum(Math.round(g.q * 1000) / 1000) + '</b><small>kg</small>' + (g.cv ? '<br><span class="oxcv">換算あり</span>' : '') + '</td>'
+      + '<td class="sum">' + (g.nw && !g.cs ? '<span class="oxfb">重さ未設定</span>' : '<b>' + g.cs + '</b><small>c/s</small>' + (g.nw ? '<br><span class="oxfb">重さ未設定あり</span>' : '')) + '</td>'
+      + '<td><span class="thin"><input class="threal" inputmode="decimal" data-thr="' + esc(k) + '" data-tht="thawReal" value="' + esc(String(rv)) + '"><small>' + ru + '</small></span></td>'
+      + '<td><input class="threal" inputmode="decimal" data-thr="' + esc(k) + '" data-tht="thawStock" value="' + esc(String(sv)) + '"></td>'
+      + opt(g.pl, ps.length === 1 ? ps[0] : (ps.length ? ps.join('/') : 0), ws.join('/'), ns.join('／')) + '</tr>';
+    if (op) {
+      g.list.forEach(function(x){
+        if (!THAW_ALL && !(x.q > 0)) { return; }
+        var df = x.df, ak = Object.keys(x.auto), mk = Object.keys(x.man), its = Object.keys(x.its).sort();
+        if (!its.length) { its = ['']; }
+        // 納品先＋品目を1行ずつ。納品先の解凍量などはその納品先の行をまとめて縦に1つ（rowspan）
+        var rs = its.length > 1 ? ' rowspan="' + its.length + '"' : '';
+        its.forEach(function(it, n){
+          h += '<tr class="thd' + (n ? ' thd2' : '') + '"><th><span class="thde">' + esc(df.e || '（納品先なし）') + '</span>' + (it ? '<span class="thit">' + esc(it) + '</span>' : '')
+            + '<td><b>' + thawNum(it ? Math.round(x.its[it] * 1000) / 1000 : x.q) + '</b><small>kg</small></td>'
+            + (n ? '' : ('<td class="sum">' + (df.w ? '<b>' + x.cs + '</b><small>c/s</small>' : '<span class="oxfb">重さ未設定</span>') + '</td><td></td><td></td>' + opt(x.pl, df.p, df.w, df.n)).replace(/<td/g, '<td' + rs))
+            + '</tr>';
+        });
+      });
+    }
+  });
+  if (!any) { h += '<tr><th>この納品日に解凍する注文はありません</th><td colspan="' + nc + '" class="z">—</td></tr>'; }
+  h += '<tr class="tot"><th>合計</th><td><b>' + thawNum(Math.round(all.q * 1000) / 1000) + '</b><small>kg</small></td><td class="sum"><b>' + all.cs + '</b><small>c/s</small></td><td colspan="' + (nc - 2) + '"></td></tr></tbody>';
+  var lf = '';
+  if (c.left.length) {
+    var g = {}; c.left.forEach(function(r){ var k = r.en + '｜' + (r.meat || '肉の種類なし') + '｜' + r.item; g[k] = (g[k] || 0) + r.kg; });
+    lf = '<details class="thleft"><summary>解凍表のどの行にも入っていない注文 ' + Object.keys(g).length + '件（チルドなど解凍しない物・除く品目にした物も入っています）</summary><ul>' + Object.keys(g).sort().map(function(k){ var p = k.split('｜'); return '<li><b>' + esc(p[0]) + '</b> ' + esc(p[2]) + ' <span class="thby">' + esc(p[1]) + '</span> ' + (g[k] ? pNum(g[k]) + 'kg' : 'kg なし') + '</li>'; }).join('') + '</ul></details>';
+  }
+  $('planTbl').innerHTML = '<table class="thaw">' + h + '</table>' + lf;
+  [].forEach.call($('planTbl').querySelectorAll('[data-thr]'), function(inp){ inp.onchange = function(){
+    var t = inp.getAttribute('data-tht'), rr = OX_CONF[t] = OX_CONF[t] || {}, m = rr[d] = rr[d] || {}, v = inp.value.trim(), i = inp.getAttribute('data-thr');
+    if (v === '') { delete m[i]; } else { m[i] = v; }
+    Object.keys(rr).forEach(function(k){ if (k < addDays(t0, -7)) { delete rr[k]; } });   // 1週間より前の分は消す
+    oxSave();
+  }; });
+  [].forEach.call($('planTbl').querySelectorAll('[data-tho]'), function(b){ b.onclick = function(){ var k = b.getAttribute('data-tho'); THAW_OPEN[k] = !THAW_OPEN[k]; renderThaw(); }; });
+  renderThawSet();
+}
+// 解凍表の設定（変えるとすぐ保存・ほかのスマホやパソコンにも同じ設定が出る）
+function renderThawSet(){
+  var defs = thawDefs(), cols = thawCols(), iset = thawItemSet(defs);
+  var h = '<div class="card oxsetc"><div class="oxsett"><b>⚙️ 解凍表の設定</b><span class="sub" id="oxSt">' + (OX_AT ? '保存：' + esc(OX_AT.slice(5).replace('-', '/')) : '') + '</span><button type="button" class="sbtn" id="thawSetT" style="margin-left:auto">' + (THAW_SET ? '閉じる ▲' : '開く ▼') + '</button></div>';
+  if (THAW_SET) {
+    h += '<div class="thcols"><b>表に足す項目</b>' + THAW_COLS.map(function(a){ return '<label><input type="checkbox" data-thcol="' + a[0] + '"' + (cols.indexOf(a[0]) >= 0 ? ' checked' : '') + '> ' + a[1] + '</label>'; }).join('') + '<span class="mhint">いつも出るのは「品目 or 肉の種類・数量・解凍量・実数・在庫数」です</span></div>';
+    h += '<div class="mhint" style="margin:6px 0">1行＝解凍表の1行です。「肉の種類」はその納品先のその肉の種類の注文を、「品目」はその品目の注文だけを足します。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外します</b>。ほかに肉の種類の行から外したい品目は「除く品目」を押して選びます。「実数の単位」は表の実数の欄の単位です（はじめは c/s。同じ名前の行はまとめて変わります）。変えるとすぐ保存します。はじめはエクセルの解凍表と同じ行が入っています</div><div class="tw"><table class="thset"><thead><tr><th></th><th>納品先</th><th>品目 or 肉の種類</th><th>足し方</th><th>除く品目</th><th>+α%</th><th>1c/s の重さ(kg)</th><th>実数の単位</th><th>備考</th><th></th></tr></thead><tbody>';
+    defs.forEach(function(df, i){
+      var isM = df.by === 'm', autoN = isM ? thawItemsOf(df.e, df.k).filter(function(it){ return (iset[df.e] || {})[it]; }) : [];
+      h += '<tr><td class="thno">' + (i + 1) + '</td><td><input data-ths="e" data-i="' + i + '" value="' + esc(df.e) + '" list="thawEnL"></td><td><input data-ths="k" data-i="' + i + '" value="' + esc(df.k) + '" style="width:13em"></td>'
+        + '<td><select data-ths="by" data-i="' + i + '"><option value="m"' + (isM ? ' selected' : '') + '>肉の種類</option><option value="i"' + (!isM ? ' selected' : '') + '>品目</option></select></td>'
+        + '<td>' + (isM ? '<button type="button" class="sbtn thxb' + (THAW_XOPEN[i] ? ' on' : '') + '" data-thxo="' + i + '">' + ((df.x || []).length ? '除く ' + df.x.length + '件' : '選ぶ') + (autoN.length ? '・自動 ' + autoN.length : '') + ' ' + (THAW_XOPEN[i] ? '▲' : '▼') + '</button>' : '<span class="mhint">—</span>') + '</td>'
+        + '<td><input data-ths="p" data-i="' + i + '" value="' + (df.p || '') + '" inputmode="decimal" style="width:4em"></td><td><input data-ths="w" data-i="' + i + '" value="' + (df.w || '') + '" inputmode="decimal" style="width:4.5em"></td>'
+        + '<td><span class="ox-seg thru">' + ['c/s', 'kg'].map(function(u){ return '<button type="button" data-thru="' + esc(df.k) + '" data-v="' + u + '"' + (thawRU(df.k) === u ? ' class="on"' : '') + '>' + u + '</button>'; }).join('') + '</span></td>'
+        + '<td><input data-ths="n" data-i="' + i + '" value="' + esc(df.n || '') + '" style="width:12em"></td><td><button type="button" class="sbtn" data-thdel="' + i + '">消す</button></td></tr>';
+      if (isM && THAW_XOPEN[i]) {
+        var its = thawItemsOf(df.e, df.k); (df.x || []).forEach(function(x){ if (its.indexOf(x) < 0) { its.push(x); } });
+        h += '<tr class="thxr"><td colspan="10"><div class="thxw"><div class="mhint">「' + esc(df.e) + '」の「' + esc(df.k) + '」に入っている品目です。押すと、その品目をこの行の数量から外します（もう一度押すと戻ります）</div><div class="thxs">'
+          + (its.length ? its.map(function(it){
+            if ((iset[df.e] || {})[it]) { return '<span class="thxa">🔒 ' + esc(it) + '（品目の行があるので自動で外す）</span>'; }
+            var on = (df.x || []).indexOf(it) >= 0;
+            return '<button type="button" data-thx="' + i + '" data-it="' + esc(it) + '"' + (on ? ' class="on"' : '') + '>' + (on ? '✕ 外す：' : '○ 入れる：') + esc(it) + '</button>'; }).join('') : '<span class="mhint">この肉の種類の品目が見つかりません</span>') + '</div></div></td></tr>';
+      }
+    });
+    var enL = {}; OX_X.forEach(function(r){ enL[r[1]] = 1; }); enL['天柳事業所'] = 1; defs.forEach(function(df){ enL[df.e] = 1; });
+    h += '</tbody></table></div><datalist id="thawEnL">' + Object.keys(enL).sort().map(function(e){ return '<option value="' + esc(e) + '">'; }).join('') + '</datalist>'
+      + '<div class="dadd"><button type="button" class="sbtn" id="thawAdd">＋ 行を足す</button><button type="button" class="sbtn" id="thawReset">エクセルの解凍表の行に戻す</button></div>';
+  }
+  h += '</div>';
+  $('mfgSet').innerHTML = h;
+  $('thawSetT').onclick = function(){ THAW_SET = !THAW_SET; renderThawSet(); };
+  if (!THAW_SET) { return; }
+  var own = function(){ if (!OX_CONF.thaw) { OX_CONF.thaw = JSON.parse(JSON.stringify(THAW_DEF)); } return OX_CONF.thaw; };
+  [].forEach.call($('mfgSet').querySelectorAll('[data-thcol]'), function(el){ el.onchange = function(){
+    var k = el.getAttribute('data-thcol'), a = thawCols().filter(function(x){ return x !== k; }); if (el.checked) { a.push(k); }
+    OX_CONF.thawCols = a; renderThaw(); oxSave();
+  }; });
+  [].forEach.call($('mfgSet').querySelectorAll('[data-ths]'), function(el){ el.onchange = function(){
+    var a = own(), df = a[+el.getAttribute('data-i')], f = el.getAttribute('data-ths'), v = el.value.trim();
+    if (f === 'p' || f === 'w') { var n = parseFloat(v); if (n > 0) { df[f] = n; } else { delete df[f]; } }
+    else if (f === 'n') { if (v) { df.n = v; } else { delete df.n; } }
+    else { df[f] = v; }
+    renderThaw(); oxSave();
+  }; });
+  [].forEach.call($('mfgSet').querySelectorAll('[data-thru]'), function(b){ b.onclick = function(){ var k = b.getAttribute('data-thru'), m = OX_CONF.thawRU = OX_CONF.thawRU || {}; if (b.getAttribute('data-v') === 'kg') { m[k] = 'kg'; } else { delete m[k]; } renderThaw(); oxSave(); }; });
+  [].forEach.call($('mfgSet').querySelectorAll('[data-thxo]'), function(b){ b.onclick = function(){ var i = b.getAttribute('data-thxo'); THAW_XOPEN[i] = !THAW_XOPEN[i]; renderThawSet(); }; });
+  [].forEach.call($('mfgSet').querySelectorAll('[data-thx]'), function(b){ b.onclick = function(){
+    var df = own()[+b.getAttribute('data-thx')], it = b.getAttribute('data-it'), x = df.x || [], j = x.indexOf(it);
+    if (j >= 0) { x.splice(j, 1); } else { x.push(it); }
+    if (x.length) { df.x = x; } else { delete df.x; }
+    renderThaw(); oxSave();
+  }; });
+  [].forEach.call($('mfgSet').querySelectorAll('[data-thdel]'), function(b){ b.onclick = function(){ var a = own(), i = +b.getAttribute('data-thdel'); if (!confirm((i + 1) + '行目（' + a[i].e + ' ' + a[i].k + '）を消しますか？')) { return; } a.splice(i, 1); THAW_XOPEN = {}; renderThaw(); oxSave(); }; });
+  $('thawAdd').onclick = function(){ own().push({ e: '', k: '', by: 'i', p: 10 }); renderThaw(); oxSave(); };
+  $('thawReset').onclick = function(){ if (!confirm('解凍表の行をエクセルの解凍表と同じに戻しますか？（変えた行は消えます）')) { return; } delete OX_CONF.thaw; OX_CONF.thawReal = {}; OX_CONF.thawStock = {}; THAW_XOPEN = {}; renderThaw(); oxSave(); };
+}
+function renderThawTab(){
+  if (!OX) { $('planSel').innerHTML = ''; $('planNote').textContent = ''; $('mfgSet').innerHTML = ''; $('planTbl').innerHTML = '<div class="empty">読み込んでいます…</div>';
+    oxLoad().then(function(){ if (PLAN_TAB === 'thaw') { renderThawTab(); } }).catch(function(e){ $('planTbl').innerHTML = '<div class="empty">読み込めませんでした：'+esc(e.message)+'</div>'; }); return; }
+  oxPrep(); renderThaw();
+}
 function renderOx(){
   if (!OX) { $('planSel').innerHTML = ''; $('planNote').textContent = ''; $('mfgSet').innerHTML = ''; $('planTbl').innerHTML = '<div class="empty">読み込んでいます…</div>';
     oxLoad().then(function(){ if (PLAN_TAB === 'ox') { renderOx(); } }).catch(function(e){ $('planTbl').innerHTML = '<div class="empty">読み込めませんでした：'+esc(e.message)+'</div>'; }); return; }
   oxPrep();
+  if (OX_USE === 'thaw') { OX_USE = ''; }
   var win = oxDates();
   if (win.indexOf(OX_FROM) < 0) { OX_FROM = win[0]; }
   if (win.indexOf(OX_TO) < 0) { OX_TO = win[win.length - 1]; }
@@ -1749,7 +2007,7 @@ function renderMfgSet(gm){
 [].forEach.call(document.querySelectorAll('#vtabs button'), function(b){ b.onclick = function(){
   var v = b.getAttribute('data-v');
   [].forEach.call(document.querySelectorAll('#vtabs button'), function(x){ x.classList.toggle('on', x === b); });
-  document.body.classList.toggle('mfgOn', v === 'mfg'); document.body.classList.toggle('oxOn', v === 'ox');
+  document.body.classList.toggle('mfgOn', v === 'mfg'); document.body.classList.toggle('oxOn', v === 'ox' || v === 'thaw');
   if (v === 'tally') { document.body.classList.remove('planOn'); return; }
   var was = document.body.classList.contains('planOn');
   PLAN_TAB = v; $('planTbl').scrollLeft = 0;
