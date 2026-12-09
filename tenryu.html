@@ -272,6 +272,12 @@ body.planOn #plan{display:block}
 #mfgSet table.thset th,#mfgSet table.thset td{border-bottom:1px solid #e3e9ee;padding:4px;white-space:nowrap}
 #mfgSet table.thset input,#mfgSet table.thset select{font:inherit;padding:4px 6px;border:1px solid #c6d3dc;border-radius:6px}
 #mfgSet .thno{color:#8a98a6;text-align:right}
+#mfgSet td.thq{text-align:right;white-space:nowrap}
+#mfgSet .thqs{font-size:11px;color:#66788a}
+#mfgSet tr.thpar td{background:#f3f8fc}
+#mfgSet tr.thkid td:nth-child(3) input{margin-left:20px;width:calc(13em - 20px)!important}
+#mfgSet tr.thkid td:nth-child(2) input{opacity:.75}
+#mfgSet tr.thkid td{background:#fbfcfd}
 #mfgSet .thsf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0;padding:8px 10px;background:#eef5fb;border-radius:8px;font-size:14px}
 #mfgSet .thsf select,#mfgSet .thsf input{font:inherit;padding:5px 8px;border:1px solid #c6d3dc;border-radius:6px;background:#fff}
 #mfgSet .thsf input{width:13em}
@@ -1622,6 +1628,14 @@ function renderThaw(){
   renderThawSet();
 }
 // 解凍表の設定（変えるとすぐ保存・ほかのスマホやパソコンにも同じ設定が出る）
+// 品目の行がどの肉の種類の品目か（今の注文・過去の注文・注文マスタ・天柳事業所の注文から。合挽は両方の肉）
+function thawMeatsOf(e, item){
+  var s = [], add = function(m){ m = String(m || ''); (oxIsMix(m) ? m.split('/') : [m]).forEach(function(p){ if (p && s.indexOf(p) < 0) { s.push(p); } }); };
+  (OX.rows || []).forEach(function(r){ if (r[1] === e && r[2] === item) { add(r[4]); } });
+  (OX.hist || []).forEach(function(h){ if (h[0] === e && h[3] && String(h[3]).split('｜')[0] === item) { add(h[1]); } });
+  if (e === '天柳事業所' && PLAN && PLAN.days) { Object.keys(PLAN.days).forEach(function(d){ (PLAN.days[d] || []).forEach(function(r){ if (r.item === item) { add(r.meat); } }); }); }
+  return s;
+}
 function renderThawSet(){
   var defs = thawDefs(), cols = thawCols(), iset = thawItemSet(defs);
   var h = '<div class="card oxsetc"><div class="oxsett"><b>⚙️ 解凍表の設定</b><span class="sub" id="oxSt">' + (OX_AT ? '保存：' + esc(OX_AT.slice(5).replace('-', '/')) : '') + '</span><button type="button" class="sbtn" id="thawSetT" style="margin-left:auto">' + (THAW_SET ? '閉じる ▲' : '開く ▼') + '</button></div>';
@@ -1633,11 +1647,21 @@ function renderThawSet(){
       + '<span class="ox-seg">' + [['', 'すべて'], ['i', '品目'], ['m', '肉の種類']].map(function(a){ return '<button type="button" data-thsfby="' + a[0] + '"' + (THAW_SF.by === a[0] ? ' class="on"' : '') + '>' + a[1] + '</button>'; }).join('') + '</span>'
       + '<input id="thawSfQ" placeholder="名前で探す（例 豚うで）" value="' + esc(THAW_SF.q) + '">'
       + '<span class="sub">' + sfN + ' / ' + defs.length + ' 行</span>' + (THAW_SF.e || THAW_SF.by || THAW_SF.q ? '<button type="button" class="sbtn" id="thawSfX">絞り込みをやめる</button>' : '') + '</div>';
-    h += '<div class="mhint" style="margin:6px 0">1行＝解凍表の1行です。「肉の種類」はその納品先のその肉の種類の注文を、「品目」はその品目の注文だけを足します。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外します</b>。ほかに肉の種類の行から外したい品目は「除く品目」を押して選びます。「実数の単位」は表の実数の欄の単位です（はじめは c/s。同じ名前の行はまとめて変わります）。変えるとすぐ保存します。はじめはエクセルの解凍表と同じ行が入っています</div><div class="tw"><table class="thset"><thead><tr><th></th><th>納品先</th><th>品目 or 肉の種類</th><th>足し方</th><th>除く品目</th><th>+α%</th><th>1c/s の重さ(kg)</th><th>実数の単位</th><th>備考</th><th></th></tr></thead><tbody>';
-    defs.forEach(function(df, i){
+    h += '<div class="mhint" style="margin:6px 0">1行＝解凍表の1行です。「肉の種類」はその納品先のその肉の種類の注文を、「品目」はその品目の注文だけを足します。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外します</b>。ほかに肉の種類の行から外したい品目は「除く品目」を押して選びます。「実数の単位」は表の実数の欄の単位です（はじめは c/s。同じ名前の行はまとめて変わります）。変えるとすぐ保存します。はじめはエクセルの解凍表と同じ行が入っています</div><div class="tw"><table class="thset"><thead><tr><th></th><th>納品先</th><th>品目 or 肉の種類</th><th>数量' + (THAW_DAY ? '<br><small>' + esc(planLab(THAW_DAY)) + '納品</small>' : '') + '</th><th>足し方</th><th>除く品目</th><th>+α%</th><th>1c/s の重さ(kg)</th><th>実数の単位</th><th>備考</th><th></th></tr></thead><tbody>';
+    // 並び順：肉の種類の行のすぐ下に、同じ納品先で同じ肉の種類の品目の行。肉の種類の行の数量は下の品目も足した合算
+    var cq = THAW_DAY ? thawCalc(THAW_DAY).res : [], par = {}, kids = {}, ordI = [];
+    defs.forEach(function(df, j){ if (df.by === 'm') { return; }
+      var ms = thawMeatsOf(df.e, df.k);
+      for (var a = 0; a < ms.length; a++) { var pi = -1; defs.forEach(function(d2, k2){ if (pi < 0 && d2.by === 'm' && d2.e === df.e && d2.k === ms[a]) { pi = k2; } }); if (pi >= 0) { par[j] = pi; (kids[pi] = kids[pi] || []).push(j); break; } }
+    });
+    defs.forEach(function(df, i){ if (par[i] != null) { return; } ordI.push(i); (kids[i] || []).forEach(function(j){ ordI.push(j); }); });
+    var qOf = function(i){ return cq[i] ? cq[i].q : 0; };
+    ordI.forEach(function(i){ var df = defs[i];
       if (!thawSfOk(df)) { return; }
+      var kq = 0; (kids[i] || []).forEach(function(j){ kq += qOf(j); });
+      var qc = df.by === 'm' && kids[i] ? '<b>' + thawNum(Math.round((qOf(i) + kq) * 1000) / 1000) + '</b><small>kg</small><br><span class="thqs">この行 ' + thawNum(qOf(i)) + '・下の品目 ' + thawNum(Math.round(kq * 1000) / 1000) + '</span>' : (qOf(i) ? thawNum(qOf(i)) + '<small>kg</small>' : '<span class="thqs">0</span>');
       var isM = df.by === 'm', autoN = isM ? thawItemsOf(df.e, df.k).filter(function(it){ return (iset[df.e] || {})[it]; }) : [];
-      h += '<tr><td class="thno">' + (i + 1) + '</td><td><input data-ths="e" data-i="' + i + '" value="' + esc(df.e) + '" list="thawEnL"></td><td><input data-ths="k" data-i="' + i + '" value="' + esc(df.k) + '" style="width:13em"></td>'
+      h += '<tr' + (par[i] != null ? ' class="thkid"' : (kids[i] ? ' class="thpar"' : '')) + '><td class="thno">' + (i + 1) + '</td><td><input data-ths="e" data-i="' + i + '" value="' + esc(df.e) + '" list="thawEnL"></td><td><input data-ths="k" data-i="' + i + '" value="' + esc(df.k) + '" style="width:13em"></td><td class="thq">' + qc + '</td>'
         + '<td><select data-ths="by" data-i="' + i + '"><option value="m"' + (isM ? ' selected' : '') + '>肉の種類</option><option value="i"' + (!isM ? ' selected' : '') + '>品目</option></select></td>'
         + '<td>' + (isM ? '<button type="button" class="sbtn thxb' + (THAW_XOPEN[i] ? ' on' : '') + '" data-thxo="' + i + '">' + ((df.x || []).length ? '除く ' + df.x.length + '件' : '選ぶ') + (autoN.length ? '・自動 ' + autoN.length : '') + ' ' + (THAW_XOPEN[i] ? '▲' : '▼') + '</button>' : '<span class="mhint">—</span>') + '</td>'
         + '<td><input data-ths="p" data-i="' + i + '" value="' + (df.p || '') + '" inputmode="decimal" style="width:4em"></td><td><input data-ths="w" data-i="' + i + '" value="' + (df.w || '') + '" inputmode="decimal" style="width:4.5em"></td>'
@@ -1645,7 +1669,7 @@ function renderThawSet(){
         + '<td><input data-ths="n" data-i="' + i + '" value="' + esc(df.n || '') + '" style="width:12em"></td><td><button type="button" class="sbtn" data-thdel="' + i + '">消す</button></td></tr>';
       if (isM && THAW_XOPEN[i]) {
         var its = thawItemsOf(df.e, df.k); (df.x || []).forEach(function(x){ if (its.indexOf(x) < 0) { its.push(x); } });
-        h += '<tr class="thxr"><td colspan="10"><div class="thxw"><div class="mhint">「' + esc(df.e) + '」の「' + esc(df.k) + '」に入っている品目です。押すと、その品目をこの行の数量から外します（もう一度押すと戻ります）</div><div class="thxs">'
+        h += '<tr class="thxr"><td colspan="11"><div class="thxw"><div class="mhint">「' + esc(df.e) + '」の「' + esc(df.k) + '」に入っている品目です。押すと、その品目をこの行の数量から外します（もう一度押すと戻ります）</div><div class="thxs">'
           + (its.length ? its.map(function(it){
             if ((iset[df.e] || {})[it]) { return '<span class="thxa">🔒 ' + esc(it) + '（品目の行があるので自動で外す）</span>'; }
             var on = (df.x || []).indexOf(it) >= 0;
