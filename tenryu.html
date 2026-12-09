@@ -581,7 +581,7 @@ body #plan .msec tr.sz th{white-space:nowrap;max-width:none;position:static}
 
 <div id="addAlert"><div class="box"><div class="t">🔔 新規注文が追加されました</div><div class="sub" id="addMsg"></div><ul id="addList"></ul><button id="addOk">確認しました</button></div></div>
 <div class="wrap">
-<div id="vtabs"><button data-v="meat" class="on">🥩 注文数</button><button data-v="mfg">🏭 製造</button><button data-v="tally">🎙️ 集計</button><button data-v="en">🚚 配送</button><button data-v="ord">📋 予定</button><button data-v="ox">🧪 注文（テスト）</button><button data-v="thaw">🧊 解凍表</button></div>
+<div id="vtabs"><button data-v="ox">🥩 注文数</button><button data-v="mfg">🏭 製造</button><button data-v="tally">🎙️ 集計</button><button data-v="en">🚚 配送</button><button data-v="ord">📋 予定</button><button data-v="thaw">🧊 解凍表</button></div>
 <div id="plan">
   <div class="pwrap">
     <div class="psel" id="planSel"></div>
@@ -1468,10 +1468,19 @@ function oxConv(r){
   if (!p) { return r; }
   return [r[0], r[1], r[2], r[3], r[4], [[Math.round(p[0] * cv[p[1]] * 1000) / 1000, 'kg', 1]].concat(ps)];
 }
+// 天柳事業所の配送一覧の行（注文数の表に一緒に出す・2026-12-09）。kg が空の行は規格の「2本」などを使う
+function oxTenRows(){
+  var out = [], t0 = (PLAN && PLAN.today) || TODAY || isoToday();
+  Object.keys((PLAN && PLAN.days) || {}).forEach(function(d){ if (d < t0) { return; } (PLAN.days[d] || []).forEach(function(r){
+    var kg = parseFloat(r.kg), m = String(r.kik || '').match(/(d+(?:.d+)?)s*(本|枚|個|p|P|パック)/);
+    out.push([d, '天柳事業所', String(r.item || '品目なし'), String(r.kik || ''), planMeat(r) === '肉の種類が不明' ? '' : planMeat(r), !isNaN(kg) && kg ? [[kg, 'kg']] : m ? [[+m[1], m[2]]] : [[1, '件']]]);
+  }); });
+  return out;
+}
 function oxRowsX(){
   var out = [];
-  (OX.rows || []).map(oxConv).forEach(function(r){
-    var m = oxMeat(r), mx = oxMix(r[1], m);
+  (OX.rows || []).concat(oxTenRows()).map(oxConv).forEach(function(r){
+    var m = oxMeat(r), mx = r[1] === '天柳事業所' ? thawMix(r[1], m) : oxMix(r[1], m);
     if (!mx) { out.push(r); return; }
     m.split('/').forEach(function(part, i){ if (!(mx[i] > 0)) { return; }
       out.push([r[0], r[1], r[2], r[3], part, (r[5] || []).map(function(p){ return [Math.round(p[0] * mx[i] / 100 * 1000) / 1000, p[1], p[2]]; }), mx[i]]); });
@@ -1490,6 +1499,7 @@ function oxHistX(){
 function oxDates(){
   var t = (PLAN && PLAN.today) || TODAY || isoToday(), has = {}, out = [];
   (OX.rows || []).forEach(function(r){ has[r[0]] = 1; });
+  Object.keys((PLAN && PLAN.days) || {}).forEach(function(d){ if ((PLAN.days[d] || []).length) { has[d] = 1; } });
   for (var n = 0; n <= 13; n++) { var d = addDays(t, n), w = new Date(d+'T00:00:00').getDay(); if ((w !== 0 && w !== 6) || has[d]) { out.push(d); } }
   return out;
 }
@@ -1635,7 +1645,7 @@ function renderThaw(){
   $('thawDay').onchange = function(){ THAW_DAY = this.value; renderThaw(); };
   [].forEach.call($('planSel').querySelectorAll('[data-thm]'), function(b){ b.onclick = function(){ THAW_MODE = b.getAttribute('data-thm'); THAW_DAY = null; renderThaw(); }; });
   $('thawAll').onchange = function(){ THAW_ALL = this.checked; renderThaw(); };
-  $('planNote').innerHTML = '🧊 <b>「📋 予定」タブの「解凍」で' + esc(planLab(d)) + 'に入っている注文だけ</b>を、エクセルの「解凍表作成」と同じ決まりで出しています（予定タブで作業日に入れていない注文は出ません。解凍の日は予定タブで変えられます）。数量(kg) に +α％を足して 1c/s の平均の重さで割り、切り上げた数が<b>解凍量</b>です。<b>同じ品目・肉の種類は納品先をまとめて1行</b>にしています（名前を押すと納品先・品目ごとの数量が開き、もう一度押すと閉じます）。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外して</b>、その肉の種類の行のすぐ下に少し下げて出しています（二重に数えません）。合挽などの2つの肉は割合で分けて、それぞれの肉の種類に足しています（アメスクは注文（テスト）の割合の設定・天柳事業所は 5:5）。注文（テスト）で「配送用」にした品目は出しません。天柳事業所は配送一覧、ほかは注文シートの注文です。kg が空の注文は品目の換算を使います（<span style="color:#2563eb;font-weight:700">換算あり</span>）。アークランドのからあげ（タイ産53-58g）は出していません。+α・重さ・備考などは下の「⚙️ 解凍表の設定」で変えられます';
+  $('planNote').innerHTML = '🧊 <b>「📋 予定」タブの「解凍」で' + esc(planLab(d)) + 'に入っている注文だけ</b>を、エクセルの「解凍表作成」と同じ決まりで出しています（予定タブで作業日に入れていない注文は出ません。解凍の日は予定タブで変えられます）。数量(kg) に +α％を足して 1c/s の平均の重さで割り、切り上げた数が<b>解凍量</b>です。<b>同じ品目・肉の種類は納品先をまとめて1行</b>にしています（名前を押すと納品先・品目ごとの数量が開き、もう一度押すと閉じます）。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外して</b>、その肉の種類の行のすぐ下に少し下げて出しています（二重に数えません）。合挽などの2つの肉は割合で分けて、それぞれの肉の種類に足しています（アメスクは注文数の割合の設定・天柳事業所は 5:5）。注文数で「配送用」にした品目は出しません。天柳事業所は配送一覧、ほかは注文シートの注文です。kg が空の注文は品目の換算を使います（<span style="color:#2563eb;font-weight:700">換算あり</span>）。アークランドのからあげ（タイ産53-58g）は出していません。+α・重さ・備考などは下の「⚙️ 解凍表の設定」で変えられます';
   // 同じ「品目 or 肉の種類」の行は納品先をまとめて1行に（名前を押すと納品先・品目ごとの数量を開く／もう一度押すと閉じる）
   var nc = 4 + (has('p') ? 2 : 0) + (has('w') ? 1 : 0) + (has('n') ? 1 : 0);
   var h = '<thead><tr><th>品目 or 肉の種類</th><th>数量</th><th class="sum">解凍量</th><th>実数</th><th>在庫数</th>' + (has('p') ? '<th>+α</th><th>%</th>' : '') + (has('w') ? '<th>1c/s の重さ</th>' : '') + (has('n') ? '<th>備考</th>' : '') + '</tr></thead><tbody>';
@@ -1799,13 +1809,13 @@ function ordRows(){ var rs = OX.rows || [], f = rs.some(function(r){ return r[7]
 function ordFmt(kg, n, alt){ return (kg > 0 ? pNum(Math.round(kg * 100) / 100) + 'kg' : (alt || '')) + (n ? ' ' + n + '件' : ''); }
 function ordList(){
   var t0 = (PLAN && PLAN.today) || TODAY || isoToday(), L = {}, out = [];
-  ordRows().forEach(function(r){ if (r[0] < t0) { return; }
+  ordRows().forEach(function(r){ if (r[0] < t0 || thawShip(r[2], r[3])) { return; }   // 注文数で「配送用」にした品目は出さない
     var k = ordKeyR(r), o = L[k];
     if (!o) { o = L[k] = { k: k, d: r[0], en: r[1], it: r[2], sp: r[3] || '', meat: r[4] || '', kg: 0, alt: '' }; out.push(o); }
     var c = oxConv(r); (c[5] || []).forEach(function(p){ if (p[1] === 'kg') { o.kg += p[0]; } });
     if (!o.alt && (r[5] || [])[0]) { o.alt = pNum(r[5][0][0]) + r[5][0][1]; }
   });
-  Object.keys((PLAN && PLAN.days) || {}).forEach(function(d){ var rs = PLAN.days[d] || []; if (d < t0 || !rs.length) { return; }
+  Object.keys((PLAN && PLAN.days) || {}).forEach(function(d){ var rs = (PLAN.days[d] || []).filter(function(r){ return !thawShip(String(r.item || ''), r.kik); }); if (d < t0 || !rs.length) { return; }
     var kg = 0; rs.forEach(function(r){ var v = parseFloat(r.kg); if (!isNaN(v)) { kg += v; } });
     out.push({ k: 't|' + d, d: d, en: '天柳事業所', it: '', sp: '', meat: '', kg: kg, n: rs.length, ten: 1 });
   });
@@ -2001,7 +2011,7 @@ function renderOx(){
     else if (i >= 0) { OX_HIDE.splice(i, 1); } else { OX_HIDE.push(e); }
     renderOx();
   }; });
-  $('planNote').innerHTML = '🧪 試しの表示です。パソコンの「2025年 NYK注文管理3」の「合計」テーブルから作っています（<b style="color:#b42318">ピリカ・竹國・天柳事業所は除く</b>）。表に出す単位は一番下の「⚙️ 表示する単位の設定」（押すと開きます）で肉の種類ごと・品目ごと・納品先ごとに選べます（複数も可）。選んだ単位が無い注文は<span class="oxfb">黄色</span>で別に出します。設定の品目ごとに、kg が空の注文の換算（1p＝○kg など・<span style="color:#2563eb;font-weight:700">換算あり</span>と出ます）、「配送用・製造用」のどちらの表に出すか、肉の種類と分けて品目の行で出すかも決められます'
+  $('planNote').innerHTML = '🥩 <b>天柳事業所</b>は天柳事業所の「配送一覧」、<b>ほかの納品先</b>はパソコンの「2025年 NYK注文管理3」の「合計」テーブルから作っています（<b style="color:#b42318">ピリカ・竹國は除く</b>）。天柳事業所だけ・ほかだけを見たい時は、上の納品先のボタンで外してください。表に出す単位は一番下の「⚙️ 表示する単位の設定」（押すと開きます）で肉の種類ごと・品目ごと・納品先ごとに選べます（複数も可）。選んだ単位が無い注文は<span class="oxfb">黄色</span>で別に出します。設定の品目ごとに、kg が空の注文の換算（1p＝○kg など・<span style="color:#2563eb;font-weight:700">換算あり</span>と出ます）、「配送用・製造用」のどちらの表に出すか、肉の種類と分けて品目の行で出すかも決められます'
     + (OX.at ? '（' + esc(OX.at) + ' に読み込み）' : '') + '　<b>← 表は横にスクロールできます →</b>';
   var T = {}, I = {}, tot = {}, all = oxNew();
   var rows = OX_X.filter(function(r){ return days.indexOf(r[0]) >= 0 && OX_HIDE.indexOf(r[1]) < 0 && oxUseOk(r); }), KM = {}, KL = {};
@@ -3006,7 +3016,7 @@ function iosWarmUp(then){
   }, 1500);
 }
 var firstOpen = true;
-function start(){ iosHint(); if (firstOpen) { firstOpen = false; document.querySelector("#vtabs [data-v=meat]").click(); } var p = loadDates(); if (p && p.then) { p.then(autoWake); } else { autoWake(); } }
+function start(){ iosHint(); if (firstOpen) { firstOpen = false; document.querySelector("#vtabs [data-v=ox]").click(); } var p = loadDates(); if (p && p.then) { p.then(autoWake); } else { autoWake(); } }
 if (KEY) { start(); } else { lock(''); }
 </script>
 </body>
