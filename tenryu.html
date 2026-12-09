@@ -1816,8 +1816,8 @@ function ordList(){
     if (!o.alt && (r[5] || [])[0]) { o.alt = pNum(r[5][0][0]) + r[5][0][1]; }
   });
   Object.keys((PLAN && PLAN.days) || {}).forEach(function(d){ var rs = (PLAN.days[d] || []).filter(function(r){ return !thawShip(String(r.item || ''), r.kik); }); if (d < t0 || !rs.length) { return; }
-    var kg = 0; rs.forEach(function(r){ var v = parseFloat(r.kg); if (!isNaN(v)) { kg += v; } });
-    out.push({ k: 't|' + d, d: d, en: '天柳事業所', it: '', sp: '', meat: '', kg: kg, n: rs.length, ten: 1 });
+    var kg = 0, ko = 0; rs.forEach(function(r){ var v = parseFloat(r.kg), c = parseFloat(r.ko); if (!isNaN(v)) { kg += v; } if (!isNaN(c)) { ko += c; } });   // 件数は個口数の合計（議事録・カレンダーの「○件」と同じ）
+    out.push({ k: 't|' + d, d: d, en: '天柳事業所', it: '', sp: '', meat: '', kg: kg, n: Math.round(ko * 100) / 100, ten: 1 });
   });
   return out;
 }
