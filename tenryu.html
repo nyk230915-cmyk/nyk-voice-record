@@ -1624,19 +1624,18 @@ function thawNum(n){ return n ? pNum(n) : '0'; }
 function renderThaw(){
   var t0 = (PLAN && PLAN.today) || TODAY || isoToday(), S = ordS(), tds = {};
   Object.keys(S.w).forEach(function(k){ var x = ordThaw(k); if (x >= addDays(t0, -1)) { tds[x] = 1; } });
-  if (!THAW_MODE) { THAW_MODE = Object.keys(tds).length ? 't' : 'd'; }
+  THAW_MODE = 't';   // 解凍表は「📋 予定」タブの解凍に入った注文だけ（2026-12-09）
   var win = THAW_MODE === 't' ? Object.keys(tds).sort() : oxDates();
   if (THAW_MODE === 't' && !win.length) { win = [t0]; }
   if (win.indexOf(THAW_DAY) < 0) { THAW_DAY = win.filter(function(d){ return d >= t0; })[0] || win[0]; }
   var d = THAW_DAY, c = thawCalc(d), real = ((OX_CONF.thawReal || {})[thawRK(d)]) || {}, stock = ((OX_CONF.thawStock || {})[thawRK(d)]) || {}, cols = thawCols();
   var has = function(k){ return cols.indexOf(k) >= 0; };
-  $('planSel').innerHTML = '<div class="oxuse"><span class="oxenl">見方</span>' + [['t', '📋 解凍日で見る（予定タブ）'], ['d', '納品日で見る（自動）']].map(function(a){ return '<button type="button" data-thm="' + a[0] + '"' + (THAW_MODE === a[0] ? ' class="on"' : '') + '>' + a[1] + '</button>'; }).join('') + '</div>'
-    + '<span class="lb">' + (THAW_MODE === 't' ? '解凍する日' : '解凍する分の納品日') + '</span><span class="rng"><select id="thawDay">' + win.map(function(x){ return '<option value="'+x+'"'+(x === d ? ' selected' : '')+'>'+planLab(x)+'</option>'; }).join('') + '</select></span>'
+  $('planSel').innerHTML = '<span class="lb">解凍する日</span><span class="rng"><select id="thawDay">' + win.map(function(x){ return '<option value="'+x+'"'+(x === d ? ' selected' : '')+'>'+planLab(x)+'</option>'; }).join('') + '</select></span>'
         + '<div class="oxuse"><label class="thchk"><input type="checkbox" id="thawAll"'+(THAW_ALL ? ' checked' : '')+'> 解凍量が 0 の行も出す</label></div>';
   $('thawDay').onchange = function(){ THAW_DAY = this.value; renderThaw(); };
   [].forEach.call($('planSel').querySelectorAll('[data-thm]'), function(b){ b.onclick = function(){ THAW_MODE = b.getAttribute('data-thm'); THAW_DAY = null; renderThaw(); }; });
   $('thawAll').onchange = function(){ THAW_ALL = this.checked; renderThaw(); };
-  $('planNote').innerHTML = '🧊 ' + (THAW_MODE === 't' ? '「📋 予定」タブの作業予定で<b>' + esc(planLab(d)) + 'に解凍</b>に入れた注文から、エクセルの「解凍表作成」と同じ決まりで作っています（解凍の日は予定タブで変えられます）。' : 'エクセルの「解凍表作成」と同じ決まりで、<b>' + esc(planLab(d)) + '納品</b>の注文から作っています。') + '数量(kg) に +α％を足して 1c/s の平均の重さで割り、切り上げた数が<b>解凍量</b>です。<b>同じ品目・肉の種類は納品先をまとめて1行</b>にしています（名前を押すと納品先・品目ごとの数量が開き、もう一度押すと閉じます）。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外して</b>、その肉の種類の行のすぐ下に少し下げて出しています（二重に数えません）。合挽などの2つの肉は割合で分けて、それぞれの肉の種類に足しています（アメスクは注文（テスト）の割合の設定・天柳事業所は 5:5）。注文（テスト）で「配送用」にした品目は出しません。天柳事業所は天柳事業所の注文、ほかは注文（テスト）の注文です（竹國は 0）。kg が空の注文は品目の換算を使います（<span style="color:#2563eb;font-weight:700">換算あり</span>）。アークランドのからあげ（タイ産53-58g）は出していません。+α・重さ・備考などは下の「⚙️ 解凍表の設定」で変えられます';
+  $('planNote').innerHTML = '🧊 <b>「📋 予定」タブの「解凍」で' + esc(planLab(d)) + 'に入っている注文だけ</b>を、エクセルの「解凍表作成」と同じ決まりで出しています（予定タブで作業日に入れていない注文は出ません。解凍の日は予定タブで変えられます）。数量(kg) に +α％を足して 1c/s の平均の重さで割り、切り上げた数が<b>解凍量</b>です。<b>同じ品目・肉の種類は納品先をまとめて1行</b>にしています（名前を押すと納品先・品目ごとの数量が開き、もう一度押すと閉じます）。<b>品目の行がある品目は、同じ納品先の肉の種類の行から自動で外して</b>、その肉の種類の行のすぐ下に少し下げて出しています（二重に数えません）。合挽などの2つの肉は割合で分けて、それぞれの肉の種類に足しています（アメスクは注文（テスト）の割合の設定・天柳事業所は 5:5）。注文（テスト）で「配送用」にした品目は出しません。天柳事業所は配送一覧、ほかは注文シートの注文です。kg が空の注文は品目の換算を使います（<span style="color:#2563eb;font-weight:700">換算あり</span>）。アークランドのからあげ（タイ産53-58g）は出していません。+α・重さ・備考などは下の「⚙️ 解凍表の設定」で変えられます';
   // 同じ「品目 or 肉の種類」の行は納品先をまとめて1行に（名前を押すと納品先・品目ごとの数量を開く／もう一度押すと閉じる）
   var nc = 4 + (has('p') ? 2 : 0) + (has('w') ? 1 : 0) + (has('n') ? 1 : 0);
   var h = '<thead><tr><th>品目 or 肉の種類</th><th>数量</th><th class="sum">解凍量</th><th>実数</th><th>在庫数</th>' + (has('p') ? '<th>+α</th><th>%</th>' : '') + (has('w') ? '<th>1c/s の重さ</th>' : '') + (has('n') ? '<th>備考</th>' : '') + '</tr></thead><tbody>';
@@ -1676,7 +1675,7 @@ function renderThaw(){
       });
     }
   });
-  if (!any) { h += '<tr><th>この納品日に解凍する注文はありません</th><td colspan="' + nc + '" class="z">—</td></tr>'; }
+  if (!any) { h += '<tr><th>' + (Object.keys(tds).length ? 'この日に解凍する注文はありません' : '解凍に入っている注文はまだありません（「📋 予定」タブで注文を作業日に入れると、前日の解凍に入ってここに出ます）') + '</th><td colspan="' + nc + '" class="z">—</td></tr>'; }
   h += '<tr class="tot"><th>合計</th><td><b>' + thawNum(Math.round(all.q * 1000) / 1000) + '</b><small>kg</small></td><td class="sum"><b>' + all.cs + '</b><small>c/s</small></td><td colspan="' + (nc - 2) + '"></td></tr></tbody>';
   var lf = '';
   if (c.left.length) {
@@ -1848,7 +1847,7 @@ function renderOrd(){
   };
   var head = function(cls){ return '<tr class="' + cls + '"><th>' + (cls === 'ohd' ? '納品先' : '📅 作業予定<small>ドラッグで入れる・動かす／右クリック・ダブルクリックで日を選べます</small>') + '</th>' + cd.map(function(d){ return '<th' + (d === t0 ? ' class="otd"' : '') + '>' + planLab(d) + (d === t0 ? '<small>今日</small>' : '') + '</th>'; }).join('') + '</tr>'; };
   $('planSel').innerHTML = '';
-  $('planNote').innerHTML = '<details class="ordhelp"><summary>📋 天柳事業所の配送一覧と注文シートの注文（3週間先まで）。注文を下の作業日へドラッグ、または右クリック・ダブルクリックで作業日を選べます（作業日は納品日まで）。<b>使い方</b></summary><div>📋 天柳事業所の「配送一覧」と、エクセル「2025年 NYK注文管理3」の「注文」シートの注文です（3週間先まで）。天柳事業所は1行にまとめ、ほかの納品先は初めは納品先ごとの合計だけ出しています（右端の ▼ を押すと品目ごとに開き、もう一度押すと閉じます）。<b>注文を下の「作業予定」の作業日へドラッグ</b>するか、<b>注文のマスを右クリック・ダブルクリック（スマホ・タブレットは1回押して色が付いたマスをもう一度押す）</b>と作業日を選ぶ窓が開きます（納品先だけの行は、そのマスの注文をまとめて入れます）。作業日に入れた注文はグレーになり、もう選べません（作業日を変える時は下の作業予定の方で動かします）。<b>解凍は作業日の前日に自動で入ります</b>（日曜は土曜）。解凍の日も下でドラッグ・押して変えられます。解凍に入った分は「🧊 解凍表」の「解凍日で見る」に出ます　<b>← 表は横にスクロールできます →</b></div></details>';
+  $('planNote').innerHTML = '<details class="ordhelp"><summary>📋 天柳事業所の配送一覧と注文シートの注文（3週間先まで）。注文を下の作業日へドラッグ、または右クリック・ダブルクリックで作業日を選べます（作業日は納品日まで）。<b>使い方</b></summary><div>📋 天柳事業所の「配送一覧」と、エクセル「2025年 NYK注文管理3」の「注文」シートの注文です（3週間先まで）。天柳事業所は1行にまとめ、ほかの納品先は初めは納品先ごとの合計だけ出しています（右端の ▼ を押すと品目ごとに開き、もう一度押すと閉じます）。<b>注文を下の「作業予定」の作業日へドラッグ</b>するか、<b>注文のマスを右クリック・ダブルクリック（スマホ・タブレットは1回押して色が付いたマスをもう一度押す）</b>と作業日を選ぶ窓が開きます（納品先だけの行は、そのマスの注文をまとめて入れます）。作業日に入れた注文はグレーになり、もう選べません（作業日を変える時は下の作業予定の方で動かします）。<b>解凍は作業日の前日に自動で入ります</b>（日曜は土曜）。解凍の日も下でドラッグ・押して変えられます。解凍に入った分だけが「🧊 解凍表」に出ます　<b>← 表は横にスクロールできます →</b></div></details>';
   if (!list.length) { $('planTbl').innerHTML = '<div class="empty">今日から先の注文はありません</div>'; $('mfgSet').innerHTML = ''; return; }
   var h = '<table class="ordt"><thead>' + head('ohd') + '</thead><tbody>', tot = {};
   G.forEach(function(g){
