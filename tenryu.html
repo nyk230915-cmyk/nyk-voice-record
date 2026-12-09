@@ -258,6 +258,17 @@ tr.owk th small,tr.osum th small{display:block;font-weight:400;color:#66788a;fon
 #planTbl table.ordt tr.ohd2 th{position:static;text-align:center;min-width:0;background:#dde9f4;color:#1d3b57}#planTbl table.ordt tr.ohd2 th:first-child{position:sticky;left:0;z-index:3;text-align:left}
 #planTbl table.ordt .och,#planTbl table.ordt .och *{white-space:normal;word-break:break-all}table.ordt td{overflow:hidden}
 /* 📋 注文 */
+#planTbl table.ordt{font-size:12.5px}#planTbl table.ordt th,#planTbl table.ordt td{padding:3px 6px;line-height:1.3}
+#planTbl table.ordt .oput,#planTbl table.ordt .och,#planTbl table.ordt .oen,#planTbl table.ordt .oit,#planTbl table.ordt .os,#planTbl table.ordt td.ocell b{font-size:12.5px}
+#planTbl table.ordt .oput{padding:1px 4px}#planTbl table.ordt .och{padding:2px 6px;margin:1px 0}
+#planTbl table.ordt .ocq,#planTbl table.ordt .ocq small,#planTbl table.ordt th small,#planTbl table.ordt .oen small{font-size:11px}
+#planTbl table.ordt thead th,#planTbl table.ordt tr.ohd2 th{padding:4px 6px}#planTbl table.ordt tr.ohd2 th{border-top-width:8px}
+#planTbl table.ordt .oop{height:22px;min-width:28px}
+#planTbl table.ordt td.ocell{white-space:normal}#planTbl table.ordt td.ocell .otg{margin:2px 3px 0 0;font-size:10.5px;padding:0 5px;max-width:100%;box-sizing:border-box}
+.oghost{position:fixed;z-index:60;pointer-events:none;background:#1d5f99;color:#fff;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700;box-shadow:0 4px 12px #0004;white-space:nowrap}body.odrag,body.odrag *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+#planTbl table.ordt .ocq small{display:block;margin-left:0;white-space:nowrap;word-break:keep-all}
+td.odrop.ong{background:#fdecea!important;box-shadow:inset 0 0 0 2px #c0392b!important}
+.ordhelp{margin:0}.ordhelp summary{cursor:pointer;color:#1d5f99}.ordhelp div{margin-top:4px}
 table.ordt,table.ordc{border-collapse:separate;border-spacing:0;font-size:13px}
 table.ordt th,table.ordt td,table.ordc th,table.ordc td{border-bottom:1px solid #e3e8ec;padding:6px 7px;vertical-align:top;background:#fff}
 table.ordt thead th,table.ordc thead th{background:#e3eee8;color:#1f3b2d;font-size:12.5px;white-space:nowrap;position:sticky;top:0}
@@ -1832,12 +1843,12 @@ function renderOrd(){
     a.forEach(function(o){ var w = S.w[o.k]; if (w && ws.indexOf(w) < 0) { ws.push(w); } }); ws.sort();
     var tg = ws.map(function(w){ return '<span class="otg w">作 ' + esc(planLab(w)) + '</span>'; }).join('');
     if (!todo.length) { var ts = []; a.forEach(function(o){ var t = ordThaw(o.k); if (ts.indexOf(t) < 0) { ts.push(t); } }); ts.sort();
-      return '<td class="ocell odone' + (cls || '') + '" title="作業日に入れてあります（下の作業予定で動かせます）"><b>' + esc(lab(a)) + '</b>' + tg + ts.map(function(t){ return '<span class="otg t">🧊 ' + esc(planLab(t)) + '</span>'; }).join('') + '</td>'; }
-    return '<td class="ocell' + (cls || '') + '"><button type="button" class="oput" draggable="true" data-ok="' + esc(todo.map(function(o){ return o.k; }).join('\n')) + '"><b>' + esc(lab(a)) + '</b>' + (todo.length < a.length ? tg + '<span class="otg un">残り ' + todo.length + '件</span>' : '') + '</button></td>';
+      return '<td class="ocell odone' + (cls || '') + '" title="作業日に入れてあります（下の作業予定で動かせます）"><b>' + esc(lab(a)) + '</b>' + tg + ts.map(function(t){ return '<span class="otg t">解 ' + esc(planLab(t)) + '</span>'; }).join('') + '</td>'; }
+    return '<td class="ocell' + (cls || '') + '"><div class="oput" role="button" tabindex="0" data-ok="' + esc(todo.map(function(o){ return o.k; }).join('\n')) + '"><b>' + esc(lab(a)) + '</b>' + (todo.length < a.length ? tg + '<span class="otg un">残り ' + todo.length + '件</span>' : '') + '</div></td>';
   };
   var head = function(cls){ return '<tr class="' + cls + '"><th>' + (cls === 'ohd' ? '納品先' : '📅 作業予定<small>ドラッグで入れる・動かす／右クリック・ダブルクリックで日を選べます</small>') + '</th>' + cd.map(function(d){ return '<th' + (d === t0 ? ' class="otd"' : '') + '>' + planLab(d) + (d === t0 ? '<small>今日</small>' : '') + '</th>'; }).join('') + '</tr>'; };
   $('planSel').innerHTML = '';
-  $('planNote').innerHTML = '📋 天柳事業所の「配送一覧」と、エクセル「2025年 NYK注文管理3」の「注文」シートの注文です（3週間先まで）。天柳事業所は1行にまとめ、ほかの納品先は初めは納品先ごとの合計だけ出しています（右端の ▼ を押すと品目ごとに開き、もう一度押すと閉じます）。<b>注文を下の「作業予定」の作業日へドラッグ</b>するか、<b>注文のマスを右クリック・ダブルクリック（スマホ・タブレットは1回押して色が付いたマスをもう一度押す）</b>と作業日を選ぶ窓が開きます（納品先だけの行は、そのマスの注文をまとめて入れます）。作業日に入れた注文はグレーになり、もう選べません（作業日を変える時は下の作業予定の方で動かします）。<b>解凍は作業日の前日に自動で入ります</b>（日曜は土曜）。解凍の日も下でドラッグ・押して変えられます。解凍に入った分は「🧊 解凍表」の「解凍日で見る」に出ます　<b>← 表は横にスクロールできます →</b>';
+  $('planNote').innerHTML = '<details class="ordhelp"><summary>📋 天柳事業所の配送一覧と注文シートの注文（3週間先まで）。注文を下の作業日へドラッグ、または右クリック・ダブルクリックで作業日を選べます（作業日は納品日まで）。<b>使い方</b></summary><div>📋 天柳事業所の「配送一覧」と、エクセル「2025年 NYK注文管理3」の「注文」シートの注文です（3週間先まで）。天柳事業所は1行にまとめ、ほかの納品先は初めは納品先ごとの合計だけ出しています（右端の ▼ を押すと品目ごとに開き、もう一度押すと閉じます）。<b>注文を下の「作業予定」の作業日へドラッグ</b>するか、<b>注文のマスを右クリック・ダブルクリック（スマホ・タブレットは1回押して色が付いたマスをもう一度押す）</b>と作業日を選ぶ窓が開きます（納品先だけの行は、そのマスの注文をまとめて入れます）。作業日に入れた注文はグレーになり、もう選べません（作業日を変える時は下の作業予定の方で動かします）。<b>解凍は作業日の前日に自動で入ります</b>（日曜は土曜）。解凍の日も下でドラッグ・押して変えられます。解凍に入った分は「🧊 解凍表」の「解凍日で見る」に出ます　<b>← 表は横にスクロールできます →</b></div></details>';
   if (!list.length) { $('planTbl').innerHTML = '<div class="empty">今日から先の注文はありません</div>'; $('mfgSet').innerHTML = ''; return; }
   var h = '<table class="ordt"><thead>' + head('ohd') + '</thead><tbody>', tot = {};
   G.forEach(function(g){
@@ -1852,7 +1863,7 @@ function renderOrd(){
   var W = {}, T = {};
   list.forEach(function(o){ var w = S.w[o.k]; if (!w) { return; } (W[w] = W[w] || []).push(o); var t = ordThaw(o.k); (T[t] = T[t] || []).push(o); });
   var chip = function(o, f){ var mv = f === 't' && S.t[o.k];
-    return '<button type="button" class="och ' + f + (mv ? ' mv' : '') + '" draggable="true" data-ck="' + esc(o.k) + '" data-cf="' + f + '"><span class="ocn">' + esc(o.ten ? '天柳事業所' : o.en + ' ' + o.it) + '</span><span class="ocq">' + esc(ordFmt(o.kg, o.n, o.alt)) + '<small>' + esc(planLab(o.d).replace(/\(.\)/, '')) + '納品' + (mv ? '・日を変更' : '') + '</small></span></button>'; };
+    return '<div class="och ' + f + (mv ? ' mv' : '') + '" role="button" tabindex="0" data-ck="' + esc(o.k) + '" data-cf="' + f + '"><span class="ocn">' + esc(o.ten ? '天柳事業所' : o.en + ' ' + o.it) + '</span><span class="ocq">' + esc(ordFmt(o.kg, o.n, o.alt)) + '<small>' + esc(planLab(o.d).replace(/\(.\)/, '')) + '納品' + (mv ? '・日を変更' : '') + '</small></span></div>'; };
   h += head('ohd2');
   h += '<tr class="owk"><th>🔪 作業</th>' + cd.map(function(d){ return '<td class="odrop" data-dd="' + d + '" data-df="w">' + (W[d] || []).map(function(o){ return chip(o, 'w'); }).join('') + '</td>'; }).join('') + '</tr>';
   h += '<tr class="owk"><th>🧊 解凍<small>作業日の前日</small></th>' + cd.map(function(d){ return '<td class="odrop" data-dd="' + d + '" data-df="t">' + (T[d] || []).map(function(o){ return chip(o, 't'); }).join('') + '</td>'; }).join('') + '</tr>';
@@ -1863,22 +1874,57 @@ function renderOrd(){
   if (dirty) { oxSave(); }
   [].forEach.call(document.querySelectorAll('[data-oo]'), function(b){ b.onclick = function(){ var e = b.getAttribute('data-oo'); ORD_OPEN[e] = !ORD_OPEN[e]; renderOrd(); }; });
   // ドラッグ（パソコン）
-  var drag = null;
+  var objs = function(ks){ return ks.split('\n').map(function(k){ return by[k]; }).filter(Boolean); };
+  // マウスでつかんで動かす（ブラウザのドラッグ機能は使わず、マウスの動きを追う）
+  var ORD_NOCLICK = false;
   [].forEach.call(document.querySelectorAll('[data-ok],[data-ck]'), function(b){
-    b.ondragstart = function(e){ drag = { k: b.getAttribute('data-ok') || b.getAttribute('data-ck'), f: b.getAttribute('data-cf') || 'w' }; try { e.dataTransfer.setData('text/plain', drag.k); e.dataTransfer.effectAllowed = 'move'; } catch (x) {} document.body.classList.add('odrag', 'odrag-' + drag.f); };
-    b.ondragend = function(){ document.body.classList.remove('odrag', 'odrag-w', 'odrag-t'); [].forEach.call(document.querySelectorAll('.odrop.ov'), function(x){ x.classList.remove('ov'); }); };
-  });
-  [].forEach.call(document.querySelectorAll('.odrop'), function(td){
-    var ok = function(){ return drag && drag.f === td.getAttribute('data-df'); };
-    td.ondragover = function(e){ if (ok()) { e.preventDefault(); td.classList.add('ov'); } };
-    td.ondragleave = function(){ td.classList.remove('ov'); };
-    td.ondrop = function(e){ e.preventDefault(); if (!ok()) { return; } ordSet(drag.k, drag.f, td.getAttribute('data-dd')); drag = null; };
+    b.onmousedown = function(e){
+      if (e.button !== 0) { return; }
+      e.preventDefault();
+      var sx = e.clientX, sy = e.clientY, dg = null, gh = null, cur = null, box = $('planTbl'), tm = null, lx = sx, ly = sy;
+      var start = function(){
+        dg = { k: b.getAttribute('data-ok') || b.getAttribute('data-ck'), f: b.getAttribute('data-cf') || 'w' }; dg.lim = ordLim(objs(dg.k));
+        ordSel(null); ordClose(); document.body.classList.add('odrag', 'odrag-' + dg.f);
+        gh = document.createElement('div'); gh.className = 'oghost'; gh.textContent = (b.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40); document.body.appendChild(gh);
+      };
+      var mark = function(td){
+        if (cur && cur !== td) { cur.classList.remove('ov', 'ong'); }
+        cur = td; if (td) { td.classList.add('ov'); td.classList.toggle('ong', dg.f === 'w' && td.getAttribute('data-dd') > dg.lim); }
+      };
+      var hit = function(x, y){ var el = document.elementFromPoint(x, y), td = el && el.closest ? el.closest('td.odrop') : null; return td && td.getAttribute('data-df') === dg.f ? td : null; };
+      // 端に来たら表を横に・画面を縦に少しずつ動かす
+      var edge = function(){
+        if (!dg) { return; }
+        var r = box.getBoundingClientRect(), dx = 0, dy = 0;
+        if (lx > r.right - 40) { dx = 18; } else if (lx < r.left + 190 && lx > r.left) { dx = -18; }
+        if (ly > window.innerHeight - 30) { dy = 14; } else if (ly < 30) { dy = -14; }
+        if (dx) { box.scrollLeft += dx; } if (dy) { window.scrollBy(0, dy); }
+        if (dx || dy) { mark(hit(lx, ly)); }
+      };
+      var mv = function(ev){
+        lx = ev.clientX; ly = ev.clientY;
+        if (!dg) { if (Math.abs(lx - sx) + Math.abs(ly - sy) < 6) { return; } start(); tm = setInterval(edge, 40); }
+        gh.style.left = (lx + 12) + 'px'; gh.style.top = (ly + 12) + 'px';
+        mark(hit(lx, ly));
+      };
+      var up = function(){
+        document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); clearInterval(tm);
+        if (!dg) { return; }
+        ORD_NOCLICK = true; setTimeout(function(){ ORD_NOCLICK = false; }, 0);
+        if (gh) { gh.remove(); } document.body.classList.remove('odrag', 'odrag-w', 'odrag-t');
+        var td = cur; if (td) { td.classList.remove('ov', 'ong'); }
+        if (!td) { return; }
+        var dd = td.getAttribute('data-dd');
+        if (dg.f === 'w' && dd > dg.lim) { alert('納品日（' + planLab(dg.lim) + '）より後の日には作業を入れられません。\n' + planLab(dg.lim) + 'までの日に入れてください。'); return; }
+        ordSet(dg.k, dg.f, dd);
+      };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    };
   });
   // 押して日を選ぶ（スマホ・タブレットも）
-  var objs = function(ks){ return ks.split('\n').map(function(k){ return by[k]; }).filter(Boolean); };
   [].forEach.call(document.querySelectorAll('[data-ok],[data-ck]'), function(b){
     var open = function(){ ordSel(null); ordPop(b, objs(b.getAttribute('data-ok') || b.getAttribute('data-ck')), b.getAttribute('data-cf') || 'w', cd); };
-    b.onclick = function(){ if (ORD_SEL === b) { open(); } else { ordSel(b); } };
+    b.onclick = function(){ if (ORD_NOCLICK) { return; } if (ORD_SEL === b) { open(); } else { ordSel(b); } };
     b.oncontextmenu = function(e){ e.preventDefault(); open(); };
   });
 }
@@ -1891,6 +1937,8 @@ function ordSet(ks, f, d){
   });
   oxSave(); renderOrd();
 }
+// 作業に入れられる一番遅い日（まとめて入れる時はいちばん早い納品日）
+function ordLim(os){ var m = ''; (os || []).forEach(function(o){ if (!m || o.d < m) { m = o.d; } }); return m || '9999-12-31'; }
 var ORD_SEL = null;
 function ordSel(b){ if (ORD_SEL && ORD_SEL !== b) { ORD_SEL.classList.remove('osel'); } ORD_SEL = b; if (b) { b.classList.add('osel'); } }
 function ordClose(){ if (ORD_POP) { ORD_POP.remove(); ORD_POP = null; } }
@@ -1899,13 +1947,15 @@ function ordPop(el, os, f, cd){
   var S = ordS(), o = os[0], one = os.length === 1, ks = os.map(function(x){ return x.k; }).join('\n'), t0 = (PLAN && PLAN.today) || TODAY || isoToday();
   var cur = f === 'w' ? (S.w[o.k] || ordPrev(o.d)) : ordThaw(o.k);
   if (f === 'w' && !S.w[o.k] && cur < t0) { cur = t0; }
-  if (cd.indexOf(cur) < 0) { cur = cd.filter(function(d){ return d <= o.d; }).slice(-1)[0] || cd[0]; }
+  var lim = ordLim(os), ds = f === 'w' ? cd.filter(function(d){ return d <= lim; }) : cd; if (!ds.length) { ds = [lim]; }
+  if (f === 'w' && cur > lim) { cur = lim; }
+  if (ds.indexOf(cur) < 0) { cur = ds.filter(function(d){ return d <= lim; }).slice(-1)[0] || ds[0]; }
   var s = { kg: 0, n: 0 }; os.forEach(function(x){ s.kg += x.kg; s.n += x.ten ? x.n : 1; });
   var p = document.createElement('div'); p.className = 'opop';
   p.innerHTML = '<div class="opt">' + esc(one ? ordName(o) : o.en + '（' + os.length + '品目まとめて）') + '<small>' + esc(planLab(o.d)) + '納品・' + esc(one ? ordFmt(o.kg, o.n, o.alt) : ordFmt(s.kg, s.n)) + '</small>'
     + (one ? '' : '<small>' + esc(os.map(function(x){ return x.it; }).join('・')) + '</small>') + '</div>'
-    + '<label class="opr">' + (f === 'w' ? '作業日' : '解凍日') + ' <select id="opD">' + cd.map(function(d){ return '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>' + planLab(d) + '</option>'; }).join('') + '</select></label>'
-    + (f === 'w' ? '<div class="opn">解凍は作業日の前日（<b id="opT"></b>）に自動で入ります</div>' : '<div class="opn">作業日 ' + esc(planLab(S.w[o.k])) + '（自動なら ' + esc(planLab(ordPrev(S.w[o.k]))) + ' に解凍）</div>')
+    + '<label class="opr">' + (f === 'w' ? '作業日' : '解凍日') + ' <select id="opD">' + ds.map(function(d){ return '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>' + planLab(d) + '</option>'; }).join('') + '</select></label>'
+    + (f === 'w' ? '<div class="opn">作業日は納品日（' + esc(planLab(lim)) + '）までの日から選べます</div><div class="opn">解凍は作業日の前日（<b id="opT"></b>）に自動で入ります</div>' : '<div class="opn">作業日 ' + esc(planLab(S.w[o.k])) + '（自動なら ' + esc(planLab(ordPrev(S.w[o.k]))) + ' に解凍）</div>')
     + '<div class="opb"><button type="button" class="pb" id="opOk">' + (f === 'w' ? (S.w[o.k] ? '移動する' : '作業日に入れる') : '解凍日を変える') + '</button>'
     + (f === 'w' && S.w[o.k] ? '<button type="button" class="pb2" id="opDel">作業日から外す</button>' : '')
     + (f === 't' && S.t[o.k] ? '<button type="button" class="pb2" id="opBack">作業日の前日に戻す</button>' : '')
