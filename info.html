@@ -328,6 +328,15 @@
   .khp .kpc.sm { margin-left: auto; text-align: right; }
   .khp .kpc.sm b { color: #1d5a30; }
   .khps { font-size: 10.5px; color: var(--faint); font-weight: 700; margin: 2px 2px 0; }
+  .khg .kgrv { color: #a33; }
+  /* 歩留まり（製造数の合計の下） */
+  .khy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 4px 0 0; padding: 4px 8px; background: #fdeeee; border-radius: 8px; font-size: 12px; font-weight: 800; color: #a33; }
+  .khy b { font-size: 15px; font-family: "Inter", sans-serif; }
+  .khy b small { font-size: 11px; margin-left: 1px; }
+  /* 計算式を左、歩留まりを右に（2026-12-09） */
+  .khy .s { order: -1; font-size: 10.5px; color: #8a5a5a; font-weight: 700; }
+  .khy > span:first-child { margin-left: auto; }
+  .khy.na b { font-size: 12px; color: var(--faint); }
   .kgrest { background: #fff7e8; border: 1px solid #f0d9ad; border-radius: 9px; padding: 6px 9px; margin: 0 0 6px; font-size: 12px; font-weight: 800; color: #6b4a12; }
   .kgrest .q { display: block; font-size: 12px; margin-bottom: 2px; }
   .kgrest button { margin-top: 4px; font: inherit; font-size: 12px; font-weight: 900; border: 1px solid #d9b46a; background: #fff; color: #6b4a12; border-radius: 7px; padding: 3px 10px; }
@@ -1640,7 +1649,8 @@
       var pr = kgProd(d);
       if (pr) { h += kgProdHtml(d, r, pr); }
       var hb = r && r.v && r.v.done && r.v.done[2];
-      h += '<div class="khg">' + KG.map(function (k) { return '<div><span class="l">' + k[1] + '</span><span class="v">' + (r ? kgVal(kgV2(r, k[0])) : '—') + '</span></div>'; }).join('') + (hb ? '<div><span class="l">半端</span><span class="v">' + esc(String(hb)) + '<small>kg</small></span></div>' : '') + '</div></div>';
+      h += '<div class="khg">' + KG.map(function (k) { return '<div><span class="l">' + k[1] + '</span><span class="v">' + (r ? kgVal(kgV2(r, k[0])) : '—') + '</span></div>'; }).join('') + (hb ? '<div><span class="l">半端</span><span class="v">' + esc(String(hb)) + '<small>kg</small></span></div>' : '') +
+        (pr && !pr.na ? '<div><span class="l">前日の残り</span><span class="v kgrv">' + (pr.rest > 0.001 ? '−' + kgFromP(pr.rest) : kgFromP(0)) + '</span></div>' : '') + '</div></div>';   // 製造数＝入力した数 − 前日の残り（2026-12-09）
     }
     return h + '</div>';
   }
@@ -1680,7 +1690,21 @@
     var arc = pr.na ? '—' : (ng ? '−' + kgFromP(-pr.prod) : kgFromP(Math.max(0, pr.prod))) + (ng ? '' : '<em>（' + kg(ak) + '）</em>');
     var tyt = ty === null ? '<small>…</small>' : ty ? kg(ty) : '—', sum = pr.na || ty === null ? '—' : kg(ak + ty);
     return '<div class="khp' + (ng ? ' ng' : '') + '"><span>製造数</span><span class="kpc"><i>アークランド</i><b>' + arc + '</b></span><span class="kpc"><i>天柳事業所</i><b>' + tyt + '</b></span><span class="kpc sm"><i>合計</i><b>' + sum + '</b></span></div>' +
-      '<div class="khps">' + (pr.na ? 'アークランド：前の日の数か納品数がないので出せません' : 'アークランド：入力 ' + kgFromP(pr.tot) + ' − 前日の残り ' + kgFromP(pr.rest) + (ng ? '（残りより少ない）' : '')) + '</div>';
+      kgYieldHtml(d, pr.na || ty === null ? null : ak + ty);
+  }
+  // 歩留まり（2026-12-09）：製造数の合計 ÷（その日のタンブリングの回転数 × 1回転分の原料198kg）× 100
+  //   回転数はその日の作業（議事録の ToDo、なければカレンダー）の「タンブリング：3回転」から読む
+  var KG_ROT_KG = 198;
+  function kgRot(d) {
+    var n = 0;
+    workOf(d).forEach(function (it) { [it.t].concat(it.subs || []).forEach(function (s) { var m = !n && String(s).match(/タンブリング[^0-9０-９]{0,8}([0-9０-９]+)\s*回転/); if (m) { n = +m[1].normalize('NFKC'); } }); });
+    return n;
+  }
+  function kgYieldHtml(d, sum) {
+    var rot = kgRot(d);
+    if (!rot || sum === null) { return '<div class="khy na"><span>歩留まり</span><b>—</b><span class="s">' + (!rot ? 'この日の作業にタンブリングの回転数がありません' : '製造数の合計が出ていません') + '</span></div>'; }
+    var raw = rot * KG_ROT_KG, p = Math.round(sum / raw * 1000) / 10;
+    return '<div class="khy"><span>歩留まり</span><b>' + esc(p.toFixed(1)) + '<small>%</small></b><span class="s">合計 ' + esc(String(Math.round(sum * 100) / 100)) + 'kg ÷（' + rot + '回転 × ' + KG_ROT_KG + 'kg ＝ ' + raw + 'kg）× 100</span></div>';
   }
   // からあげの完成数を保存したら、その日の今日の作業の「タンブリング」に自動でチェック（2026-12-07）
   function kgTumbleCheck(d) { try { var n = 0; workOf(d).forEach(function (it) { var k = checkKey(d, 'work', it.t); if (/タンブリング/.test(it.t) && !isDone(k)) { saveCheck(k, true); n++; } }); if (n) { toast('保存しました。今日の作業の「タンブリング」にチェックしました'); } } catch (e) {} }
@@ -2126,6 +2150,7 @@
         sec('✅', 'チェックの付け方', ul(['□を押すと ✓ が付き、<b>「✓ 関 13:52」</b> のように名前と時刻が全員に見えます', 'もう一度押すと外れます。ほかの人が付けたものを外すときは確認が出ます', '議事録のToDoとカレンダーの作業は同じものなので、どちらで付けても両方に付きます', '天柳事業所の作業は、集計で「全て完了」してエクセルに入ると自動でチェックが付きます（全て完了した人の名前）'])) +
         sec('🍗', 'からあげの数量を入れる', ul(['ホームの「鶏ももの在庫」の上にあります。右上の赤い「<b>✎ 編集</b>」を押した時だけ入力できます', '完成数・箱詰め未完・後張り・明後日分を入れて「保存」。全員の画面に出ます（「やめる」で元のまま）', '明後日分の下の「<b>半端</b>」には、1p（4kg）に満たない分を<b>kg</b>で入れます（例：1.2kg。4kg以上は1pとして入れる）。<b>必須</b>です（はじめは空白。半端がないときは0）。残数・製造数の計算にも入ります', '後張りの下の「<b>天柳事業所</b>」には、天柳事業所のからあげ（唐揚げ下味付）の注文数（kg）が自動で入ります。納品日の前日に作るので、翌日に納品がある日はその納品分、土曜日は月曜納品分です（日曜日は入りません）。違うときは編集で直せます（残数の計算には入りません）', '完成数を保存すると、その日の今日の作業の「タンブリング」に自動でチェックが付きます', '過去1週間の「製造数」は、アークランド（半端も入れて計算・kgも表示）・天柳事業所・合計（kg）を日ごとに出します', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます（入れ忘れた前日分を入れるとき）', '残数＝前日製造分−今日の納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引きます（1c/s＝3p）。足りないときは赤で「不足」', '今日の納品数は、MESCAの受注日が今日の合計です。受注日が今日でないときは赤で「今日ではありません」と出ます', '「完成数」を押すと、曜日ごとの完成数の表が出ます']), { man: ['kg'] }) +
         sec('🍗', 'からあげの数量を直す（今日の分・過去の日）', ul(['今日の分：右上の「✎ 編集」で直して保存', '過去の日：ボードを押して「過去1週間」を開き、右上の「✎ 編集」→ 直したい日の「✎ この日を直す」', '記録のない日は「✎ この日を入れる」（入れ忘れた日もここから）', '上の欄がオレンジの「○/○の分」に変わるので、数を直して「○/○の分として保存」']), { man: ['kged'] }) +
+        sec('📈', '過去1週間の製造数・歩留まり', ul(['<b>製造数</b>：アークランド（入力した数 − 前日の残り）・天柳事業所・合計。前日の残りは半端の隣に「−12c/s」のように赤で出ます', '<b>歩留まり</b>（薄い赤の枠）：製造数の合計 ÷（回転数 × 198kg）× 100。左に計算式、右に％が出ます', '回転数は、その日の議事録の ToDo の「タンブリング：3回転」から自動で読みます。回転数がない日・製造数が出ない日は「—」'])) +
         sec('🚚', '店舗直送の数を入れる', ul(['「今日の納品数」の「✎ 編集」で、MESCAに出ない店舗直送（からやま各店）の数を入れられます', '店舗を選んで数（c/s）を入れて保存すると、納品数と残数に足されます']), { man: ['kd'] }) +
         sec('🐔', '天柳事業所用に分けた数・使った数を入れる', ul(['「🐔 鶏ももの在庫」で、品目のカード（鶏もも200up・260/280・53/58）の右上の赤い「<b>入力</b>」を押します', '<b style="color:#b5600b">🏭 オレンジ＝天柳事業所で使った数</b>（天柳事業所用から引く）と、<b style="color:#1f5f9e">📦 青＝天柳事業所用に分けた数</b>（在庫から引いて天柳事業所用に足す）', '使っていない・分けていない方は空のまま「保存」。同じ日にもう一度入れると上書き', '保存すると、カードの下に同じ色で「分けた」「使った」が出て、在庫と「天柳事業所用」の数が自動で変わります']), { man: ['tymv'] }) +
         sec('🐔', '在庫の動きを直す（解凍・仕入・アメスク納品）', ul(['鶏もものカードを押すと「在庫の動き」と「天柳事業所用の動き」が開き、いつ・誰が入れたか確認できます', '「在庫の動き」の「✎編集」で、先の予定と今日・過去1週間の動きの数を直したり、動きを足したりできます', '動きの名前は「仕入」「解凍」「アメスク納品」「天柳事業所用追加」「天柳事業所用使用」「棚卸し」です。「＋ 動きを追加」のプルダウンも同じ名前です', '仕入の行（足すときも）は下の「🚚 仕入先」の欄に仕入先（例：SE）を入れられます。カレンダーは「仕入：SE：品目 数」の形になります', '保存するとカレンダーの文字も書き変わります（全員の画面に出ます）', '「すべての動き ›」で、最初からの動きを月・種類で絞り込んで見られます（エクセルにも出せます）']), { man: ['mv'] })) +
