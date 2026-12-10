@@ -235,10 +235,6 @@ header a.hb{color:#fff;background:#ffffff1f;border:1px solid #ffffff55;border-ra
 #vtabs::-webkit-scrollbar{display:none}
 @media (max-width:640px){#vtabs .lg2{display:none} #vtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px} #vtabs button{padding:9px 1px;font-size:13.5px;min-width:0;text-align:center;overflow:hidden}} /* スマホは4つずつ2段（横にはみ出して見えないタブを作らない） */
 #vtabs button{font:inherit;flex:none;padding:9px 14px;border:0;border-radius:10px;background:#dfe6ec;color:#56687a;font-weight:700;font-size:15px;white-space:nowrap}
-/* 別ページのタブ（使用原料など）：タブの列はそのままで、下に別のページを出す */
-#pgv{display:none}body.pgOn{overflow:hidden}body.pgOn #pgv{display:block;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg)}#pgv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}#pgv iframe.on{display:block}#pgv .ld{padding:40px;text-align:center;color:#66788a}
-body.pgOn .wrap>.card,body.pgOn #result,body.pgOn #plan{display:none!important}body.pgOn .wrap{max-width:none}
-#vtabs button[data-page].on{color:#2f6f4f;box-shadow:0 -3px 0 #2f6f4f inset,0 1px 3px #0002}
 #vtabs button.on{background:#fff;color:var(--acc);box-shadow:0 -3px 0 var(--acc) inset,0 1px 3px #0002}
 #vtabs button[data-v=meat].on,#vtabs button[data-v=mfg].on,#vtabs button[data-v=en].on{color:#2f6f4f;box-shadow:0 -3px 0 #2f6f4f inset,0 1px 3px #0002}
 body.planOn .wrap>.card,body.planOn #result{display:none}
@@ -615,7 +611,6 @@ body #plan .msec tr.sz th{white-space:nowrap;max-width:none;position:static}
 <div id="addAlert"><div class="box"><div class="t">🔔 新規注文が追加されました</div><div class="sub" id="addMsg"></div><ul id="addList"></ul><button id="addOk">確認しました</button></div></div>
 <div class="wrap">
 <div id="vtabs"><button data-v="ox">🥩 注文数</button><button data-v="mfg">🏭 製造</button><button data-v="tally">🎙️ 集計</button><button data-v="en">🚚 配送</button><button data-v="ord">📋 予定</button><button data-v="thaw">🧊 解凍表</button><button data-v="stk" hidden>🗄 在庫</button><button data-page="genryo.html">🍖 使用原料</button></div>
-<div id="pgv"></div>
 <div id="plan">
   <div class="pwrap">
     <div class="psel" id="planSel"></div>
@@ -2521,19 +2516,21 @@ function renderMfgSet(gm){
   }; });
 }
 // 上のタブ：注文数／製造／集計／配送
-// 別ページのタブ：1回開いたページは消さずに残す（2回目からすぐ出る・途中の選択も消えない）
-function pgSize(){ if (document.body.classList.contains('pgOn')) { $('pgv').style.top = Math.ceil($('vtabs').getBoundingClientRect().bottom + 6) + 'px'; } }
+// 別ページのタブ（使用原料など）：NYKインフォメーションの帯の位置から、画面いっぱいに開く。閉じるのは別ページの「戻る」（nyk-share.js）
+// 1回開いたページは消さずに残す（2回目からすぐ出る・途中の選択も消えない）。1時間たったら読み直す
 function pgShow(src){
-  var w = $('pgv'); document.body.classList.toggle('pgOn', !!src); if (!src) { return; }
-  window.scrollTo(0, 0); var f = w.querySelector('iframe[data-src="' + src + '"]');
-  if (!f) { f = document.createElement('iframe'); f.setAttribute('data-src', src); f.title = src; f.src = src + '?v=' + Date.now(); w.appendChild(f); }
-  [].forEach.call(w.querySelectorAll('iframe'), function(x){ x.classList.toggle('on', x === f); }); pgSize();
+  var host = window; try { if (window.parent !== window && window.parent.document.body) { host = window.parent; } } catch(e){}
+  var f = host.document.querySelector('iframe[data-nykpage="' + src + '"]');
+  if (f && Date.now() - (+f.getAttribute('data-at')) > 36e5) { f.remove(); f = null; }
+  if (f) { if (f.contentWindow.nykShow) { f.contentWindow.nykShow(); } else { f.style.display = ''; } return; }
+  f = host.document.createElement('iframe'); f.setAttribute('data-nykpage', src); f.setAttribute('data-at', Date.now()); f.title = '使用原料';
+  f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;margin:0;background:#f2f4f7;z-index:50';   // 現場連絡の呼び出し（8998〜）よりは下
+  f.src = src + '?v=' + Date.now(); host.document.body.appendChild(f);
 }
-window.addEventListener('resize', pgSize);
 [].forEach.call(document.querySelectorAll('#vtabs button'), function(b){ b.onclick = function(){
   var v = b.getAttribute('data-v'), pg = b.getAttribute('data-page');
+  if (pg) { pgShow(pg); return; }   // 前のタブはそのまま（戻ると元の画面）
   [].forEach.call(document.querySelectorAll('#vtabs button'), function(x){ x.classList.toggle('on', x === b); });
-  pgShow(pg); if (pg) { ordClose(); return; }
   document.body.classList.toggle('mfgOn', v === 'mfg'); document.body.classList.toggle('stkOn', v === 'stk'); document.body.classList.toggle('oxOn', v === 'ox' || v === 'thaw' || v === 'ord'); if (v !== 'ord') { ordClose(); }
   if (v === 'tally') { document.body.classList.remove('planOn'); return; }
   var was = document.body.classList.contains('planOn');
