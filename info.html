@@ -336,7 +336,8 @@
   .khp .kpc.sm b { color: #1d5a30; }
   .khps { font-size: 10.5px; color: var(--faint); font-weight: 700; margin: 2px 2px 0; }
   .khg .kgrv { color: #a33; }
-  .ordp { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800; color: #1d5f99; background: #e3eefa; border-radius: 6px; padding: 0 5px; vertical-align: 1px; }
+  .osh { display: inline-block; margin-left: 6px; font-size: 11px; color: #5b6875; background: #eceff2; border-radius: 6px; padding: 0 6px; }
+  .oit { color: var(--ink, #1c2a3a); line-height: 1.55; } .oit b, .row .rt b { font-variant-numeric: tabular-nums; } .shno .tb { color: #6b7785; } .shno .cb0 { flex: none; width: 26px; }
   /* 歩留まり（製造数の合計の下） */
   .khy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 4px 0 0; padding: 4px 8px; background: #fdeeee; border-radius: 8px; font-size: 12px; font-weight: 800; color: #a33; }
   .khy b { font-size: 15px; font-family: "Inter", sans-serif; }
@@ -1045,22 +1046,70 @@
     return '✓ ' + (c.n ? c.n + ' ' : '') + t;
   }
   function stampHtml(k) { var c = chk(k); return c ? '<div class="stamp">' + esc(stampText(c)) + (c.sv ? '<span class="sv">保存中</span>' : '') + '</div>' : ''; }
-  // 天柳事業所管理の「📋 予定」タブの納品（納品日がその日の注文）を「明日の作業」の納品に足す（2026-12-09）
-  //   カレンダーにもう同じ納品先の納品がある時は足さない（二重にしない）。読み込み中・読めない時は何も足さない
-  function ordShipText(o) { return o.en === '天柳事業所' ? '天柳事業所：' + o.kg + 'kg' + (o.ko ? '、' + o.ko + '件' : '') : o.en + '：' + o.its.map(function (x) { return x.it + (x.q ? ' ' + x.q : ''); }).join('、'); }
+  // 注文の納品（納品日がその日の注文・注文タブと同じ数）を「今日の作業」「明日の作業」の納品に出す（2026-12-09 明日・2026-12-11 今日）
+  //   カレンダーにもう同じ納品先の納品がある時は行を足さず、その行の下に注文の数を出す（二重にしない）
+  //   チェックのキーは納品先だけ（s＝「注文｜納品先」）。注文の数が変わってもチェックが外れないように
+  function ordShipText(o) { return o.en === '天柳事業所' ? o.kg + 'kg' + (o.ko ? '、' + o.ko + '件' : '') : o.its.map(function (x) { return x.it + (x.q ? ' ' + x.q : ''); }).join('、'); }
+  // エクセルで注文管理していない納品先：カレンダーの「浜宏：鶏もも 20kg、鶏むね 4kg、12月14日(月)納品分」の行を注文として読む（2026-12-11）
+  //   納品日は「○月○日納品分」。無ければカレンダーのその日。「納品」の行に中身があればそちらを使う
+  var CAL_ORD = ['浜宏'];
+  function calOrders() {
+    var out = {}, pr = {};
+    Object.keys(S.cal.days).sort().forEach(function (d) {
+      S.cal.days[d].forEach(function (x) {
+        if (x.t !== 'work' && x.t !== 'ship') { return; }
+        var m = String(x.s).replace(/^([①-⑳❓]|\d+[.．、])\s*/, '').match(/^([^：:]+)[：:](.+)$/), en = m && m[1].trim(); if (!m || CAL_ORD.indexOf(en) < 0) { return; }
+        var its = [], dd = d;
+        splitTop(m[2]).forEach(function (p) {
+          p = p.trim(); var q = p.match(/(?:(\d{1,2})月)?(\d{1,2})日(?:[(（][日月火水木金土][)）])?納品分/);
+          if (q) { var mo = q[1] ? +q[1] : +d.slice(5, 7), y = +d.slice(0, 4) + (q[1] && mo < +d.slice(5, 7) - 6 ? 1 : 0); dd = y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + q[2]).slice(-2); return; }
+          p = p.replace(/[（(]([^（）()]*)納品分[）)]/, '').replace(/^❓\s*/, '').trim(); if (!p || /納品分$/.test(p)) { return; }
+          var e = p.replace(/[（(][^（）()]*[）)]$/, '').trim(), n = e.match(/^(.+?)\s*[×x]?\s*(\d+(?:\.\d+)?)\s*(kg|c\/s|p|本|枚|個|パック|袋|ケース)$/);
+          if (n) { its.push({ it: n[1].trim(), n: +n[2], u: n[3], q: n[2] + n[3] }); } else if (x.t === 'work' ? /\d/.test(e) : true) { its.push({ it: e, q: '' }); }
+        });
+        its = its.filter(function (y) { return y.n || !/製造|持って|伝票/.test(y.it); });
+        var k = dd + '|' + en, w = (its.some(function (y) { return y.n; }) ? 2 : 0) + (x.t === 'ship' ? 1 : 0);
+        if (its.length && !(pr[k] > w)) { pr[k] = w; out[k] = { d: dd, en: en, its: its }; }
+      });
+    });
+    return Object.keys(out).sort().map(function (k) { return out[k]; });
+  }
+  // 注文タブ（tenryu.html・同じ場所）に渡す。行の形は注文のデータと同じ [納品日, 納品先, 品目, 規格, 肉種類, [[数, 単位]], 0, 1]
+  //   肉の種類は方針「浜宏：鶏は国産、豚・牛は輸入」で決まるものだけ入れる（分からないものは空）
+  var CAL_MEAT = { '鶏もも': '国産鶏もも', '鶏むね': '国産鶏むね', '手羽先': '国産手羽先', '豚ロース': '輸入豚ロース', '豚ロース160g': '輸入豚ロース', '豚肩ロース': '輸入豚肩ロース', '豚バラ': '輸入豚バラ', '牛バラ': '輸入牛バラ', '牛肩': '輸入牛肩' };
+  function calOrdShare() {
+    try {
+      var t = today(), rows = [];
+      calOrders().forEach(function (o) { if (o.d >= t) { o.its.forEach(function (x) { rows.push([o.d, o.en, x.it, '', CAL_MEAT[x.it.replace(/^国産/, '')] || '', x.n ? [[x.n, x.u]] : [], 0, 1]); }); } });
+      localStorage.setItem('nykCalOrd', JSON.stringify(rows));
+    } catch (e) {}
+  }
+  // その日の納品（注文のデータ＋カレンダーの注文）。st：''＝読めた・load＝読み込み中・err＝読めない
+  function ordShipOf(d) {
+    var v = (S.ordShip = S.ordShip || {})[d], at = (S.ordShipAt = S.ordShipAt || {})[d] || 0;
+    if (Date.now() - at > (v && v.err ? 60000 : 600000)) { ordShipGet(d); v = S.ordShip[d]; }
+    var l = v && !v.err ? v.slice() : [];
+    calOrders().forEach(function (o) { if (o.d === d && !l.some(function (y) { return y.en.indexOf(o.en) >= 0; })) { l.push(o); } });
+    return { l: l, st: v === null ? 'load' : v.err ? 'err' : '' };
+  }
   function ordShipAdd(d, items) {
-    var v = (S.ordShip = S.ordShip || {})[d]; if (v === undefined) { ordShipGet(d); return items; }
-    if (!v || v.err || !v.length) { return items; }
-    var cal = items.filter(function (x) { return x.t === 'ship'; }).map(function (x) { return String(x.s); }).join('｜');
-    var add = v.filter(function (o) { return cal.indexOf(o.en) < 0; }).map(function (o) { return { t: 'ship', s: ordShipText(o), ord: 1 }; });
-    if (!add.length) { return items; }
+    var r = ordShipOf(d), used = {};
+    items = items.map(function (x) {
+      if (x.t !== 'ship') { return x; }
+      var os = r.l.filter(function (o) { return String(x.s).indexOf(o.en) >= 0; }); if (!os.length) { return x; }
+      os.forEach(function (o) { used[o.en] = 1; });
+      var o = os[0]; if (os.length > 1 || o.its && o.its.every(function (y) { return String(x.s).indexOf(y.it) >= 0 && (!y.q || String(x.s).indexOf(y.q) >= 0); })) { return x; }
+      var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.oq = ordShipText(o); return y;
+    });
+    var add = r.l.filter(function (o) { return !used[o.en]; }).map(function (o) { return { t: 'ship', s: '注文｜' + o.en, ord: o }; });
+    if (!add.length && !items.some(function (x) { return x.t === 'ship'; })) { add = [{ t: 'ship', s: '', no: r.st || 'none' }]; }
     var out = [], put = false;
     items.forEach(function (x) { if (!put && RANK[x.t] > RANK.ship) { out = out.concat(add); put = true; } out.push(x); });
     return put ? out : out.concat(add);
   }
   function ordShipGet(d) {
-    S.ordShip[d] = null;
-    api('ordShip', [S.key, d]).then(function (r) { S.ordShip[d] = r || []; }).catch(function () { S.ordShip[d] = { err: 1 }; }).then(function () {
+    S.ordShipAt[d] = Date.now(); if (!S.ordShip[d] || S.ordShip[d].err) { S.ordShip[d] = null; }   // 前に読めた分があれば、読み直す間もそのまま出す
+    api('ordShip', [S.key, d]).then(function (r) { S.ordShip[d] = r || []; }).catch(function () { if (!S.ordShip[d]) { S.ordShip[d] = { err: 1 }; } }).then(function () {
       if (S.tab === 'home' && !S.screen && !S.kgEdit && !S.tyEdit && !S.kdEdit && !S.mvEdit) { render(); }
     });
   }
@@ -1077,9 +1126,14 @@
       '<div class="tb"><div class="tt">' + numbered(it.t) + '</div>' +
       it.subs.map(function (s) { return '<div class="sub">・' + esc(s) + '</div>'; }).join('') + stampHtml(k) + '</div></div>';
   }
+  function ordShipBody(o) {
+    if (o.en === '天柳事業所') { return '<span class="rt">天柳事業所　<b>' + esc(ordShipText(o)) + '</b></span>'; }
+    return '<span class="rt">' + esc(o.en) + '</span>' + o.its.map(function (x) { return '<div class="oit">' + esc(x.it) + '　<b>' + esc(x.q) + '</b>' + (x.sh ? '<span class="osh">配送用</span>' : '') + '</div>'; }).join('');
+  }
   function rowHtml(date, x) {
     var k = checkKey(date, x.t, x.s), bp = x.t === 'buy' ? buyParse(x.s) : null;
-    var body = bp ? buyBody(bp.head, bp.parts, newPill(x.isNew)) : '<span class="rt">' + esc(x.s) + '</span>' + newPill(x.isNew) + (x.ord ? '<span class="ordp">📋 予定</span>' : '');
+    if (x.no) { return '<div class="row shno"><span class="cb0"></span>' + kindHtml('ship') + '<div class="tb">' + ({ load: '注文を読み込んでいます…', err: '注文の数を読めませんでした（少し待つと読み直します）', none: '納品なし' })[x.no] + '</div></div>'; }
+    var body = bp ? buyBody(bp.head, bp.parts, newPill(x.isNew)) : x.ord ? ordShipBody(x.ord) : '<span class="rt">' + esc(x.s) + '</span>' + newPill(x.isNew) + (x.oq ? '<div class="sub oq">' + esc('注文の数：' + x.oq) + '</div>' : '');
     body += (x.subs || []).map(function (s) { return '<div class="sub">・' + esc(s) + '</div>'; }).join('');   // 「・」の詳細行（チェックは親の行だけ）
     if (x.t === 'rec') { return recRowHtml(date, x); }
     return '<div class="row' + (isDone(k) ? ' done' : '') + '">' + cbHtml(k) + kindHtml(x.t) + '<div class="tb">' + body + stampHtml(k) + '</div></div>';
@@ -1283,8 +1337,9 @@
     h += '<div class="ring"><div class="rc" style="background:conic-gradient(var(--green) 0 ' + pct + '%,var(--soft) ' + pct + '% 100%)"><span><b>' + done + '</b>/' + todo.length + '</span></div><div><div class="rt1">今日の作業</div><div class="rs">' +
       (!todo.length ? '今日の作業は入っていません' : next ? '残り' + (todo.length - done) + '件・次は ' + esc(next.t) : '🎉 全部終わりました') + '</div></div></div>';
     // 今日の作業の欄：作業（ToDo）→ 納品 → 仕入 → 記録 → メモ の順にまとめて出す
-    var todayOther = dayItems(t).filter(function (x) { return x.t !== 'work'; });
-    if (todo.length || todayOther.length) { h += '<div class="sec"><div class="sh">🏭 今日の作業</div>' + todo.map(function (it) { return todoHtml(t, it); }).join('') + todayOther.map(function (x) { return rowHtml(t, x); }).join('') + '</div>'; }
+    calOrdShare();
+    var todayOther = ordShipAdd(t, dayItems(t)).filter(function (x) { return x.t !== 'work'; });
+    if (todo.length || todayOther.some(function (x) { return x.no !== 'none'; })) { h += '<div class="sec"><div class="sh">🏭 今日の作業</div>' + todo.map(function (it) { return todoHtml(t, it); }).join('') + todayOther.map(function (x) { return rowHtml(t, x); }).join('') + '</div>'; }
     // 解凍・天柳事業所の2つの小さい枠（今日の作業と同じ内容なので出さない・2026-12-02）
     // 明日の作業（明日やることすべて）
     var tm = addDays(t, 1), tmi = ordShipAdd(tm, dayItems(tm));
@@ -2173,7 +2228,7 @@
         sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
         sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」']))) +
       grp('home', '🏠', 'ホーム', '今日の作業・からあげの数量・鶏ももの在庫',
-        sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<b>明日の作業</b>には、天柳事業所管理の「📋 予定」タブで明日が納品日の注文も「納品」として出ます（<span class="ordp">📋 予定</span> の印。天柳事業所は個口数の件数。カレンダーに同じ納品先の納品がある時は出しません）', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）', '画面は20秒ごとに自動で最新になります。すぐ最新にしたいときは、<b>一番上で下に引っぱって離す</b>（ホーム画面に置いたアプリでも使えます）'])) +
+        sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '今日と明日の作業の <b>納品</b> は、注文タブの「注文数」と同じ注文の数です。注文がない日は「納品なし」と出ます。<b>浜宏</b>は、カレンダーの「浜宏：品目 数量、○月○日納品分」の行から読みます（注文数にも入ります）', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<b>明日の作業</b>には、天柳事業所管理の「📋 予定」タブで明日が納品日の注文も「納品」として出ます（<span class="ordp">📋 予定</span> の印。天柳事業所は個口数の件数。カレンダーに同じ納品先の納品がある時は出しません）', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）', '画面は20秒ごとに自動で最新になります。すぐ最新にしたいときは、<b>一番上で下に引っぱって離す</b>（ホーム画面に置いたアプリでも使えます）'])) +
         sec('✅', 'チェックの付け方', ul(['□を押すと ✓ が付き、<b>「✓ 関 13:52」</b> のように名前と時刻が全員に見えます', 'もう一度押すと外れます。ほかの人が付けたものを外すときは確認が出ます', '議事録のToDoとカレンダーの作業は同じものなので、どちらで付けても両方に付きます', '天柳事業所の作業は、集計で「全て完了」してエクセルに入ると自動でチェックが付きます（全て完了した人の名前）'])) +
         sec('🍗', 'からあげの数量を入れる', ul(['ホームの「鶏ももの在庫」の上にあります。右上の赤い「<b>✎ 編集</b>」を押した時だけ入力できます', '完成数・箱詰め未完・後張り・明後日分を入れて「保存」。全員の画面に出ます（「やめる」で元のまま）', '明後日分の下の「<b>半端</b>」には、1p（4kg）に満たない分を<b>kg</b>で入れます（例：1.2kg。4kg以上は1pとして入れる）。<b>必須</b>です（はじめは空白。半端がないときは0）。残数・製造数の計算にも入ります', '後張りの下の「<b>天柳事業所</b>」には、天柳事業所のからあげ（唐揚げ下味付）の注文数（kg）が自動で入ります。納品日の前日に作るので、翌日に納品がある日はその納品分、土曜日は月曜納品分です（日曜日は入りません）。違うときは編集で直せます（残数の計算には入りません）', '完成数を保存すると、その日の今日の作業の「タンブリング」に自動でチェックが付きます', '過去1週間の「製造数」は、アークランド（半端も入れて計算・kgも表示）・天柳事業所・合計（kg）を日ごとに出します', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます（入れ忘れた前日分を入れるとき）', '残数＝前日製造分−今日の納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引きます（1c/s＝3p）。足りないときは赤で「不足」', '今日の納品数は、MESCAの受注日が今日の合計です。受注日が今日でないときは赤で「今日ではありません」と出ます', '「完成数」を押すと、曜日ごとの完成数の表が出ます']), { man: ['kg'] }) +
         sec('🍗', 'からあげの数量を直す（今日の分・過去の日）', ul(['今日の分：右上の「✎ 編集」で直して保存', '過去の日：ボードを押して「過去1週間」を開き、右上の「✎ 編集」→ 直したい日の「✎ この日を直す」', '記録のない日は「✎ この日を入れる」（入れ忘れた日もここから）', '上の欄がオレンジの「○/○の分」に変わるので、数を直して「○/○の分として保存」']), { man: ['kged'] }) +

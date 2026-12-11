@@ -1474,9 +1474,18 @@ function mfgSave(){
 //  設定：{ unit: { 肉種類: [単位…] }（共通）, en: { 納品先: { 肉種類: [単位…] } }, item: { 品目キー: [単位…] }, eni: { 納品先: { 品目キー: [単位…] } }, multi: 複数えらべるか, mix }
 //   優先：納品先×品目 → 品目 → 納品先×肉の種類 → 肉の種類 → kg（kg が無い肉は一番多い単位）。前の形（単位が文字1つ）も読める
 var OX = null, OX_CONF = null, OX_AT = '', OX_FROM = null, OX_TO = null, OX_OPEN = {}, OX_TIMER = null, OX_HIDE = [], OX_SETEN = '', OX_SETOPEN = {}, OX_USE = (function(){ try { return localStorage.getItem('oxUse') || ''; } catch (e) { return ''; } })(), OX_SETSHOW = (function(){ try { return localStorage.getItem('oxSetShow') === '1'; } catch (e) { return false; } })();
+// エクセルで注文管理していない納品先（浜宏）：NYKインフォメーションがカレンダーの「浜宏：…、○月○日納品分」から読んだ注文を足す（2026-12-11）
+//  同じ納品日に同じ納品先の注文がエクセルに入っていたら、エクセルの方を使う
+function oxAddCal(o){
+  var add = []; try { add = JSON.parse(localStorage.getItem('nykCalOrd') || '[]'); } catch (e) {}
+  if (!Array.isArray(add) || !add.length) { return o; }
+  var rows = o.rows || [], t0 = (PLAN && PLAN.today) || TODAY || isoToday();
+  var ok = add.filter(function(r){ return r[0] >= t0 && !rows.some(function(x){ return x[0] === r[0] && String(x[1]).indexOf(r[1]) >= 0; }); });
+  o.rows = rows.concat(ok).sort(function(a, b){ return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; }); return o;
+}
 function oxLoad(){
   return Promise.all([call('ordTestGet'), call('ordTestConfGet')]).then(function(a){
-    OX = a[0] || { rows: [] }; OX.hist = OX.hist || []; OX_CONF = (a[1] && a[1].conf) || {}; OX_AT = (a[1] && a[1].at) || '';
+    OX = oxAddCal(a[0] || { rows: [] }); OX.hist = OX.hist || []; OX_CONF = (a[1] && a[1].conf) || {}; OX_AT = (a[1] && a[1].at) || '';
     ['unit', 'en', 'item', 'eni', 'conv', 'use', 'sep'].forEach(function(k){ OX_CONF[k] = OX_CONF[k] || {}; });
     // 合挽などの割合（まだ一度も保存していない時の初め：アメスクの合挽は豚うで7割・カウミート3割）
     if (!OX_CONF.mix) { OX_CONF.mix = { 'アメスク': { '輸入豚うで/輸入牛端材(カウミート)': [70, 30] } }; }
@@ -2219,7 +2228,7 @@ function renderOx(){
     else if (i >= 0) { OX_HIDE.splice(i, 1); } else { OX_HIDE.push(e); }
     renderOx();
   }; });
-  $('planNote').innerHTML = '🥩 <b>天柳事業所</b>は天柳事業所の「配送一覧」、<b>ほかの納品先</b>はパソコンの「2025年 NYK注文管理3」の「合計」テーブルから作っています（<b style="color:#b42318">ピリカ・竹國は除く</b>）。天柳事業所だけ・ほかだけを見たい時は、上の納品先のボタンで外してください。表に出す単位は一番下の「⚙️ 表示する単位の設定」（押すと開きます）で肉の種類ごと・品目ごと・納品先ごとに選べます（複数も可）。選んだ単位が無い注文は<span class="oxfb">黄色</span>で別に出します。設定の品目ごとに、kg が空の注文の換算（1p＝○kg など・<span style="color:#2563eb;font-weight:700">換算あり</span>と出ます）、「配送用・製造用」のどちらの表に出すか、肉の種類と分けて品目の行で出すかも決められます'
+  $('planNote').innerHTML = '🥩 <b>天柳事業所</b>は天柳事業所の「配送一覧」、<b>ほかの納品先</b>はパソコンの「2025年 NYK注文管理3」の「合計」テーブルから作っています（<b style="color:#b42318">ピリカ・竹國は除く</b>）。<b>浜宏</b>はカレンダーに入れた先の注文から入ります。天柳事業所だけ・ほかだけを見たい時は、上の納品先のボタンで外してください。表に出す単位は一番下の「⚙️ 表示する単位の設定」（押すと開きます）で肉の種類ごと・品目ごと・納品先ごとに選べます（複数も可）。選んだ単位が無い注文は<span class="oxfb">黄色</span>で別に出します。設定の品目ごとに、kg が空の注文の換算（1p＝○kg など・<span style="color:#2563eb;font-weight:700">換算あり</span>と出ます）、「配送用・製造用」のどちらの表に出すか、肉の種類と分けて品目の行で出すかも決められます'
     + (OX.at ? '（' + esc(OX.at) + ' に読み込み）' : '') + '　<b>← 表は横にスクロールできます →</b>';
   var T = {}, I = {}, tot = {}, all = oxNew();
   var rows = OX_X.filter(function(r){ return days.indexOf(r[0]) >= 0 && OX_HIDE.indexOf(r[1]) < 0 && oxUseOk(r); }), KM = {}, KL = {};
