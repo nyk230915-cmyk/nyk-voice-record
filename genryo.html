@@ -92,6 +92,8 @@ window.NYK = (function(){
     r.setProperty('--nbh', px(c.height)); r.setProperty('--nbt', px(c.paddingTop)); r.setProperty('--nbb', px(c.borderBottomWidth)); } catch(e){} }
   // ---- 画面いっぱいに開くページ（tenryu.html の pgShow が、いちばん外の画面に枠を作って開く）。「戻る」とスマホの戻る操作で閉じる
   var fr = null, hw = null; try { fr = window.frameElement; hw = fr ? window.parent : null; } catch(e){}
+  // 別ページの中に入れた時（台帳の「納品先・品目から」）は帯を出さず、戻る操作も外側に任せる
+  if (fr && fr.hasAttribute('data-nykin')) { fr = null; hw = null; var ns = document.createElement('style'); ns.textContent = 'body>.nykbar{display:none!important}'; document.head.appendChild(ns); }
   function shown(){ return !fr || fr.style.display !== 'none'; }
   function show(){ if (!fr) { return; } fr.style.display = ''; barFit(); hw.document.documentElement.style.overflow = 'hidden'; try { if (!(hw.history.state && hw.history.state.nykPage)) { hw.history.pushState({ nykPage: 1 }, ''); } } catch(e){} if (window.nykOnShow) { window.nykOnShow(); } }
   function hide(){ if (!fr) { return; } fr.style.display = 'none'; hw.document.documentElement.style.overflow = ''; }
