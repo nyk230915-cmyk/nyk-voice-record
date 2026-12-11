@@ -3245,9 +3245,19 @@
       return api('pushMine', [S.key, sub.endpoint]).then(function (m) {
         if (m) { PUSH.prefs = m.prefs; return; }
         // サーバーに無い（消えた）ときは登録し直す
-        return api('pushReg', [S.key, sub.toJSON(), S.name, null]).then(function (r) { PUSH.prefs = r.prefs; });
-      });
+        return api('pushReg', [S.key, sub.toJSON(), S.name, { mesca: mnOn() }]).then(function (r) { PUSH.prefs = r.prefs; });
+      }).then(mnSync);
     }).then(function () { if (S.screen === 'name') { render(); } }).catch(function () {});
+  }
+  // MESCAのスイッチ（この端末が覚えている）と、サーバーの登録（スマホ通知を送るか）がずれていたら、スイッチの方に合わせる（2026-12-11）
+  //  先にスイッチを入れてから通知を登録した時・登録し直した時に、スイッチはオンなのに通知が来なかった
+  function mnSync() {
+    if (!PUSH.sub || !PUSH.prefs) { return; }
+    var on = PUSH.prefs.mesca === true, sw = store.get('nykMescaNotice');
+    if (sw == null || sw === '') { if (on) { store.set('nykMescaNotice', '1'); } return; }
+    if (on === (sw === '1')) { return; }
+    var p = {}; Object.keys(PUSH.prefs).forEach(function (k) { p[k] = PUSH.prefs[k]; }); p.mesca = sw === '1';
+    return api('pushReg', [S.key, PUSH.sub.toJSON(), S.name, p]).then(function (r) { PUSH.prefs = r.prefs; });
   }
   function pushOn() {
     if (PUSH.busy) { return; }
@@ -3261,7 +3271,7 @@
         return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(a[1]) }); });
       }).then(function (sub) {
         PUSH.sub = sub; pushShare();
-        return api('pushReg', [S.key, sub.toJSON(), S.name, PUSH.prefs]);
+        return api('pushReg', [S.key, sub.toJSON(), S.name, PUSH.prefs || { mesca: mnOn() }]);
       }).then(function (r) { PUSH.prefs = r.prefs; PUSH.busy = false; PUSH.msg = '✓ 通知を受け取る設定にしました'; render(); });
     }).catch(function (e) { fail('設定できませんでした：' + (e && e.message || e)); });
   }
