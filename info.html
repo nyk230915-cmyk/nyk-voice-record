@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NYKインフォメーション</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NYKインフォ">
 <meta name="robots" content="noindex,nofollow">
@@ -18,7 +19,10 @@
   /* 色・文字は NYK管理システムに合わせる（将来そのまま組み込めるように） */
   :root { --bg:#f4f6f8; --card:#fff; --line:#e2e6ea; --soft:#eef1f4; --text:#1d2329; --faint:#6b7480; --accent:#b23a22; --blue:#2f6fb5; --green:#2e8b57; --yellow:#fff6d6; --red:#c0392b; --navy:#1c2a3a; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; -webkit-text-size-adjust: 100%; }
+  /* スマホの時計・電池の所（画面の一番上）までネイビーにする。--st＝その高さ（無い端末は0）。html の色は、引っぱった時に上に見える色（下へ進んだら地の色に戻す：topTint） */
+  :root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+  html { background: var(--navy); } html.dn { background: var(--bg); }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; -webkit-text-size-adjust: 100%; }
   button { font: inherit; color: inherit; cursor: pointer; }
   [hidden] { display: none !important; }
   .app { max-width: 640px; margin: 0 auto; min-height: 100vh; }
@@ -36,8 +40,9 @@
   @media (min-width: 720px) and (min-height: 560px) { :root { --z: 1.1; } .app { max-width: none; } .pad { padding-left: 18px; padding-right: 18px; } }
   @media (min-width: 1100px) and (min-height: 600px) { :root { --z: 1.2; } .pad { padding-left: 24px; padding-right: 24px; } }
   /* 上の帯（ロゴ3：ダークヘッダー） */
-  .top { position: sticky; top: 0; z-index: 5; background: #fff; }
-  .bar { height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; background: linear-gradient(135deg, #1c2a3a, #26384d); border-bottom: 3px solid #d0452b; }
+  .top { position: sticky; top: 0; z-index: 5; background: var(--navy); } .top > .tabs, .top > .strip { background: #fff; }
+  .app { padding: 0 env(safe-area-inset-right, 0px) calc(var(--sb) / var(--z)) env(safe-area-inset-left, 0px); }
+  .bar { height: calc(54px + var(--st) / var(--z)); display: flex; align-items: center; gap: 10px; padding: calc(var(--st) / var(--z)) 12px 0 16px; background: linear-gradient(135deg, #1c2a3a, #26384d); border-bottom: 3px solid #d0452b; }
   .logo-en { font-family: Montserrat, sans-serif; font-weight: 900; font-size: 21px; color: #fff; letter-spacing: 2px; }
   .logo-jp { font-weight: 900; font-size: 15px; color: #dbe4ee; border-left: 2px solid rgba(255,255,255,.3); padding-left: 10px; flex: 1; white-space: nowrap; }
   .me { font-size: 12px; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 14px; padding: 4px 10px; font-weight: 700; white-space: nowrap; }
@@ -544,7 +549,7 @@
   .logo-jp { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .bar .me { flex-shrink: 0; }
   @media (max-width: 480px) {
-    .bar { gap: 6px; padding: 0 8px 0 12px; }
+    .bar { gap: 6px; padding-left: 12px; padding-right: 8px; }
     .logo-en { font-size: 18px; letter-spacing: 1px; }
     .logo-jp { font-size: 12px; padding-left: 6px; }
     .bar .me { padding: 4px 7px; font-size: 11.5px; }
@@ -574,7 +579,7 @@
   .rdb .rdc { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #fff; color: #b42318; border: 0; font-size: 13px; font-weight: 900; margin-left: 6px; padding: 0 5px; text-align: center; }
   .rdub { position: fixed; left: 50%; transform: translateX(-50%); z-index: 8998; width: min(94vw, 520px); background: #b42318; color: #fff; border-radius: 0 0 14px 14px; padding: 10px 14px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
   .rdub .go { margin-left: auto; background: #fff; color: #b42318; border-radius: 16px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
-  .rdtip { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 8999; width: min(92vw, 460px); background: #c0612b; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; font-weight: 800; font-size: 16px; line-height: 1.5; cursor: pointer; animation: rdpulse 1.6s infinite; }
+  .rdtip { position: fixed; left: 50%; bottom: calc(18px + var(--sb)); transform: translateX(-50%); z-index: 8999; width: min(92vw, 460px); background: #c0612b; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; font-weight: 800; font-size: 16px; line-height: 1.5; cursor: pointer; animation: rdpulse 1.6s infinite; }
   .rdtip small { display: block; font-weight: 600; font-size: 12px; opacity: .92; margin-top: 2px; }
   @keyframes rdpulse { 0%,100% { box-shadow: 0 8px 28px rgba(0,0,0,.28); } 50% { box-shadow: 0 8px 28px rgba(192,97,43,.75); } }
   .rdring .tch { font-size: 15px; font-weight: 800; background: #f2c14e; color: #3a2a00; border-radius: 10px; padding: 8px 14px; }
@@ -651,7 +656,7 @@
   .ktdlg .ktsub2 { margin-top: 12px; color: #6b7480; }
   .ktmp .kp { color: #6b7480; background: #f4f6f8; } .ktmp .kp i { font-style: normal; font-size: 10px; margin-left: 2px; color: #1f6fd1; }
   .ktmp .kpl { grid-column: 1 / -1; display: block; width: 100%; font-style: normal; font-size: 11px; color: #6b7480; margin-top: 2px; } .ktmp .kpl i { font-style: normal; color: #1f6fd1; }
-  #ptr { position: fixed; left: 50%; top: 6px; transform: translate(-50%, -60px); z-index: 60; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
+  #ptr { position: fixed; left: 50%; top: calc(6px + var(--st)); transform: translate(-50%, calc(-60px - var(--st))); z-index: 60; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
   #ptr.on { opacity: 1; } #ptr.go { background: var(--accent); }
   .ktb td.kchg { color: #d0311f; font-weight: 900; background: #fdecea; }
   .ktb td.kfc { color: #a0a8b2; }
@@ -812,7 +817,7 @@
   @media (max-width: 400px) { .ntf-bt button { font-size: 14px; padding: 12px 4px; white-space: nowrap; } .ntf-bt button.ok { flex: 1.25; } }
   .ftn-bd li { margin-bottom: 6px; } .ftn-bd li small { display: block; font-size: 13px; color: var(--faint); font-weight: 700; line-height: 1.55; }
   .ftn-note { margin: 0 16px 14px; background: #eef4fb; color: var(--blue); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 800; line-height: 1.6; }
-  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(29,35,41,.92); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 18px; z-index: 30; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + var(--sb)); transform: translateX(-50%); background: rgba(29,35,41,.92); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 18px; z-index: 30; white-space: nowrap; }
   .toast.bad { background: var(--red); }
 </style>
 </head>
@@ -2176,7 +2181,7 @@
         sec('🐔', '在庫の動きを直す（解凍・仕入・アメスク納品）', ul(['鶏もものカードを押すと「在庫の動き」と「天柳事業所用の動き」が開き、いつ・誰が入れたか確認できます', '「在庫の動き」の「✎編集」で、先の予定と今日・過去1週間の動きの数を直したり、動きを足したりできます', '動きの名前は「仕入」「解凍」「アメスク納品」「天柳事業所用追加」「天柳事業所用使用」「棚卸し」です。「＋ 動きを追加」のプルダウンも同じ名前です', '仕入の行（足すときも）は下の「🚚 仕入先」の欄に仕入先（例：SE）を入れられます。カレンダーは「仕入：SE：品目 数」の形になります', '保存するとカレンダーの文字も書き変わります（全員の画面に出ます）', '「すべての動き ›」で、最初からの動きを月・種類で絞り込んで見られます（エクセルにも出せます）']), { man: ['mv'] })) +
       grp('ord', '🥩', '注文（天柳事業所管理）', '注文数・製造・集計・配送',
         sec('🥩', '注文タブの見方（注文数・製造・配送）', ul(['<b>🥩 注文数</b>：肉の種類ごとの数。天柳事業所（配送一覧）とほかの納品先（エクセルの注文）を1つの表にまとめています。上の納品先のボタンで、天柳事業所だけ・ほかだけにもできます。「▼ 品目」で品目ごとの数が開きます', '<b>🏭 製造</b>：作る品目を規格ごとに（チョップ・カット・挽肉などで絞り込み）。種類分けと順番は一番下の「⚙️ 製造の設定」', '<b>🚚 配送</b>：納品先ごとの個口数とkg。数のある欄を押すと中身が出ます。オレンジの「納品日」は、納品日なのにまだ注文がない日', 'パソコンの「天柳事業所 管理」のエクセルから自動で読み込みます（新しい注文は1分ほどで入ります）']), { man: ['ord'] }) +
-        sec('🍖', '使用原料の見方・使う肉の変え方', ul(['注文タブの「<b>🍖 使用原料</b>」で、納品先と品目ごとに使う肉が見られます。「納品先」「品目」「肉の種類」のどれかを選び、鶏・豚・牛・加工・他でも絞り込めます（もう一度押すと外れます）', '画面いっぱいに開きます。左上の「<b>‹ 戻る</b>」で注文タブに戻ります', '肉のボタンを押すと、一番上に今の肉（<b>使用</b>）、その下に「なければ、この順番で使う」肉が出ます。順番は▲▼で入れ替え、✕で外せます', '<b>肉を変えるとき</b>：肉を選ぶ → いつの納品分からか → どこまで変えるか → 下の青いボタン。変えた直後は「もどす」、始まる前の予定は「取り消す」で戻せます', '「肉の種類」で絞ると、✓を付けた品目をまとめて別の肉に変えられます', '右上の<b>ベル</b>に赤い丸が付いたら、新しい注文に種類（鶏・豚・牛など）が決まっていない肉があります。押してその場で選んでください。全部の種類は歯車から直せます', 'ここで変えても、<b>エクセルの注文や解凍表の肉は変わりません</b>（エクセルも直してください）。はじめの肉はエクセルの注文から自動で入ります'])) +
+        sec('🍖', '使用原料の見方・使う肉の変え方', ul(['注文タブの「<b>🍖 使用原料</b>」で、納品先と品目ごとに使う肉が見られます。「納品先」「品目」「肉の種類」のどれかを選び、鶏・豚・牛・加工・他でも絞り込めます（もう一度押すと外れます）', '画面いっぱいに開きます。左上の「<b>＜</b>」で注文タブに戻ります', '肉のボタンを押すと、一番上に今の肉（<b>使用</b>）、その下に「なければ、この順番で使う」肉が出ます。順番は▲▼で入れ替え、✕で外せます', '<b>肉を変えるとき</b>：肉を選ぶ → いつの納品分からか → どこまで変えるか → 下の青いボタン。変えた直後は「もどす」、始まる前の予定は「取り消す」で戻せます', '「肉の種類」で絞ると、✓を付けた品目をまとめて別の肉に変えられます', '右上の<b>ベル</b>に赤い丸が付いたら、新しい注文に種類（鶏・豚・牛など）が決まっていない肉があります。押してその場で選んでください。全部の種類は歯車から直せます', 'ここで変えても、<b>エクセルの注文や解凍表の肉は変わりません</b>（エクセルも直してください）。はじめの肉はエクセルの注文から自動で入ります'])) +
         sec('🎙️', '集計の付け方（完了・目方・全て完了）', ul(['「🎙️ 集計」で納品日を選ぶ（「明日」「2日分」か、日付を選ぶ）', '終わった行の「<b>完了</b>」を押す。黄色の欄は目方（kg）を入れる', '最後に「<b>✅ 全て完了</b>」。漏れがあると番号と赤い枠で教えてくれます。漏れが無ければエクセルに入り、ホームの作業にもチェックが付きます', '「🎤 音声で集計する」で、声でも付けられます（話し方は集計の一番下の「設定・使い方」）', '18時を過ぎても目方がエクセルに入っていないと、ホームに「天柳事業所 目方未入力」が出ます']), { man: ['ordt'] })) +
       grp('rec', '📋', '記録（鶏もも解凍記録）', '毎日の解凍の条件と朝の肉の状態',
         sec('🧊', '鶏もも解凍記録の入れ方', ul(['右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。第1・第2作業場とパック数は、明日の行に出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '第1作業場と第2作業場の<b>解凍数の合計が、今日の作業の「解凍」の数と違うと入力完了できません</b>（違う数が出ます。解凍数を直してから押してください）', '表の行を押しても、「記録を始める」と同じ画面でその日の記録が開きます（必須・解凍数の確かめも同じ）。必須が空の日は表の日付の横に「<b>未完了</b>」と出ます', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
@@ -3073,13 +3078,17 @@
     var w = $('tyv'); if (w.hidden) { return; }
     var z = parseFloat(getComputedStyle($('app')).zoom) || 1, t = document.querySelector('.top').getBoundingClientRect().bottom;
     var vh = document.documentElement.clientHeight || window.innerHeight;
-    var hv = Math.max(200, Math.min(vh, window.innerHeight) - Math.max(0, t));   // 画面上の実際の高さ
+    var sb = (parseFloat(getComputedStyle($('app')).paddingBottom) || 0) * z;   // 下の横棒（ホームに戻る線）の高さ
+    var hv = Math.max(200, Math.min(vh, window.innerHeight) - Math.max(0, t) - sb);   // 画面上の実際の高さ
     w.style.height = Math.floor(hv / z) + 'px';
     // 中の天柳事業所管理には倍率をかけない（向こうがタブレット・パソコン用に自分で大きさを決めているため。
     // 倍率をかけると横向きのタブレットで上の部分だけで画面が埋まり、集計の行がほとんど見えなくなる）
     var f = w.querySelector('iframe');
     if (f) { f.style.zoom = String(1 / z); f.style.width = Math.floor(w.clientWidth * z) + 'px'; f.style.height = Math.floor(hv) + 'px'; }
   }
+  // 引っぱった時に見える色：一番上＝ネイビー、下の方＝地の色
+  function topTint() { document.documentElement.classList.toggle('dn', window.scrollY > 60); }
+  window.addEventListener('scroll', topTint, { passive: true });
   window.addEventListener('resize', tySize); window.addEventListener('orientationchange', function () { setTimeout(tySize, 300); });
   function ordLinkHtml() {
     return '<div class="ordc"><h3>🥩 天柳事業所管理</h3><p>集計・先の注文の確認ができます。<br>新しい入口（iPhone用のURL）から開くと、このタブの中に表示されます。</p>' +

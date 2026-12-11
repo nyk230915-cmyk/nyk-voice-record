@@ -2518,18 +2518,18 @@ function renderMfgSet(gm){
 // 上のタブ：注文数／製造／集計／配送
 // 別ページのタブ（使用原料など）：NYKインフォメーションの帯の位置から、画面いっぱいに開く。閉じるのは別ページの「戻る」（nyk-share.js）
 // 1回開いたページは消さずに残す（2回目からすぐ出る・途中の選択も消えない）。1時間たったら読み直す
-function pgShow(src){
+function pgShow(src, title){
   var host = window; try { if (window.parent !== window && window.parent.document.body) { host = window.parent; } } catch(e){}
   var f = host.document.querySelector('iframe[data-nykpage="' + src + '"]');
   if (f && Date.now() - (+f.getAttribute('data-at')) > 36e5) { f.remove(); f = null; }
   if (f) { if (f.contentWindow.nykShow) { f.contentWindow.nykShow(); } else { f.style.display = ''; } return; }
-  f = host.document.createElement('iframe'); f.setAttribute('data-nykpage', src); f.setAttribute('data-at', Date.now()); f.title = '使用原料';
-  f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;margin:0;background:#f2f4f7;z-index:50';   // 現場連絡の呼び出し（8998〜）よりは下
+  f = host.document.createElement('iframe'); f.setAttribute('data-nykpage', src); f.setAttribute('data-at', Date.now()); f.title = title || '';
+  f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;box-sizing:border-box;border:0 solid #1c2a3a;border-left-width:env(safe-area-inset-left,0px);border-right-width:env(safe-area-inset-right,0px);border-bottom:env(safe-area-inset-bottom,0px) solid #fff;margin:0;background:#f2f4f7;z-index:50';   // 現場連絡の呼び出し（8998〜）よりは下
   f.src = src + '?v=' + Date.now(); host.document.body.appendChild(f);
 }
 [].forEach.call(document.querySelectorAll('#vtabs button'), function(b){ b.onclick = function(){
   var v = b.getAttribute('data-v'), pg = b.getAttribute('data-page');
-  if (pg) { pgShow(pg); return; }   // 前のタブはそのまま（戻ると元の画面）
+  if (pg) { pgShow(pg, b.textContent.replace(/^\S+\s+/, '')); return; }   // 前のタブはそのまま（戻ると元の画面）
   [].forEach.call(document.querySelectorAll('#vtabs button'), function(x){ x.classList.toggle('on', x === b); });
   document.body.classList.toggle('mfgOn', v === 'mfg'); document.body.classList.toggle('stkOn', v === 'stk'); document.body.classList.toggle('oxOn', v === 'ox' || v === 'thaw' || v === 'ord'); if (v !== 'ord') { ordClose(); }
   if (v === 'tally') { document.body.classList.remove('planOn'); return; }
