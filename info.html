@@ -22,7 +22,9 @@
   /* スマホの時計・電池の所（画面の一番上）までネイビーにする。--st＝その高さ（無い端末は0）。html の色は、引っぱった時に上に見える色（下へ進んだら地の色に戻す：topTint） */
   :root { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
   html { background: var(--navy); } html.dn { background: var(--bg); }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; position: relative; background: transparent; color: var(--text); font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; -webkit-text-size-adjust: 100%; }
+  /* 地の色は body ではなくこの1枚で塗る：iPhone は引っぱった時に見える所を「body の色」で塗るので、body に色を付けると白く見える（2026-12-11） */
+  body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bg); }
   button { font: inherit; color: inherit; cursor: pointer; }
   [hidden] { display: none !important; }
   .app { max-width: 640px; margin: 0 auto; min-height: 100vh; }
@@ -42,7 +44,7 @@
   /* 上の帯（ロゴ3：ダークヘッダー） */
   .top { position: sticky; top: 0; z-index: 5; background: var(--navy); } .top > .tabs, .top > .strip { background: #fff; }
   .app { padding: 0 env(safe-area-inset-right, 0px) calc(var(--sb) / var(--z)) env(safe-area-inset-left, 0px); }
-  .bar { height: calc(54px + var(--st) / var(--z)); display: flex; align-items: center; gap: 10px; padding: calc(var(--st) / var(--z)) 12px 0 16px; background: linear-gradient(135deg, #1c2a3a, #26384d); border-bottom: 3px solid #d0452b; }
+  .bar { height: calc(54px + var(--st) / var(--z)); display: flex; align-items: center; gap: 10px; padding: calc(var(--st) / var(--z)) 12px 0 16px; background: var(--navy); border-bottom: 3px solid #d0452b; }
   .logo-en { font-family: Montserrat, sans-serif; font-weight: 900; font-size: 21px; color: #fff; letter-spacing: 2px; }
   .logo-jp { font-weight: 900; font-size: 15px; color: #dbe4ee; border-left: 2px solid rgba(255,255,255,.3); padding-left: 10px; flex: 1; white-space: nowrap; }
   .me { font-size: 12px; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 14px; padding: 4px 10px; font-weight: 700; white-space: nowrap; }
