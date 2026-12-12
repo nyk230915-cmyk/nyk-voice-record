@@ -651,7 +651,8 @@
   .rds .rdme { font-weight: 800; color: #2f6f4f; font-size: 15px; margin: 4px 0; }
   .rkd { display: flex; gap: 6px; margin-bottom: 8px; }
   .rkd button { border: 2px solid var(--navy); background: var(--navy); color: #fff; border-radius: 16px; padding: 5px 12px; font-size: 13.5px; font-weight: 800; }
-  .rmn { display: flex; align-items: center; gap: 10px; margin: 4px 2px 8px; }
+  .rmn { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px 2px 8px; }
+  .rhd { display: flex; align-items: center; gap: 8px; margin: 10px 2px 4px; } .rhd b { flex: 1; font-size: 17px; font-weight: 900; }
   .rmn b { font-size: 18px; font-weight: 900; }
   .rmn button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 18px; font-weight: 900; color: var(--text); }
   .rmn button:disabled { opacity: .3; }
@@ -2546,10 +2547,9 @@
     var m = S.ktMonth, kt = S.kt && S.kt.month === m ? S.kt : null, recs = kt ? kt.recs : {}, t = today();
     var y = +m.slice(0, 4), mo = +m.slice(5, 7), cnt = Object.keys(recs).filter(function (d) { return ktDone(recs[d]) && !ktLate(d, recs[d]); }).length;
     var prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7);
-    var h = '<div class="hph"><div class="hpm">📋 記録</div><button type="button" class="hpx" data-rec="close">閉じる ✕</button></div>' +
-      '<div class="rkd"><button type="button" class="on">🧊 鶏もも解凍記録</button></div>' +
+    var h = '<div class="rhd"><b>🧊 鶏もも解凍記録</b><span class="rcn">' + cnt + '日 記録</span></div>' +
       '<div class="rmn"><button type="button" data-ktm="' + prev + '" aria-label="前の月">‹</button><b>' + y + '年' + mo + '月分</b><button type="button" data-ktm="' + next + '"' + (next > t.slice(0, 7) ? ' disabled' : '') + ' aria-label="次の月">›</button>' +
-      '<span class="rcn">' + cnt + '日 記録</span></div>';
+      '</div>';
     var expd = kt && kt.exported;
     h += '<div class="rxl">' + (expd ? '✅ エクセルに書き出し済み（' + esc(expd.at) + '）' + (expd.file ? '<br><small>' + esc(expd.file) + '</small>' : '') :
       m < t.slice(0, 7) ? '⏳ この月は終わりました。パソコンが自動でエクセルに書き出します' : '📄 1か月分終わったら、翌月1日にパソコンが自動でエクセルに書き出します') + '</div>';
@@ -3152,7 +3152,7 @@
     if (S.tab === 'kanri' && S.ksub === 'rec' && !S.screen) { S.ksub = 'ord'; setTimeout(function () { kView('ord'); }, 0); }   // 記録の画面を閉じた時は予定に
     var kIn = S.tab === 'kanri' && S.ksub !== 'rec';
     var tyIn = !named && !over && (S.tab === 'ord' || S.tab === 'ship' || kIn) && !!window.NYK_API;
-    tyShow(tyIn, S.tab === 'kanri' ? 'kanri' : S.tab); $('view').hidden = tyIn;
+    tyShow(tyIn, S.tab === 'kanri' ? (S.ksub === 'led' ? 'led' : 'kanri') : S.tab); $('view').hidden = tyIn;
     // 上の帯：ホームはロゴと名前などのボタン、ほかのページは真ん中に題名（仕入商品の台帳と同じ形）
     var isInfo = S.tab === 'cal' || S.tab === 'min' || S.tab === 'search', scrT = ({ name: '設定', bell: 'お知らせ', help: '使い方', stock: '在庫の動き' })[S.screen] || '';
     var pg = S.screen !== 'name1' && (!!scrT || (!over || S.screen === 'rec' && S.tab === 'kanri') && S.tab !== 'home');
@@ -3255,23 +3255,39 @@
     }, 150);
   }
   function kGo(k) {
-    if (k === 'led') { if (S.tab !== 'kanri') { go('kanri'); } kView('led'); return; }   // 台帳は画面いっぱいの別ページ（閉じると前の管理の画面）
+    if (k === 'led') { S.ksub = 'led'; go('kanri'); return; }   // 台帳も管理の中に出す（ほかのボタンと同じ）
     if (k === 'rec') { histPush(); S.tab = 'kanri'; S.ksub = 'rec'; recOpen(); window.scrollTo(0, 0); return; }
     S.ksub = k; go('kanri'); kView(k);
+  }
+  // 台帳を管理の中に入れた時：台帳の「登録されていないもの（ベル）」「並び替え（設定）」のボタンは、上の切り替えの行の右に移す。下のタブに隠れないよう下をあける
+  function ledIn(d) {
+    var st = d.createElement('style');
+    st.textContent = '.tp { padding-top: 8px !important; } .tp .lbx { display: flex; gap: 6px; margin-left: auto; }' +
+      '.tp .lbx .ib { width: auto; height: 38px; gap: 4px; padding: 0 10px; border-radius: 19px; background: #fff; color: #3c4f61; border: 1px solid #d5dee6; font-size: 13px; font-weight: 800; }' +
+      '.tp .lbx #bell::after { content: "未登録"; } .tp .lbx .ib svg { width: 19px; height: 19px; } .tp .lbx .ib:hover { background: #eef2f6; }' +
+      '.l { padding-bottom: 110px !important; } .ob { padding-bottom: 150px !important; } .p { padding-bottom: 110px !important; } .fb { bottom: calc(66px + env(safe-area-inset-bottom, 0px) * .45) !important; }' +
+      '.bp { top: 10px !important; max-height: calc(100% - 90px) !important; }';
+    d.head.appendChild(st);
+    var tp = d.querySelector('.tp'), hr = d.querySelector('.nykbar .hr');
+    if (tp && hr) { var bx = d.createElement('div'); bx.className = 'lbx';
+      [].slice.call(hr.querySelectorAll('button')).forEach(function (b) { var a = b.getAttribute('data-a'), sp = d.createElement('span'); if (a === 'cfg') { sp.textContent = '並び替え'; b.appendChild(sp); } bx.appendChild(b); });
+      tp.appendChild(bx); }
   }
   function tyShow(on, kind) {
     var w = $('tyv'); w.hidden = !on; document.body.classList.toggle('tyOn', on);
     if (!on) { return; }
-    kind = kind === 'ship' || kind === 'kanri' ? kind : 'ord';
+    kind = kind === 'ship' || kind === 'kanri' || kind === 'led' ? kind : 'ord';
     [].forEach.call(w.querySelectorAll('iframe'), function (x) { x.hidden = x.getAttribute('data-k') !== kind; });
     if (!w.querySelector('iframe[data-k="' + kind + '"]')) {
       var f = document.createElement('iframe'); f.setAttribute('data-k', kind);
       var ld0 = w.querySelector('.tyld'); if (!ld0) { ld0 = document.createElement('div'); ld0.className = 'tyld'; ld0.textContent = '読み込み中…'; w.appendChild(ld0); }
-      f.src = 'tenryu.html?in=nyk&v=' + Date.now(); f.title = kind === 'ship' ? '配送' : kind === 'kanri' ? '管理' : '天柳事業所管理';   // 毎回ちがう住所で読む（スマホに残った古いページを使わない）
+      if (kind === 'led') { f.setAttribute('data-nykin', '1'); }   // 台帳のページ自身の帯（戻る・題名）は出さない
+      f.src = (kind === 'led' ? 'ledger.html?v=' : 'tenryu.html?in=nyk&v=') + Date.now(); f.title = kind === 'ship' ? '配送' : kind === 'kanri' ? '管理' : kind === 'led' ? '仕入商品の台帳' : '天柳事業所管理';   // 毎回ちがう住所で読む（スマホに残った古いページを使わない）
       f.setAttribute('allow', 'microphone; autoplay'); f.style.visibility = 'hidden';
       f.addEventListener('load', function () {
         // 天柳事業所管理の上の見出し（← NYKインフォメーション・温度記録へ）は中では要らないので隠す
-        try { var d = f.contentDocument, st = d.createElement('style'); st.textContent = 'body > header { display: none !important; } body { padding-bottom: 96px !important; }' +
+        if (kind === 'led') { try { ledIn(f.contentDocument); } catch (e) {} }
+        else try { var d = f.contentDocument, st = d.createElement('style'); st.textContent = 'body > header { display: none !important; } body { padding-bottom: 96px !important; }' +
             // スマホ幅では上の4つのボタン（注文数・製造・集計・配送）を1行に収める（はみ出して「配送」が切れないように）
             '@media (max-width: 440px) { #vtabs button { flex: 1 1 0; min-width: 0; padding: 9px 2px; font-size: 13.5px; text-align: center; } }' +
             '@media (max-width: 350px) { #vtabs { gap: 4px; } #vtabs button { font-size: 12px; } }' +
