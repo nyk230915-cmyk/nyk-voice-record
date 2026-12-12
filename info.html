@@ -709,6 +709,7 @@
   .kr { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--soft); }
   .kr > span:first-child { flex: 1; font-size: 13.5px; font-weight: 800; }
   .kin { display: inline-flex; align-items: center; gap: 4px; }
+  .kin input.kp { width: 44px; } .kin .kpp { margin: 0 2px; }
   .kin input { width: 96px; height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 16px; font-weight: 800; text-align: right; padding: 0 8px; }
   .kin input[type=time] { width: 120px; text-align: center; }
   .kin i { font-style: normal; font-size: 12px; color: var(--faint); min-width: 18px; white-space: nowrap; }
@@ -2390,7 +2391,7 @@
         sec('🍖', '使用原料の見方・使う肉の変え方', ul(['製造タブの「<b>📒 台帳</b>」→「<b>納品先・品目から</b>」で、納品先と品目ごとに使う肉が見られます。「納品先」「品目」「肉の種類」のどれかを選び、鶏・豚・牛・加工・他でも絞り込めます（もう一度押すと外れます）', '画面いっぱいに開きます。左上の「<b>＜</b>」で製造タブに戻ります', '肉のボタンを押すと、一番上に今の肉（<b>使用</b>）、その下に「なければ、この順番で使う」肉が出ます。順番は▲▼で入れ替え、✕で外せます', '<b>肉を変えるとき</b>：肉を選ぶ → いつの納品分からか → どこまで変えるか → 下の青いボタン。変えた直後は「もどす」、始まる前の予定は「取り消す」で戻せます', '「肉の種類」で絞ると、✓を付けた品目をまとめて別の肉に変えられます', '右上の<b>ベル</b>に赤い丸が付いたら、新しい注文に種類（鶏・豚・牛など）が決まっていない肉があります。押してその場で選んでください。全部の種類は歯車から直せます', 'ここで変えても、<b>エクセルの注文や解凍表の肉は変わりません</b>（エクセルも直してください）。はじめの肉はエクセルの注文から自動で入ります'])) +
         sec('🎙️', '集計の付け方（完了・目方・全て完了）', ul(['「🎙️ 集計」で納品日を選ぶ（「明日」「2日分」か、日付を選ぶ）', '終わった行の「<b>完了</b>」を押す。黄色の欄は目方（kg）を入れる', '最後に「<b>✅ 全て完了</b>」。漏れがあると番号と赤い枠で教えてくれます。漏れが無ければエクセルに入り、ホームの作業にもチェックが付きます', '「🎤 音声で集計する」で、声でも付けられます（話し方は集計の一番下の「設定・使い方」）', '18時を過ぎても目方がエクセルに入っていないと、ホームに「天柳事業所 目方未入力」が出ます']), { man: ['ordt'] })) +
       grp('rec', '📋', '記録（鶏もも解凍記録）', '毎日の解凍の条件と朝の肉の状態',
-        sec('🧊', '鶏もも解凍記録の入れ方', ul(['右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。第1・第2作業場とパック数は、明日の行に出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '第1作業場と第2作業場の<b>解凍数の合計が、今日の作業の「解凍」の数と違うと入力完了できません</b>（違う数が出ます。解凍数を直してから押してください）', '表の行を押しても、「記録を始める」と同じ画面でその日の記録が開きます（必須・解凍数の確かめも同じ）。必須が空の日は表の日付の横に「<b>未完了</b>」と出ます', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
+        sec('🧊', '鶏もも解凍記録の入れ方', ul(['第1・第2作業場の<b>解凍数</b>は「○c/s ＋ ○p」で入れられます（1c/s＝6p。p がなければ空白のまま）。表とエクセルには「32c/s+4p」と出ます', '右上の「<b>📋 記録</b>」→「<b>＋ 記録を始める</b>」（ホームの今日の作業の「鶏もも解凍記録」からも開けます）', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。第1・第2作業場とパック数は、明日の行に出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。直すときは「✎ 今日の記録を直す」か、表の行を押す', '第1作業場と第2作業場の<b>解凍数の合計が、今日の作業の「解凍」の数と違うと入力完了できません</b>（違う数が出ます。解凍数を直してから押してください）', '表の行を押しても、「記録を始める」と同じ画面でその日の記録が開きます（必須・解凍数の確かめも同じ）。必須が空の日は表の日付の横に「<b>未完了</b>」と出ます', '18時を過ぎても入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
         sec('📊', '表の見方・エクセル', ul(['行の日付＝カットした日。朝の肉の状態・カット時芯温・備考・外気温はその日の内容、<b>前日解凍終了時間・第1／第2作業場（解凍数・解凍条件）・パック数は前の日に入れた解凍の内容</b>です（前の日の記録で直します）', '外気温は「前日解凍終了時間」から10:00まで1時間ごと（赤＝その日の最高・青＝最低）。気象庁（アメダス）の実際の温度で、まだの時間は薄い字の予想', '第1・第2作業場の<b style="color:#d0311f">赤い字</b>は、解凍の条件（換気扇〜暖房風向き）が前の日から変わったところ（エクセルも同じ）', '積算温度＝外気温の合計、平均温度＝外気温の平均、解凍時間＝前日解凍終了時間〜10:00', '‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（表と同じ並び・パソコンの電源が入っている時）']))) +
       grp('cal', '🗓', 'カレンダー・議事録・検索', '予定と過去のミーティングを見る',
         sec('📝', '議事録・カレンダーの見方', ul(['上の日付の帯を<b>横にスクロール</b>して、見たい日を押す（🗣＝ミーティングがあった日）', '下の「‹ ○○の議事録」で前後のミーティングへ', '<b>カレンダー</b>は灰色の7日分を押すと「今日から7日間」、それより前や先の日を押すと、その日の情報だけが出ます', '新しい議事録が入ると、「ℹ️ 情報」の「議事録」に <b style="color:#e0342a">●</b> が付きます'])) +
@@ -2526,6 +2527,9 @@
     { k: 'temps', l: '外気温', t: 'temps' }
   ]);
   var KT_G = { w1: '第1作業場', w2: '第2作業場' };
+  // 解凍数（c/s＋p）を c/s の数に（1c/s＝6p）／「32c/s+4p」の文字に
+  function ktNP(v, g) { return (parseFloat(ktGetV(v, g + '.n')) || 0) + (parseInt(ktGetV(v, g + '.np'), 10) || 0) / 6; }
+  function ktCP(x) { var t = cpTxt(x), i = t.indexOf('+'); return i < 0 ? t + 'c/s' : t.slice(0, i) + 'c/s' + t.slice(i); }
   function ktGetV(v, k) { var p = k.split('.'); return p.length === 2 ? ((v[p[0]] || {})[p[1]] || '') : (v[k] == null ? '' : v[k]); }
   function ktSetV(v, k, val) { var p = k.split('.'); if (p.length === 2) { v[p[0]] = v[p[0]] || {}; v[p[0]][p[1]] = val; } else { v[k] = val; } }
   function ktConf(k) { return ((S.ktConf && S.ktConf.f) || {})[k] || {}; }
@@ -2663,7 +2667,7 @@
           }
           // 前日解凍終了時間は前の日に入れた時間なので、この日がまだ記録中・未入力でも出す（2026-12-03）
           var src = ktPrevF(f) ? rp : f.k === 'prevEnd' ? r0 : r;
-          return '<td class="' + (f.g ? (f.g === 'w1' ? 'g1' : 'g2') : f.k === 'memo' ? 'km' : '') + (chg[f.k] ? ' kchg' : '') + '"' + (chg[f.k] ? ' title="前の日から変わりました"' : '') + '>' + (src ? ktShow(f, ktGetV(src, f.k)) : '') + '</td>';
+          return '<td class="' + (f.g ? (f.g === 'w1' ? 'g1' : 'g2') : f.k === 'memo' ? 'km' : '') + (chg[f.k] ? ' kchg' : '') + '"' + (chg[f.k] ? ' title="前の日から変わりました"' : '') + '>' + (src ? (/\.n$/.test(f.k) && ktGetV(src, f.g + '.np') ? esc(ktGetV(src, f.k) || '0') + '<small>c/s</small>+' + esc(ktGetV(src, f.g + '.np')) + '<small>p</small>' : ktShow(f, ktGetV(src, f.k))) : '') + '</td>';
         }).join('') + '</tr>';
     });
     h += '</tbody></table></div></div><div class="note">行を押すと、その日の記録を入れたり直したりできます（行の日付＝カットした日）。<b style="color:#d0311f">赤い字</b>は、解凍の条件が前の日から変わったところです。前日解凍終了時間・第1／第2作業場・パック数は、その前の日に入れた解凍の内容です（前の日の記録で直します）。</div>';
@@ -2699,6 +2703,10 @@
     if (f.t === 'time') { return '<input type="time" ' + attr + ' value="' + esc(String(val || '').replace(/^(\d):/, '0$1:')) + '">'; }
     if (f.t === 'text') { return '<input ' + attr + ' value="' + esc(val || '') + '">'; }
     // 芯温はマイナスもあるので「±」ボタン（スマホの数字キーボードにはマイナスが無いため）
+    if (/\.n$/.test(f.k) && /data-ktf=/.test(attr)) {
+      var gp = f.k.split('.')[0], pv = S.ktEdit ? ktGetV(S.ktEdit.v, gp + '.np') : '';
+      return '<span class="kin"><input inputmode="decimal" ' + attr + ' value="' + esc(val || '') + '" placeholder="' + (f.ph || '') + '"><i>c/s</i><i class="kpp">＋</i><input class="kp" inputmode="numeric" data-ktf="' + gp + '.np" value="' + esc(pv || '') + '" placeholder="0" aria-label="' + esc(f.l) + '（p）"><i>p</i></span>';
+    }
     return '<span class="kin">' + (f.dec && /data-ktf=/.test(attr) ? '<button type="button" class="kneg" data-ktneg="' + f.k + '" aria-label="プラス・マイナスを切り替え">±</button>' : '') + '<input inputmode="decimal" ' + attr + ' value="' + esc(val || '') + '" placeholder="' + (f.ph || '') + '">' + (f.u ? '<i>' + f.u + '</i>' : '') + '</span>';
   }
   function ktConfHtml() {
@@ -2899,6 +2907,7 @@
     var el = ev.target; if (!el.hasAttribute || el.tagName !== 'INPUT' || el.type === 'time') { return; }
     var k = el.getAttribute('data-ktf') || el.getAttribute('data-ktfx'); if (!k) { return; }
     var f = KT_F.filter(function (x) { return x.k === k; })[0];
+    if (/\.np$/.test(k)) { var pn = el.value.normalize('NFKC').replace(/[^1-5]/g, '').slice(-1); if (pn !== el.value) { el.value = pn; } }
     if (f && f.t === 'num') { var nv = ktNum(f, el.value, false); if (nv !== el.value) { el.value = nv; } }
     if (S.ktEdit && el.hasAttribute('data-ktf')) { ktSetV(S.ktEdit.v, k, el.value); ktDirty(); }
   });
@@ -2908,8 +2917,8 @@
     // 表の行の第1・第2作業場の解凍数は前の日の分 → 前の日の作業の「解凍」の数と合わないと保存できない（2026-12-07）
     var wtp = ktWorkThaw(e.rpd);
     if (wtp !== null) {
-      var p1 = parseFloat(ktGetV(e.v, 'w1.n')) || 0, p2 = parseFloat(ktGetV(e.v, 'w2.n')) || 0, ptot = Math.round((p1 + p2) * 100) / 100;
-      if (Math.abs(ptot - wtp) >= 1) { e.tried = true; ktDraw('⚠ 解凍数が前日（' + md(e.rpd) + '）の作業と違います：第1作業場 ' + p1 + 'c/s＋第2作業場 ' + p2 + 'c/s＝' + ptot + 'c/s ／ 作業の解凍 ' + wtp + 'c/s。解凍数を直してから「保存」を押してください'); toast('解凍数が作業の数と違うので、保存できません', true); return; }
+      var p1 = ktNP(e.v, 'w1'), p2 = ktNP(e.v, 'w2'), ptot = Math.round((p1 + p2) * 100) / 100;
+      if (Math.abs(ptot - wtp) >= 1) { e.tried = true; ktDraw('⚠ 解凍数が前日（' + md(e.rpd) + '）の作業と違います：第1作業場 ' + ktCP(p1) + '＋第2作業場 ' + ktCP(p2) + '＝' + ktCP(ptot) + ' ／ 作業の解凍 ' + ktCP(wtp) + '。解凍数を直してから「保存」を押してください'); toast('解凍数が作業の数と違うので、保存できません', true); return; }
     }
     var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
     var M = e.v, pe = String(M.prevEnd || '');
@@ -2943,8 +2952,8 @@
     if (miss.length) { e.tried = true; ktDraw('必須の項目が入っていません：' + miss.map(function (f) { return ktLabelE(f, e); }).join('、')); return; }
     var wt = ktWorkThaw(e.d);
     if (wt !== null) {
-      var n1 = parseFloat(ktGetV(e.v, 'w1.n')) || 0, n2 = parseFloat(ktGetV(e.v, 'w2.n')) || 0, tot = Math.round((n1 + n2) * 100) / 100;
-      if (Math.abs(tot - wt) >= 1) { ktDraw('⚠ 解凍数が' + (e.d === today() ? '今日' : md(e.d)) + 'の作業と違います：第1作業場 ' + n1 + 'c/s＋第2作業場 ' + n2 + 'c/s＝' + tot + 'c/s ／ 作業の解凍 ' + wt + 'c/s。解凍数を直してから「入力完了」を押してください'); toast('解凍数が作業の数と違うので、入力完了できません', true); return; }
+      var n1 = ktNP(e.v, 'w1'), n2 = ktNP(e.v, 'w2'), tot = Math.round((n1 + n2) * 100) / 100;
+      if (Math.abs(tot - wt) >= 1) { ktDraw('⚠ 解凍数が' + (e.d === today() ? '今日' : md(e.d)) + 'の作業と違います：第1作業場 ' + ktCP(n1) + '＋第2作業場 ' + ktCP(n2) + '＝' + ktCP(tot) + ' ／ 作業の解凍 ' + ktCP(wt) + '。解凍数を直してから「入力完了」を押してください'); toast('解凍数が作業の数と違うので、入力完了できません', true); return; }
     }
     clearTimeout(e.svT); e.svT = 0;
     var v = JSON.parse(JSON.stringify(e.v)); delete v.draft; v.end = e.end || '';   // 記録中の印を外して送る → 表に入る
@@ -3465,6 +3474,7 @@
     { id: 'stab-1212', tab: 'ship', d: '2026-12-12', t: '🚚 配送のタブ', s: '納品先ごとの配送の表（個口数・kg）だけを開きます。数のある欄を押すと中身が出ます' },
     { id: 'itab-1212', tab: 'info', d: '2026-12-12', t: 'ℹ️ カレンダー・議事録・検索は情報の中に', s: '上の3つのボタンで切り替えます。新しい議事録が入ると、下の「情報」に赤い丸が付きます' },
     { id: 'cut-1212', tab: 'home', d: '2026-12-12', t: '🐔 解凍数を変えると次の日のカットも変わる', s: '鶏ももの在庫の「✎編集」で解凍の数を変えると、その後で一番近い日の同じ肉の「カット」の数も同じだけ変わります。今日の作業の数も一緒に変わります' },
+    { id: 'ktp-1212', tab: 'kanri', d: '2026-12-12', t: '🧊 解凍記録の解凍数に p も入れられる', s: '鶏もも解凍記録の第1・第2作業場の解凍数を「c/s ＋ p」で入れられます（1c/s＝6p）。今日の作業の解凍数と比べる時も p を合わせて計算します' },
     { id: 'tmb-1212', tab: 'home', d: '2026-12-12', t: '🔄 タンブリングの回転ごとの鶏もも・タレ・水', s: 'からあげの数量の完成数の上に、今日の作業の回転数だけ鶏ももの欄が出ます（はじめは今日の解凍数（1c/s＝12kg）と「カット済」の kg を合わせて180kgずつ分け、残りは最後の回転）。少ない回転は数を書き換えると、タレ・水が自動で計算されます（1回転＝鶏もも180kg・タレ12kg・水6kg）' },
     { id: 'thawp-1212', tab: 'home', d: '2026-12-12', t: '🐔 解凍の数に p も入れられる', s: '鶏ももの在庫の動きの「✎編集」で、解凍の数を「c/s ＋ p」で入れられます（1c/s＝6p）。カレンダーには「40c/s+3p」と書かれます' },
     { id: 'thaw-1211', tab: 'home', d: '2026-12-11', t: '🧊 解凍のチェックは解凍記録で自動', s: '今日の作業の「解凍：鶏もも…」は、鶏もも解凍記録の「入力完了」で自動でチェックが付きます（それまでは□を押しても付きません）' },
