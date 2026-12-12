@@ -216,6 +216,15 @@
   .kgw { font-size: 11px; color: var(--faint); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .kg.ed .kgw { color: var(--blue); }
   .kgeb { margin-left: auto; flex: none; font: inherit; font-size: 12px; font-weight: 800; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 7px; padding: 3px 9px; cursor: pointer; }
+  .tmb { margin: 6px 0 8px; padding: 8px 10px; border: 1px solid #c9dbf2; background: #f4f8fe; border-radius: 10px; }
+  .tmh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 2px; }
+  .tmh b { font-size: 14px; } .tmh .tmrn { font-weight: 800; color: var(--blue); } .tmh small { flex-basis: 100%; font-size: 11px; color: var(--faint); font-weight: 700; }
+  .tmr { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid #dfe8f5; }
+  .tmn { width: 54px; flex: none; font-size: 12px; font-weight: 800; color: var(--faint); }
+  .tmi input { width: 52px; }
+  .tmc { font-size: 12px; color: var(--faint); font-weight: 700; white-space: nowrap; } .tmc b { font-size: 15px; color: var(--text); font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; }
+  .tmt .tmc { white-space: normal; } .tmt .tmc b { color: var(--blue); }
+  .tmf { font-size: 11px; color: var(--faint); margin-top: 4px; }
   .kgg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
   .kgr { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; padding: 3px 0; border-top: 1px solid var(--soft); min-width: 0; }
   .kgr:nth-child(-n+2) { border-top: 0; }
@@ -323,6 +332,7 @@
   .mvr input { width: 64px; height: 38px; border: 1px solid var(--blue); border-radius: 9px; text-align: right; padding: 0 8px; font: inherit; font-size: 17px; font-weight: 800; }
   .mvr input.ed { background: #fff4d6; border-color: #e0a800; }
   .mvr .u { font-size: 11px; font-weight: 700; color: var(--faint); width: 22px; }
+  .mvr .u.up { width: auto; margin: 0 -2px 0 -4px; } .mvr input.pp { width: 40px; padding: 0 6px; } .sq .sqp { font-size: .55em; margin-left: 2px; }
   .mvr .ro { font-size: 11px; font-weight: 700; color: var(--faint); text-align: right; width: 108px; flex: none; }
   .mvr.add { gap: 6px; background: #f5f9fe; border-radius: 10px; padding: 8px; margin-top: 6px; border-top: 0; }
   .mvr.add select { height: 38px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 13px; font-weight: 800; background: #fff; padding: 0 2px; min-width: 0; }
@@ -1473,10 +1483,12 @@
   // ============================================================
   var STOCK = [{ name: '鶏もも200up', low: 85 }, { name: '鶏もも260/280', low: 85 }, { name: '鶏もも53/58', low: 75 }];
   var TY = [['a', '鶏もも260/280'], ['b', '鶏もも53/58'], ['c', '鶏もも200up']];   // 天柳事業所で使った鶏もも（入力欄）
+  // c/s の数を「45」「45+3p」で（6分の1の倍数でない時はそのまま）
+  function cpTxt(v) { v = +v; if (isNaN(v)) { return ''; } var c = Math.floor(v + 1e-6), p = Math.round((v - c) * 6); if (p === 6) { c++; p = 0; } return p && Math.abs(v - c - p / 6) < 0.011 ? c + '+' + p + 'p' : String(Math.round(v * 100) / 100); }
   function qtyOf(s, name) {
     var i = s.indexOf(name); if (i < 0) { return null; }
-    var m = s.slice(i + name.length).match(/^[^、。,]{0,12}?(\d+(?:\.\d+)?)\s*c\/s/);
-    return m ? +m[1] : NaN;   // NaN＝品目はあるが c/s で書かれていない（回転数など）
+    var m = s.slice(i + name.length).match(/^[^、。,]{0,12}?(\d+(?:\.\d+)?)\s*c\/s(?:\s*[+＋]\s*(\d+)\s*p)?/);
+    return m ? Math.round((+m[1] + (m[2] ? +m[2] / 6 : 0)) * 100) / 100 : NaN;   // NaN＝品目はあるが c/s で書かれていない（回転数など）
   }
   var TY_SEP = ['鶏もも260/280', '鶏もも53/58', '鶏もも200up'];   // 天柳事業所用の枠がある品目（分けた数を入れられる）
   // アプリで「天柳事業所用に分ける」と入れた分（tenryu の記録の m＋キー）：{ date, qty, memo }
@@ -1772,7 +1784,7 @@
       (ed ? '' : '<button type="button" class="kgeb" data-kg="edit">✎ 編集</button>') + '</div>' +
       (!ed && noPrev ? '<div class="kgband"><span>⚠ ' + esc(md(yd)) + '製造分がまだ入力されていません</span><button type="button" data-kg="prev">＋ 前日分を入力</button></div>' :
         !ed && kgBaseDay(t) !== t ? '<div class="kgband"><span>月曜に製造した分があれば入力してください（今日の残数に出ます）</span><button type="button" data-kg="mon">＋ 月曜製造分を入力</button></div>' : '') +
-      (pv ? '<div class="kgpvt">' + esc(md(S.kgEditDate)) + 'に作った分を入力しています</div>' : kgTopHtml(t, rec)) + (ed && (S.kgEditDate || t) >= KG_TOTAL_FROM ? kgRestHtml(S.kgEditDate || t) : '') + '<div class="kgg">';
+      (pv ? '<div class="kgpvt">' + esc(md(S.kgEditDate)) + 'に作った分を入力しています</div>' : kgTopHtml(t, rec)) + (ed && (S.kgEditDate || t) >= KG_TOTAL_FROM ? kgRestHtml(S.kgEditDate || t) : '') + tmbHtml(ed ? S.kgEditDate || t : t) + '<div class="kgg">';
     KG.forEach(function (k) {
       h += '<div class="kgr"><span class="kgl">' + k[1] + '</span>' + (ed ?
         '<span class="kgi"><input data-kgi="' + k[0] + '|0" value="' + esc(ed[k[0]][0]) + '" inputmode="decimal" autocomplete="off" aria-label="' + k[1] + '（c/s）">c/s+' +
@@ -1857,11 +1869,45 @@
     workOf(d).forEach(function (it) { [it.t].concat(it.subs || []).forEach(function (s) { var m = !n && String(s).match(/タンブリング[^0-9０-９]{0,8}([0-9０-９]+)\s*回転/); if (m) { n = +m[1].normalize('NFKC'); } }); });
     return n;
   }
+  // 🔄 タンブリングの回転ごとの鶏もも（kg）とタレ・水（2026-12-12）。1回転＝鶏もも180kg・タレ12kg・水6kg の割合で計算
+  //   回転数はその日の作業の「タンブリング：3回転」。入れた数は tumble シートに残す（入れていない回転は180kg）
+  var TMB_KG = 180, TMB_TARE = 12, TMB_MIZU = 6;
+  function tmbN(x) { return String(Math.round(x * 10) / 10); }
+  function tmbRaw(d, rot) { var sv = ((S.data.tumble || {})[d] || {}).v || [], ed = (S.tmb = S.tmb || {})[d], out = []; for (var i = 0; i < rot; i++) { var v = ed ? ed[i] : sv[i]; out.push(v == null ? '' : String(v)); } return out; }
+  function tmbVals(d, rot) { return tmbRaw(d, rot).map(function (v) { return v !== '' && !isNaN(+v) ? +v : TMB_KG; }); }
+  function tmbCalc(kg) { return 'タレ <b>' + tmbN(kg * TMB_TARE / TMB_KG) + '</b>kg・水 <b>' + tmbN(kg * TMB_MIZU / TMB_KG) + '</b>kg'; }
+  function tmbHtml(d) {
+    var rot = kgRot(d); if (!rot) { return ''; }
+    var raw = tmbRaw(d, rot), vals = tmbVals(d, rot), tot = vals.reduce(function (a, x) { return a + x; }, 0), sv = (S.data.tumble || {})[d];
+    var h = '<div class="tmb" data-tmbd="' + d + '"><div class="tmh"><b>🔄 タンブリング</b><span class="tmrn">' + rot + '回転</span><small>1回転＝鶏もも' + TMB_KG + 'kg・タレ' + TMB_TARE + 'kg・水' + TMB_MIZU + 'kg</small></div>';
+    vals.forEach(function (v, i) {
+      h += '<div class="tmr"><span class="tmn">' + (i + 1) + '回転目</span><span class="kgi tmi">鶏もも<input data-tmi="' + d + '|' + i + '" value="' + esc(raw[i] === '' ? String(TMB_KG) : raw[i]) + '" placeholder="' + TMB_KG + '" inputmode="decimal" autocomplete="off" aria-label="' + (i + 1) + '回転目の鶏もも（kg）">kg</span><span class="tmc" data-tmc="' + i + '">' + tmbCalc(v) + '</span></div>';
+    });
+    return h + '<div class="tmr tmt"><span class="tmn">合計</span><span class="tmc" data-tmt="1">鶏もも <b>' + tmbN(tot) + '</b>kg・' + tmbCalc(tot) + '</span></div>' +
+      '<div class="tmf" data-tmf="1">' + (S.tmbSaving ? '保存中…' : sv ? '保存済み（' + esc(mdT(sv.t)) + ' ' + esc(sv.n) + '）' : '少ない回転は鶏ももの数を書き換えてください（自動で保存します）') + '</div></div>';
+  }
+  function tmbInput(ev) {
+    var el = ev.target; if (!el.hasAttribute || !el.hasAttribute('data-tmi')) { return; }
+    var a = el.getAttribute('data-tmi').split('|'), d = a[0], i = +a[1], rot = kgRot(d), box = el.closest('.tmb');
+    el.value = el.value.normalize('NFKC').replace(/[^\d.]/g, '');
+    S.tmb = S.tmb || {}; if (!S.tmb[d]) { S.tmb[d] = tmbRaw(d, rot); } S.tmb[d][i] = el.value;
+    var vals = tmbVals(d, rot), tot = vals.reduce(function (x, y) { return x + y; }, 0), c = box.querySelector('[data-tmc="' + i + '"]'), t = box.querySelector('[data-tmt]');
+    if (c) { c.innerHTML = tmbCalc(vals[i]); } if (t) { t.innerHTML = '鶏もも <b>' + tmbN(tot) + '</b>kg・' + tmbCalc(tot); }
+    if (ev.type !== 'change') { return; }
+    if (el.value && !/^\d{1,3}(\.\d{1,2})?$/.test(el.value)) { toast('鶏ももは数（kg）で入れてください', true); return; }
+    var f = box.querySelector('[data-tmf]'); if (f) { f.textContent = '保存中…'; }
+    api('setTumble', [S.key, d, S.tmb[d], S.name]).then(function (r) {
+      S.data.tumble = r.tumble; var sv = r.tumble[d]; if (f) { f.textContent = sv ? '保存済み（' + mdT(sv.t) + ' ' + sv.n + '）' : '保存しました'; }
+      var ae = document.activeElement; if (!(ae && ae.hasAttribute && ae.hasAttribute('data-tmi'))) { delete S.tmb[d]; }
+    }).catch(function (e) { onErr(e); if (f) { f.textContent = '保存できませんでした。電波を確認してもう一度入れてください'; } toast('タンブリングの数を保存できませんでした', true); });
+  }
+  document.addEventListener('input', tmbInput);
+  document.addEventListener('change', tmbInput);
   function kgYieldHtml(d, sum) {
-    var rot = kgRot(d);
+    var rot = kgRot(d), tv = tmbVals(d, rot), tk = tv.reduce(function (a, x) { return a + x; }, 0);
     if (!rot || sum === null) { return '<div class="khy na"><span>歩留まり</span><b>—</b><span class="s">' + (!rot ? 'この日の作業にタンブリングの回転数がありません' : '製造数の合計が出ていません') + '</span></div>'; }
-    var raw = rot * KG_ROT_KG, p = Math.round(sum / raw * 1000) / 10;
-    return '<div class="khy"><span>歩留まり</span><b>' + esc(p.toFixed(1)) + '<small>%</small></b><span class="s">合計 ' + esc(String(Math.round(sum * 100) / 100)) + 'kg ÷（' + rot + '回転 × ' + KG_ROT_KG + 'kg ＝ ' + raw + 'kg）× 100</span></div>';
+    var raw = Math.round(tk * KG_ROT_KG / TMB_KG * 10) / 10, p = Math.round(sum / raw * 1000) / 10, same = tv.every(function (x) { return x === TMB_KG; });
+    return '<div class="khy"><span>歩留まり</span><b>' + esc(p.toFixed(1)) + '<small>%</small></b><span class="s">合計 ' + esc(String(Math.round(sum * 100) / 100)) + 'kg ÷（' + (same ? rot + '回転 × ' + KG_ROT_KG + 'kg' : '鶏もも' + tmbN(tk) + 'kg＋タレ・水') + ' ＝ ' + raw + 'kg）× 100</span></div>';
   }
   // からあげの完成数を保存したら、その日の今日の作業の「タンブリング」に自動でチェック（2026-12-07）
   function kgTumbleCheck(d) { try { var n = 0; workOf(d).forEach(function (it) { var k = checkKey(d, 'work', it.t); if (/タンブリング/.test(it.t) && !isDone(k)) { saveCheck(k, true); n++; } }); if (n) { toast('保存しました。今日の作業の「タンブリング」にチェックしました'); } } catch (e) {} }
@@ -1913,7 +1959,9 @@
     var st = STOCK.filter(function (x) { return x.name === name; })[0], r = st && stockCalc(st, true); if (!r) { return []; }
     var t = today(), w0 = addDays(t, -6), rows = [];
     var row = function (d, kind, s, sign, q, ref, ro) { var sp = ref && ref.t === 'buy' && !ro ? mvSupOf(ref.s, name) : null;
-      rows.push({ d: d, kind: kind, s: s, sign: sign, cur: q, ref: ref, ro: ro, fut: d > t, v: isNaN(q) ? '' : String(q), sup0: sp, sup: sp }); };
+      var o = { d: d, kind: kind, s: s, sign: sign, cur: q, ref: ref, ro: ro, fut: d > t, v: isNaN(q) ? '' : String(q), sup0: sp, sup: sp };
+      if (kind === '解凍' && !ro && !isNaN(q)) { var c0 = Math.floor(q + 1e-6), p0 = Math.round((q - c0) * 6); if (p0 === 6) { c0++; p0 = 0; } if (Math.abs(q - c0 - p0 / 6) < 0.011) { o.pv = 1; o.v = o.v0 = String(c0); o.p = o.p0 = p0 ? String(p0) : ''; } }
+      rows.push(o); };
     r.ev.forEach(function (e) {
       if (e.date < w0) { return; }
       if (e.cnt) { row(e.date, '数えた', e.s, 0, e.q, e.ref, ''); return; }
@@ -1931,7 +1979,7 @@
     return Object.keys(o).sort();
   }
   function mvSupOk(v) { return !/[：:｜|、,（）()\n]/.test(v) && v.length <= 20; }
-  function mvEd(x) { return x.v !== (isNaN(x.cur) ? '' : String(x.cur)) || (x.sup0 !== null && x.sup0 !== undefined && x.sup !== x.sup0); }
+  function mvEd(x) { return (x.pv ? x.v !== x.v0 || x.p !== x.p0 : x.v !== (isNaN(x.cur) ? '' : String(x.cur))) || (x.sup0 !== null && x.sup0 !== undefined && x.sup !== x.sup0); }
   function mvDraw() {
     var e = S.mvEdit; if (!e) { $('layer').innerHTML = ''; return; }
     var t = today(), g = '', h = '<div class="mask"><div class="kdw mvw"><div class="kgtt"><b>✎ 在庫の動きを直す</b><button type="button" class="x" data-mv="cancel" aria-label="閉じる">✕</button></div>' +
@@ -1941,14 +1989,15 @@
       var w = toDate(x.d).getDay(), kc = x.kind === '数えた' ? 'kc' : /ずれ/.test(x.kind) ? 'ky' : x.kind === '解凍分から' ? 'ki' : x.sign > 0 ? 'kb' : 'kt';
       h += '<div class="mvr' + (x.fut ? ' fut' : '') + '"><div class="mvl"><span class="d ' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + esc(md(x.d)) + (x.d === t ? '(今日)' : '') + '</span><span class="k ' + kc + '">' + esc(mvName(x.kind)) + '</span>' + esc(x.s.slice(0, 26)) + '</div>' +
         (x.ro ? '<span class="ro">' + esc(x.ro) + '</span>' :
-        '<span class="sg ' + (x.kind === '数えた' || x.kind === '解凍分から' ? '">' : x.sign > 0 ? 'p">＋' : 'm">−') + '</span><input data-mvi="' + i + '" value="' + esc(x.v) + '" placeholder="？" inputmode="decimal" autocomplete="off" class="' + (x.v !== (isNaN(x.cur) ? '' : String(x.cur)) ? 'ed' : '') + '" aria-label="' + esc(md(x.d) + ' ' + x.kind) + 'の数（c/s）"><span class="u">c/s</span>') + '</div>' +
+        '<span class="sg ' + (x.kind === '数えた' || x.kind === '解凍分から' ? '">' : x.sign > 0 ? 'p">＋' : 'm">−') + '</span><input data-mvi="' + i + '" value="' + esc(x.v) + '" placeholder="？" inputmode="decimal" autocomplete="off" class="' + (mvEd(x) ? 'ed' : '') + '" aria-label="' + esc(md(x.d) + ' ' + x.kind) + 'の数（c/s）"><span class="u">c/s</span>' +
+        (x.pv ? '<span class="u up">+</span><input data-mvp="' + i + '" value="' + esc(x.p) + '" placeholder="0" inputmode="numeric" autocomplete="off" class="pp' + (mvEd(x) ? ' ed' : '') + '" aria-label="' + esc(md(x.d) + ' ' + x.kind) + 'の数（p）"><span class="u">p</span>' : '')) + '</div>' +
         (x.sup0 !== null && x.sup0 !== undefined ? '<div class="mvr sup' + (x.fut ? ' fut' : '') + '"><span class="sl">🚚 仕入先</span><input data-mvsup="' + i + '" value="' + esc(x.sup) + '" placeholder="例：SE" list="mvSupL" autocomplete="off" class="sp' + (x.sup !== x.sup0 ? ' ed' : '') + '" aria-label="' + esc(md(x.d)) + 'の仕入の仕入先"></div>' : '');
     });
     var ds = []; for (var j = 14; j >= -6; j--) { ds.push(addDays(t, j)); }
     e.adds.forEach(function (a, i) {
       h += '<div class="mvr add"><select data-mva="' + i + '" data-f="d" aria-label="日付">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === a.d ? ' selected' : '') + '>' + esc(md(d)) + '</option>'; }).join('') + '</select>' +
         '<select data-mva="' + i + '" data-f="kind" aria-label="種類">' + MV_KINDS.map(function (k) { return '<option value="' + k + '"' + (k === a.kind ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>' +
-        '<input data-mva="' + i + '" data-f="v" value="' + esc(a.v) + '" inputmode="decimal" autocomplete="off" aria-label="数（c/s）"><span class="u">c/s</span><button type="button" class="x" data-mv="del" data-i="' + i + '" aria-label="この行を消す">✕</button></div>' +
+        '<input data-mva="' + i + '" data-f="v" value="' + esc(a.v) + '" inputmode="decimal" autocomplete="off" aria-label="数（c/s）"><span class="u">c/s</span>' + (a.kind === '解凍' ? '<span class="u up">+</span><input data-mva="' + i + '" data-f="p" value="' + esc(a.p || '') + '" placeholder="0" inputmode="numeric" autocomplete="off" class="pp" aria-label="数（p）"><span class="u">p</span>' : '') + '<button type="button" class="x" data-mv="del" data-i="' + i + '" aria-label="この行を消す">✕</button></div>' +
         (a.kind === '仕入' ? '<div class="mvr add sup"><span class="sl">🚚 仕入先</span><input data-mva="' + i + '" data-f="sup" value="' + esc(a.sup || '') + '" placeholder="例：SE" list="mvSupL" autocomplete="off" class="sp" aria-label="仕入先"></div>' : '');
     });
     h += '<datalist id="mvSupL">' + mvSups().map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>';
@@ -1957,21 +2006,26 @@
       '<div class="kdft"><button type="button" data-mv="cancel">やめる</button><button type="button" class="pri" data-mv="save"' + (S.mvSaving ? ' disabled>保存中…' : '>保存') + '</button></div></div></div>';
     $('layer').innerHTML = h;
   }
+  // c/s と p（6p で 1c/s に繰り上げ）→ [c/s, p]
+  function mvP(q, p) { var c = Math.floor(+q || 0), n = parseInt(String(p || '0'), 10) || 0; c += Math.floor(n / 6); return [String(c), n % 6]; }
   function mvSave() {
     var e = S.mvEdit; if (!e || S.mvSaving) { return; }
     var list = [], bad = false, badSup = false;
     var num = function (v) { v = String(v || '').normalize('NFKC').trim(); if (!/^\d{1,4}(\.\d{1,2})?$/.test(v)) { bad = true; return null; } return String(+v); };
     e.rows.forEach(function (x) {
-      if (x.ro || !x.ref || !mvEd(x) || String(x.v).trim() === '') { return; }
-      var q = num(x.v); if (q === null) { return; }
+      if (x.ro || !x.ref || !mvEd(x) || String(x.v).trim() === '' && !(x.pv && x.p)) { return; }
+      var q = num(x.v || '0'); if (q === null) { return; }
       var it = { date: x.d, sec: x.ref.sec, t: x.ref.t, s: x.ref.s, q: q };
+      if (x.pv) { var pq = mvP(q, x.p); it.q = pq[0]; if (pq[1]) { it.p = pq[1]; } }
       if (x.sup0 !== null && x.sup0 !== undefined && x.sup !== x.sup0) { var sp = String(x.sup || '').normalize('NFKC').trim(); if (!mvSupOk(sp)) { badSup = true; } it.sup = sp; }
       list.push(it);
     });
     e.adds.forEach(function (a) {
-      if (String(a.v).trim() === '') { return; }
-      var q = num(a.v); if (q === null || +q === 0) { return; }
+      if (String(a.v).trim() === '' && !(a.kind === '解凍' && a.p)) { return; }
+      var q = num(a.v || '0'); if (q === null) { return; }
       var ad = { date: a.d, add: a.kind, q: q };
+      if (a.kind === '解凍') { var aq = mvP(q, a.p); ad.q = aq[0]; if (aq[1]) { ad.p = aq[1]; } }
+      if (+ad.q === 0 && !ad.p) { return; }
       if (a.kind === '仕入' && String(a.sup || '').trim()) { var as = String(a.sup).normalize('NFKC').trim(); if (!mvSupOk(as)) { badSup = true; } ad.sup = as; }
       list.push(ad);
     });
@@ -1997,14 +2051,14 @@
       // 式は今日の分だけ（昨日までの解凍などは前の数に入れて出さない。全部の動きはボードを押すと見られる）
       var t0 = today(), start = r.base.qty;
       used.forEach(function (e) { if (e.date < t0) { start += e.sign * e.q; } });
-      var calc = Math.round(start * 100) / 100 + used.filter(function (e) { return e.date >= t0 && e.sign; }).map(function (e) { return ' <span class="' + (/ずれ/.test(e.kind) ? 'y ' : '') + (e.sign > 0 ? 'p">＋' : 'm">−') + e.kind + e.q + '</span>'; }).join('') + ' ＝ ' + r.now;
+      var calc = Math.round(start * 100) / 100 + used.filter(function (e) { return e.date >= t0 && e.sign; }).map(function (e) { return ' <span class="' + (/ずれ/.test(e.kind) ? 'y ' : '') + (e.sign > 0 ? 'p">＋' : 'm">−') + e.kind + cpTxt(e.q) + '</span>'; }).join('') + ' ＝ ' + cpTxt(r.now);
       // 今日「解凍分から」使った分は、引かなかったことを1行で知らせる
       var inf = used.filter(function (e) { return e.date === t0 && !e.sign && !e.tyFrom; }).map(function (e) { return '<div class="inf">ℹ ' + esc(e.use) + ' ' + e.q + 'c/s は' + (e.tyFrom ? '天柳事業所用から使用' : '解凍分から使用・在庫からは引かない') + '</div>'; }).join('');
       var tk = tyKey(x.st.name), tyOn = tk && S.tyEdit && S.tyEdit.k === tk;
       var tyr = tk && ((S.data.tenryu || {})[t0] || {}).v, tyv = tyr && tyr[tk], tym = tyr && tyr['m' + tk], sep = TY_SEP.indexOf(x.st.name) >= 0;
       h += '<div role="button" tabindex="0" class="mini stk' + (low ? ' low' : '') + (tyOn ? ' tyon' : '') + (S.stockOpen === x.st.name ? ' sel' : '') + '" data-stock="' + esc(x.st.name) + '">' +
         '<div class="ml"><span class="mln">' + esc(x.st.name) + '</span><span class="mlr">' + (low ? '<span class="tg">少ない</span>' : '') +
-                (tk && !tyOn ? '<button type="button" class="tyb" data-ty="edit" data-tyk="' + tk + '" aria-label="' + esc(x.st.name) + 'の天柳事業所で使った数' + (sep ? '・天柳事業所用に分けた数' : '') + 'を入力">入力</button>' : '') + '</span></div><div class="sqr"><b class="sq">' + r.now + '<span>c/s</span></b>' + (r.ty ? '<span class="tyst"><span>天柳事業所用</span><span>' + r.ty.now + 'c/s</span></span>' : '') + '</div><div class="calc">' + calc + '</div>' + inf +
+                (tk && !tyOn ? '<button type="button" class="tyb" data-ty="edit" data-tyk="' + tk + '" aria-label="' + esc(x.st.name) + 'の天柳事業所で使った数' + (sep ? '・天柳事業所用に分けた数' : '') + 'を入力">入力</button>' : '') + '</span></div><div class="sqr"><b class="sq">' + (function (v) { var t = cpTxt(v), i = t.indexOf('+'); return i < 0 ? t + '<span>c/s</span>' : t.slice(0, i) + '<span>c/s</span><span class="sqp">' + t.slice(i) + '</span>'; })(r.now) + '</b>' + (r.ty ? '<span class="tyst"><span>天柳事業所用</span><span>' + r.ty.now + 'c/s</span></span>' : '') + '</div><div class="calc">' + calc + '</div>' + inf +
         (r.bad ? '<div class="calc m">⚠ c/s で書かれていない行があります</div>' : '') +
         (tym && !tyOn ? '<div class="tyd tydm">📦 天柳事業所用に ' + esc(tym) + 'c/s 分けた</div>' : '') +
         (tyv && !tyOn ? '<div class="tyd tydu">🏭 天柳事業所で ' + esc(tyv) + 'c/s 使った</div>' : '') +
@@ -2307,12 +2361,12 @@
       grp('home', '🏠', 'ホーム', '今日の作業・からあげの数量・鶏ももの在庫',
         sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '今日と明日の作業の <b>納品</b> は、製造タブの「注文数」と同じ注文の数です。注文がない日は「納品なし」と出ます。<b>浜宏・三船・かれんど</b>は、カレンダーや今日の議事録の「浜宏：品目 数量、○月○日納品分」の行から読みます（注文数にも入ります。納品日が書いていなければ、その日の納品になります）', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<b>明日の作業</b>には、天柳事業所管理の「📋 予定」タブで明日が納品日の注文も「納品」として出ます（<span class="ordp">📋 予定</span> の印。天柳事業所は個口数の件数。カレンダーに同じ納品先の納品がある時は出しません）', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）', '画面は20秒ごとに自動で最新になります。すぐ最新にしたいときは、<b>一番上で下に引っぱって離す</b>（ホーム画面に置いたアプリでも使えます）'])) +
         sec('✅', '今日の作業のチェックの付け方', ul(['<b>作業が終わったら、その都度チェックを付けてください。</b>誰が何を終えたか、残りは何かが全員に分かります', '□を押すと ✓ が付き、<b>「✓ 関 13:52」</b> のように名前と時刻が全員に見えます', 'もう一度押すと外れます。ほかの人が付けたものを外すときは確認が出ます', '議事録のToDoとカレンダーの作業は同じものなので、どちらで付けても両方に付きます', '天柳事業所の作業は、集計で「全て完了」してエクセルに入ると自動でチェックが付きます（全て完了した人の名前）', '鶏もも解凍記録と「解凍：鶏もも…」の作業は、記録の「入力完了」を押すと自動でチェックが付きます（それまでは□を押しても付きません）', '18時を過ぎてチェックが残っていると、ホームの一番上に赤いお知らせが出ます']), { man: ['ck'] }) +
-        sec('🍗', 'からあげの数量を入れる', ul(['ホームの「鶏ももの在庫」の上にあります。右上の赤い「<b>✎ 編集</b>」を押した時だけ入力できます', '完成数・箱詰め未完・後張り・明後日分を入れて「保存」。全員の画面に出ます（「やめる」で元のまま）', '明後日分の下の「<b>半端</b>」には、1p（4kg）に満たない分を<b>kg</b>で入れます（例：1.2kg。4kg以上は1pとして入れる）。<b>必須</b>です（はじめは空白。半端がないときは0）。残数・製造数の計算にも入ります', '後張りの下の「<b>天柳事業所</b>」には、天柳事業所のからあげ（唐揚げ下味付）の注文数（kg）が自動で入ります。納品日の前日に作るので、翌日に納品がある日はその納品分、土曜日は月曜納品分です（日曜日は入りません）。違うときは編集で直せます（残数の計算には入りません）', '完成数を保存すると、その日の今日の作業の「タンブリング」に自動でチェックが付きます', '過去1週間の「製造数」は、アークランド（半端も入れて計算・kgも表示）・天柳事業所・合計（kg）を日ごとに出します', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます（入れ忘れた前日分を入れるとき）', '残数＝前日製造分−今日の納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引きます（1c/s＝3p）。足りないときは赤で「不足」', '今日の納品数は、MESCAの受注日が今日の合計です。受注日が今日でないときは赤で「今日ではありません」と出ます', '「完成数」を押すと、曜日ごとの完成数の表が出ます']), { man: ['kg'] }) +
+        sec('🍗', 'からあげの数量を入れる', ul(['今日の作業に「タンブリング：4回転」があると、完成数の上に<b>回転ごとの鶏もも</b>の欄が出ます（はじめは180kg）。最後の回転が少ない時は、その回転の数を書き換える（例：120）とタレ・水が自動で出ます（1回転＝鶏もも180kg・タレ12kg・水6kg）。書き換えた数は自動で保存され、歩留まりの計算にも使います', 'ホームの「鶏ももの在庫」の上にあります。右上の赤い「<b>✎ 編集</b>」を押した時だけ入力できます', '完成数・箱詰め未完・後張り・明後日分を入れて「保存」。全員の画面に出ます（「やめる」で元のまま）', '明後日分の下の「<b>半端</b>」には、1p（4kg）に満たない分を<b>kg</b>で入れます（例：1.2kg。4kg以上は1pとして入れる）。<b>必須</b>です（はじめは空白。半端がないときは0）。残数・製造数の計算にも入ります', '後張りの下の「<b>天柳事業所</b>」には、天柳事業所のからあげ（唐揚げ下味付）の注文数（kg）が自動で入ります。納品日の前日に作るので、翌日に納品がある日はその納品分、土曜日は月曜納品分です（日曜日は入りません）。違うときは編集で直せます（残数の計算には入りません）', '完成数を保存すると、その日の今日の作業の「タンブリング」に自動でチェックが付きます', '過去1週間の「製造数」は、アークランド（半端も入れて計算・kgも表示）・天柳事業所・合計（kg）を日ごとに出します', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます（入れ忘れた前日分を入れるとき）', '残数＝前日製造分−今日の納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引きます（1c/s＝3p）。足りないときは赤で「不足」', '今日の納品数は、MESCAの受注日が今日の合計です。受注日が今日でないときは赤で「今日ではありません」と出ます', '「完成数」を押すと、曜日ごとの完成数の表が出ます']), { man: ['kg'] }) +
         sec('🍗', 'からあげの数量を直す（今日の分・過去の日）', ul(['今日の分：右上の「✎ 編集」で直して保存', '過去の日：ボードを押して「過去1週間」を開き、右上の「✎ 編集」→ 直したい日の「✎ この日を直す」', '記録のない日は「✎ この日を入れる」（入れ忘れた日もここから）', '上の欄がオレンジの「○/○の分」に変わるので、数を直して「○/○の分として保存」']), { man: ['kged'] }) +
         sec('📈', '過去1週間の製造数・歩留まり', ul(['<b>製造数</b>：アークランド（入力した数 − 前日の残り）・天柳事業所・合計。前日の残りは半端の隣に「−12c/s」のように赤で出ます', '<b>歩留まり</b>（薄い赤の枠）：製造数の合計 ÷（回転数 × 198kg）× 100。左に計算式、右に％が出ます', '回転数は、その日の議事録の ToDo の「タンブリング：3回転」から自動で読みます。回転数がない日・製造数が出ない日は「—」'])) +
         sec('🚚', '店舗直送の数を入れる', ul(['「今日の納品数」の「✎ 編集」で、MESCAに出ない店舗直送（からやま各店）の数を入れられます', '店舗を選んで数（c/s）を入れて保存すると、納品数と残数に足されます']), { man: ['kd'] }) +
         sec('🐔', '天柳事業所用に分けた数・使った数を入れる', ul(['「🐔 鶏ももの在庫」で、品目のカード（鶏もも200up・260/280・53/58）の右上の赤い「<b>入力</b>」を押します', '<b style="color:#b5600b">🏭 オレンジ＝天柳事業所で使った数</b>（天柳事業所用から引く）と、<b style="color:#1f5f9e">📦 青＝天柳事業所用に分けた数</b>（在庫から引いて天柳事業所用に足す）', '使っていない・分けていない方は空のまま「保存」。同じ日にもう一度入れると上書き', '保存すると、カードの下に同じ色で「分けた」「使った」が出て、在庫と「天柳事業所用」の数が自動で変わります']), { man: ['tymv'] }) +
-        sec('🐔', '在庫の動きを直す（解凍・仕入・アメスク納品）', ul(['鶏もものカードを押すと「在庫の動き」と「天柳事業所用の動き」が開き、いつ・誰が入れたか確認できます', '「在庫の動き」の「✎編集」で、先の予定と今日・過去1週間の動きの数を直したり、動きを足したりできます', '動きの名前は「仕入」「解凍」「アメスク納品」「天柳事業所用追加」「天柳事業所用使用」「棚卸し」です。「＋ 動きを追加」のプルダウンも同じ名前です', '仕入の行（足すときも）は下の「🚚 仕入先」の欄に仕入先（例：SE）を入れられます。カレンダーは「仕入：SE：品目 数」の形になります', '保存するとカレンダーの文字と、ホームの「今日の作業」の数も一緒に変わります（全員の画面に出ます）', '<b>解凍の数</b>を変えると、次の日（その後の一番近い日）の同じ肉の「<b>カット</b>」の数も、同じだけ変わります（例：解凍 45→40c/s なら、次の日のカット 45→40c/s）', '「すべての動き ›」で、最初からの動きを月・種類で絞り込んで見られます（エクセルにも出せます）']), { man: ['mv'] })) +
+        sec('🐔', '在庫の動きを直す（解凍・仕入・アメスク納品）', ul(['解凍の数は「<b>c/s ＋ p</b>」で入れられます（1c/s＝6p。6p以上は c/s に繰り上げ）。カレンダーには「40c/s+3p」と書かれ、在庫の数にも入ります', '鶏もものカードを押すと「在庫の動き」と「天柳事業所用の動き」が開き、いつ・誰が入れたか確認できます', '「在庫の動き」の「✎編集」で、先の予定と今日・過去1週間の動きの数を直したり、動きを足したりできます', '動きの名前は「仕入」「解凍」「アメスク納品」「天柳事業所用追加」「天柳事業所用使用」「棚卸し」です。「＋ 動きを追加」のプルダウンも同じ名前です', '仕入の行（足すときも）は下の「🚚 仕入先」の欄に仕入先（例：SE）を入れられます。カレンダーは「仕入：SE：品目 数」の形になります', '保存するとカレンダーの文字と、ホームの「今日の作業」の数も一緒に変わります（全員の画面に出ます）', '<b>解凍の数</b>を変えると、次の日（その後の一番近い日）の同じ肉の「<b>カット</b>」の数も、同じだけ変わります（例：解凍 45→40c/s なら、次の日のカット 45→40c/s）', '「すべての動き ›」で、最初からの動きを月・種類で絞り込んで見られます（エクセルにも出せます）']), { man: ['mv'] })) +
       grp('ord', '🥩', '注文（天柳事業所管理）', '注文数・製造・集計・配送',
         sec('🥩', '製造タブの見方（注文数・工程・解凍・配送）', ul(['<b>🥩 注文数</b>：肉の種類ごとの数。天柳事業所（配送一覧）とほかの納品先（エクセルの注文）を1つの表にまとめています。上の納品先のボタンで、天柳事業所だけ・ほかだけにもできます。「▼ 品目」で品目ごとの数が開きます', '<b>🏭 製造</b>：作る品目を規格ごとに（チョップ・カット・挽肉などで絞り込み）。種類分けと順番は一番下の「⚙️ 製造の設定」', '<b>🚚 配送</b>：納品先ごとの個口数とkg。数のある欄を押すと中身が出ます。オレンジの「納品日」は、納品日なのにまだ注文がない日', 'パソコンの「天柳事業所 管理」のエクセルから自動で読み込みます（新しい注文は1分ほどで入ります）']), { man: ['ord'] }) +
         sec('🧊', '解凍表の使い方（実数・出した数）', ul(['製造タブの「<b>🧊 解凍表</b>」に、その日に出す肉と数（kg・c/s）が出ます', '表の「<b>実数</b>」に実際に出した数を入れると、その分が「🗄 在庫」から引かれます。<b>入れないと在庫は減りません</b>', '国産鶏むね・輸入牛肩は商品がいくつもあるので、下の「仕入れた商品ごとに出す数」の「<b>出した数</b>」に商品ごとに入れます。使う商品は「商品を変える」で直せます（「次からもこの商品にする」を付けると覚えます）'])) +
@@ -2841,7 +2895,7 @@
     var wtp = ktWorkThaw(e.rpd);
     if (wtp !== null) {
       var p1 = parseFloat(ktGetV(e.v, 'w1.n')) || 0, p2 = parseFloat(ktGetV(e.v, 'w2.n')) || 0, ptot = Math.round((p1 + p2) * 100) / 100;
-      if (Math.abs(ptot - wtp) > 0.001) { e.tried = true; ktDraw('⚠ 解凍数が前日（' + md(e.rpd) + '）の作業と違います：第1作業場 ' + p1 + 'c/s＋第2作業場 ' + p2 + 'c/s＝' + ptot + 'c/s ／ 作業の解凍 ' + wtp + 'c/s。解凍数を直してから「保存」を押してください'); toast('解凍数が作業の数と違うので、保存できません', true); return; }
+      if (Math.abs(ptot - wtp) >= 1) { e.tried = true; ktDraw('⚠ 解凍数が前日（' + md(e.rpd) + '）の作業と違います：第1作業場 ' + p1 + 'c/s＋第2作業場 ' + p2 + 'c/s＝' + ptot + 'c/s ／ 作業の解凍 ' + wtp + 'c/s。解凍数を直してから「保存」を押してください'); toast('解凍数が作業の数と違うので、保存できません', true); return; }
     }
     var btn = document.querySelector('[data-kt=save]'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
     var M = e.v, pe = String(M.prevEnd || '');
@@ -2863,8 +2917,8 @@
     var l = S.data ? workOf(d) : []; if (!l || !l.length) { return null; }
     var sum = null;
     l.forEach(function (x) { var s = String(x.t || ''); if (!/解凍/.test(s) || /解凍分/.test(s) || /解凍記録/.test(s)) { return; }
-      var re = /(\d+(?:\.\d+)?)\s*c\/s/g, m; while ((m = re.exec(s))) { sum = (sum || 0) + (+m[1]); } });
-    return sum;
+      var re = /(\d+(?:\.\d+)?)\s*c\/s(?:\s*[+＋]\s*(\d+)\s*p)?/g, m; while ((m = re.exec(s))) { sum = (sum || 0) + (+m[1]) + (m[2] ? +m[2] / 6 : 0); } });
+    return sum === null ? null : Math.round(sum * 100) / 100;
   }
   function ktSave() {
     var e = S.ktEdit; if (!e) { return; }
@@ -2876,7 +2930,7 @@
     var wt = ktWorkThaw(e.d);
     if (wt !== null) {
       var n1 = parseFloat(ktGetV(e.v, 'w1.n')) || 0, n2 = parseFloat(ktGetV(e.v, 'w2.n')) || 0, tot = Math.round((n1 + n2) * 100) / 100;
-      if (Math.abs(tot - wt) > 0.001) { ktDraw('⚠ 解凍数が' + (e.d === today() ? '今日' : md(e.d)) + 'の作業と違います：第1作業場 ' + n1 + 'c/s＋第2作業場 ' + n2 + 'c/s＝' + tot + 'c/s ／ 作業の解凍 ' + wt + 'c/s。解凍数を直してから「入力完了」を押してください'); toast('解凍数が作業の数と違うので、入力完了できません', true); return; }
+      if (Math.abs(tot - wt) >= 1) { ktDraw('⚠ 解凍数が' + (e.d === today() ? '今日' : md(e.d)) + 'の作業と違います：第1作業場 ' + n1 + 'c/s＋第2作業場 ' + n2 + 'c/s＝' + tot + 'c/s ／ 作業の解凍 ' + wt + 'c/s。解凍数を直してから「入力完了」を押してください'); toast('解凍数が作業の数と違うので、入力完了できません', true); return; }
     }
     clearTimeout(e.svT); e.svT = 0;
     var v = JSON.parse(JSON.stringify(e.v)); delete v.draft; v.end = e.end || '';   // 記録中の印を外して送る → 表に入る
@@ -3397,6 +3451,8 @@
     { id: 'stab-1212', tab: 'ship', d: '2026-12-12', t: '🚚 配送のタブ', s: '納品先ごとの配送の表（個口数・kg）だけを開きます。数のある欄を押すと中身が出ます' },
     { id: 'itab-1212', tab: 'info', d: '2026-12-12', t: 'ℹ️ カレンダー・議事録・検索は情報の中に', s: '上の3つのボタンで切り替えます。新しい議事録が入ると、下の「情報」に赤い丸が付きます' },
     { id: 'cut-1212', tab: 'home', d: '2026-12-12', t: '🐔 解凍数を変えると次の日のカットも変わる', s: '鶏ももの在庫の「✎編集」で解凍の数を変えると、その後で一番近い日の同じ肉の「カット」の数も同じだけ変わります。今日の作業の数も一緒に変わります' },
+    { id: 'tmb-1212', tab: 'home', d: '2026-12-12', t: '🔄 タンブリングの回転ごとの鶏もも・タレ・水', s: 'からあげの数量の完成数の上に、今日の作業の回転数だけ鶏ももの欄が出ます（はじめは180kg）。少ない回転は数を書き換えると、タレ・水が自動で計算されます（1回転＝鶏もも180kg・タレ12kg・水6kg）' },
+    { id: 'thawp-1212', tab: 'home', d: '2026-12-12', t: '🐔 解凍の数に p も入れられる', s: '鶏ももの在庫の動きの「✎編集」で、解凍の数を「c/s ＋ p」で入れられます（1c/s＝6p）。カレンダーには「40c/s+3p」と書かれます' },
     { id: 'thaw-1211', tab: 'home', d: '2026-12-11', t: '🧊 解凍のチェックは解凍記録で自動', s: '今日の作業の「解凍：鶏もも…」は、鶏もも解凍記録の「入力完了」で自動でチェックが付きます（それまでは□を押しても付きません）' },
     { id: 'tab-1212', tab: 'all', d: '2026-12-12', t: '📱 タブが下に移りました', s: '画面の一番下に「ホーム・管理・製造・配送・情報」の5つが並びます。今までの「注文」は「🏭 製造」（注文数・工程・集計・解凍）と「🗂 管理」（予定・記録・在庫・棚卸し・台帳）に分かれ、カレンダー・議事録・検索は「ℹ️ 情報」の中に入りました。「🚚 配送」は配送の表です。左上の「く」で前のページに戻ります。右上の🔔でそのタブの変更とシステムの更新、👤で名前・通知・文字の大きさ・使い方を見られます' },
     { id: 'led-1211', tab: 'kanri', d: '2026-12-11', t: '🗄 在庫・📝 棚卸し・📒 台帳', s: '製造タブに入りました。在庫は、仕入日・仕入先・在庫数・足りる日付が見られます。はじめに一度「棚卸し」を入れると数が出ます。「使用原料」は台帳の中に移りました。くわしくは「使い方」へ' },
@@ -3651,6 +3707,7 @@
       if (r.stamp !== S.data.stamp) { load(); return; }
       var ch = JSON.stringify(r.checks) !== JSON.stringify(S.data.checks), kc = r.karaage && JSON.stringify(r.karaage) !== JSON.stringify(S.data.karaage || {});
       var mc = r.mesca && JSON.stringify(r.mesca) !== JSON.stringify(S.data.mesca || {}); if (mc) { S.data.mesca = r.mesca; kc = true; }
+      if (r.tumble && JSON.stringify(r.tumble) !== JSON.stringify(S.data.tumble || {})) { S.data.tumble = r.tumble; kc = true; }
       if (r.tenryu && JSON.stringify(r.tenryu) !== JSON.stringify(S.data.tenryu || {})) { S.data.tenryu = r.tenryu; kc = true; }
       if (r.mnotice && JSON.stringify(r.mnotice) !== JSON.stringify(S.data.mnotice || [])) { var nid = (S.data.mnotice || [])[0]; S.data.mnotice = r.mnotice; if (!nid || nid.id !== (r.mnotice[0] || {}).id) { MN_OPEN = false; } kc = true; }
       if (r.direct && JSON.stringify(r.direct) !== JSON.stringify(S.data.direct || {})) { S.data.direct = r.direct; kc = true; }
@@ -3710,10 +3767,12 @@
   // 店舗直送の入力（選んだ店舗・数を覚える。合計だけ書き直す）
   function mvInput(ev) {
     var el = ev.target, e = S.mvEdit; if (!e || !el.hasAttribute) { return; }
-    if (el.hasAttribute('data-mvi')) { var x = e.rows[+el.getAttribute('data-mvi')]; if (!x) { return; } x.v = el.value.normalize('NFKC').replace(/[^\d.]/g, ''); el.classList.toggle('ed', mvEd(x)); return; }
+    if (el.hasAttribute('data-mvi')) { var x = e.rows[+el.getAttribute('data-mvi')]; if (!x) { return; } x.v = el.value.normalize('NFKC').replace(x.pv ? /[^\d]/g : /[^\d.]/g, ''); el.classList.toggle('ed', mvEd(x)); var pe = el.parentNode.querySelector('[data-mvp]'); if (pe) { pe.classList.toggle('ed', mvEd(x)); } return; }
+    if (el.hasAttribute('data-mvp')) { var xp = e.rows[+el.getAttribute('data-mvp')]; if (!xp) { return; } xp.p = el.value.normalize('NFKC').replace(/[^\d]/g, ''); el.classList.toggle('ed', mvEd(xp)); var ce = el.parentNode.querySelector('[data-mvi]'); if (ce) { ce.classList.toggle('ed', mvEd(xp)); } return; }
     if (el.hasAttribute('data-mvsup')) { var y = e.rows[+el.getAttribute('data-mvsup')]; if (!y) { return; } y.sup = el.value.trim(); el.classList.toggle('ed', y.sup !== y.sup0); return; }
     if (el.hasAttribute('data-mva')) { var a = e.adds[+el.getAttribute('data-mva')]; if (!a) { return; } var f = el.getAttribute('data-f'), was = a.kind; a[f] = f === 'v' ? el.value.normalize('NFKC').replace(/[^\d.]/g, '') : el.value;
-      if (f === 'kind' && ev.type === 'change' && (was === '仕入') !== (a.kind === '仕入')) { mvDraw(); } }
+      if (f === 'p') { a.p = el.value.normalize('NFKC').replace(/[^\d]/g, ''); }
+      if (f === 'kind' && ev.type === 'change' && ((was === '仕入') !== (a.kind === '仕入') || (was === '解凍') !== (a.kind === '解凍'))) { mvDraw(); } }
   }
   document.addEventListener('input', mvInput);
   document.addEventListener('change', mvInput);
@@ -3756,7 +3815,7 @@
     if (!b && S.data && !ev.target.closest('.tyin')) { var sb = ev.target.closest('[data-stock]'); if (sb) { var sn0 = sb.getAttribute('data-stock'); S.stockOpen = S.stockOpen === sn0 ? '' : sn0; render(); return; } }
     if (!b && ev.target.classList && ev.target.classList.contains('mnimg')) { ev.target.classList.toggle('zm'); return; }
     if (!b && ev.target.hasAttribute && ev.target.hasAttribute('data-kgmask')) { $('layer').innerHTML = ''; return; }
-    if (!b) { var kt = ev.target.closest('[data-kgtap]'); if (kt && S.data && !S.kgEdit) { S.kgHist = !S.kgHist; render(); } return; }
+    if (!b) { var kt = ev.target.closest('[data-kgtap]'); if (kt && S.data && !S.kgEdit && !ev.target.closest('.tmb')) { S.kgHist = !S.kgHist; render(); } return; }
     if (b.hasAttribute('data-upd')) { var ua = b.getAttribute('data-upd'); closeUpd(); if (ua === 'min') { go('min', b.getAttribute('data-date')); } else if (ua === 'cal') { go('cal', today()); } return; }
     if (b.hasAttribute('data-feat')) {
       var fs1 = featNew(); featSeen(); $('feat').innerHTML = '';
