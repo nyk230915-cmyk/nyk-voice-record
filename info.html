@@ -52,7 +52,7 @@
   /* 下の5つのタブ（画面の一番下に固定。ホームに戻る線の分だけ上げる） */
   :root { --tbh: 58px; }
   /* すりガラスのような半透明（後ろの画面がぼんやり透ける）。画面の下から少し浮かせた角丸 */
-  .tabs.btm { position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(8px + var(--sb) / var(--z)); z-index: 6; max-width: 640px; margin: 0 auto; padding: 4px; gap: 2px;
+  .tabs.btm { position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(4px + var(--sb) / var(--z) * .45); z-index: 6; max-width: 640px; margin: 0 auto; padding: 4px; gap: 2px;
     background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); -webkit-backdrop-filter: blur(2.5px) saturate(200%) brightness(1.08); backdrop-filter: blur(2.5px) saturate(190%) brightness(1.06); border: 1px solid rgba(255,255,255,.7); border-radius: 26px; box-shadow: 0 10px 30px rgba(20,35,50,.20), inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 1px rgba(255,255,255,.35); }
   .tabs.btm[hidden] { display: none; }
   .tabs.btm button { height: calc(var(--tbh) - 8px); justify-content: center; border: 0; border-radius: 22px; font-size: 12px; color: #2f3d4a; text-shadow: 0 0 6px rgba(255,255,255,.9); }
@@ -60,13 +60,15 @@
   .tabs.btm svg { width: 25px; height: 25px; margin-bottom: 1px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .tabs.btm .on svg { stroke-width: 2.2; }
   .tabs.btm .on { color: #fff; background: var(--navy); box-shadow: 0 2px 8px rgba(20,35,50,.25); }
-  .app.hasbt { padding-bottom: calc(var(--tbh) + 16px + var(--sb) / var(--z)); }
+  .app.hasbt { padding-bottom: calc(var(--tbh) + 12px + var(--sb) / var(--z) * .45); }
   .pgbk { flex: none; width: 40px; height: 40px; margin-left: -8px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: #fff; border-radius: 50%; }
   .pgbk:active { background: rgba(255,255,255,.15); }
   .pgbk[hidden], .pgsp[hidden], .pgic[hidden] { display: none; } .pgsp { display: none; }
-  .bar { position: relative; } .pgtt { position: absolute; left: 60px; right: 100px; top: calc(var(--st) / var(--z)); bottom: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap; overflow: hidden; }
+  .bar { position: relative; } .pgtt { position: absolute; left: 116px; right: 116px; top: calc(var(--st) / var(--z)); bottom: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap; overflow: hidden; }
   .pgtt[hidden] { display: none; }
   .pgic { position: relative; flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: #fff; border-radius: 50%; }
+  #gearb { width: auto; min-width: 40px; max-width: 120px; gap: 4px; padding: 0 10px 0 7px; border-radius: 20px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); height: 36px; margin-left: 4px; }
+  .gnm { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gnm:empty { display: none; }
   .pgic:active { background: rgba(255,255,255,.15); } .bar .logo-jp { flex: 1; } #bellb { margin-left: auto; }
   .bdg { position: absolute; top: 3px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e0342a; color: #fff; font-size: 10.5px; font-weight: 900; line-height: 17px; text-align: center; border: 1.5px solid var(--navy); }
   .bdg[hidden] { display: none; }
@@ -635,7 +637,7 @@
   .rdb .rdc { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #fff; color: #b42318; border: 0; font-size: 13px; font-weight: 900; margin-left: 6px; padding: 0 5px; text-align: center; }
   .rdub { position: fixed; left: 50%; transform: translateX(-50%); z-index: 8998; width: min(94vw, 520px); background: #b42318; color: #fff; border-radius: 0 0 14px 14px; padding: 10px 14px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
   .rdub .go { margin-left: auto; background: #fff; color: #b42318; border-radius: 16px; padding: 5px 12px; font-size: 13px; white-space: nowrap; }
-  .rdtip { position: fixed; left: 50%; bottom: calc(28px + var(--tbh) + var(--sb)); transform: translateX(-50%); z-index: 8999; width: min(92vw, 460px); background: #c0612b; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; font-weight: 800; font-size: 16px; line-height: 1.5; cursor: pointer; animation: rdpulse 1.6s infinite; }
+  .rdtip { position: fixed; left: 50%; bottom: calc(20px + var(--tbh) + var(--sb) * .45); transform: translateX(-50%); z-index: 8999; width: min(92vw, 460px); background: #c0612b; color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; font-weight: 800; font-size: 16px; line-height: 1.5; cursor: pointer; animation: rdpulse 1.6s infinite; }
   .rdtip small { display: block; font-weight: 600; font-size: 12px; opacity: .92; margin-top: 2px; }
   @keyframes rdpulse { 0%,100% { box-shadow: 0 8px 28px rgba(0,0,0,.28); } 50% { box-shadow: 0 8px 28px rgba(192,97,43,.75); } }
   .rdring .tch { font-size: 15px; font-weight: 800; background: #f2c14e; color: #3a2a00; border-radius: 10px; padding: 8px 14px; }
@@ -873,14 +875,14 @@
   @media (max-width: 400px) { .ntf-bt button { font-size: 14px; padding: 12px 4px; white-space: nowrap; } .ntf-bt button.ok { flex: 1.25; } }
   .ftn-bd li { margin-bottom: 6px; } .ftn-bd li small { display: block; font-size: 13px; color: var(--faint); font-weight: 700; line-height: 1.55; }
   .ftn-note { margin: 0 16px 14px; background: #eef4fb; color: var(--blue); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 800; line-height: 1.6; }
-  .toast { position: fixed; left: 50%; bottom: calc(28px + var(--tbh) + var(--sb)); transform: translateX(-50%); background: rgba(29,35,41,.92); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 18px; z-index: 30; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + var(--tbh) + var(--sb) * .45); transform: translateX(-50%); background: rgba(29,35,41,.92); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 18px; z-index: 30; white-space: nowrap; }
   .toast.bad { background: var(--red); }
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <div class="top">
-    <div class="bar"><span class="logo-en">NYK</span><span class="logo-jp">インフォメーション</span><button type="button" class="pgbk" id="pgbk" hidden aria-label="戻る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pgtt" id="pgtt" hidden></span><span class="pgsp" id="pgsp" hidden></span><button type="button" class="pgic" id="bellb" hidden aria-label="お知らせ"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="bdg" id="bellc" hidden></span></button><button type="button" class="pgic" id="gearb" hidden aria-label="設定（名前・通知・文字の大きさ・使い方）"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button><button type="button" class="me rdb" id="rdb" hidden>📣 連絡</button><button type="button" class="me recb" id="recb" hidden>📋 記録（テスト）</button><button type="button" class="me" id="me" hidden></button></div>
+    <div class="bar"><span class="logo-en">NYK</span><span class="logo-jp">インフォメーション</span><button type="button" class="pgbk" id="pgbk" hidden aria-label="戻る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pgtt" id="pgtt" hidden></span><span class="pgsp" id="pgsp" hidden></span><button type="button" class="pgic" id="bellb" hidden aria-label="お知らせ"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="bdg" id="bellc" hidden></span></button><button type="button" class="pgic" id="gearb" hidden aria-label="設定（名前・通知・文字の大きさ・使い方）"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="gnm" id="gnm"></span></button><button type="button" class="me rdb" id="rdb" hidden>📣 連絡</button><button type="button" class="me recb" id="recb" hidden>📋 記録（テスト）</button><button type="button" class="me" id="me" hidden></button></div>
     <nav class="itabs" id="ktabs" hidden><button type="button" data-k="ord">📋 予定</button><button type="button" data-k="rec">🧊 記録</button><button type="button" data-k="stk">🗄 在庫</button><button type="button" data-k="cnt">📝 棚卸し</button><button type="button" data-k="led">📒 台帳</button></nav>
     <nav class="itabs" id="itabs" hidden><button type="button" data-tab="cal">🗓 カレンダー</button><button type="button" data-tab="min">📝 議事録</button><button type="button" data-tab="search">🔍 検索</button></nav>
     <div class="strip" id="strip" hidden></div>
@@ -3155,6 +3157,7 @@
     var isInfo = S.tab === 'cal' || S.tab === 'min' || S.tab === 'search', scrT = ({ name: '設定', bell: 'お知らせ', help: '使い方', stock: '在庫の動き' })[S.screen] || '';
     var pg = S.screen !== 'name1' && (!!scrT || (!over || S.screen === 'rec' && S.tab === 'kanri') && S.tab !== 'home');
     $('pgbk').hidden = $('pgsp').hidden = !pg;
+    $('gnm').textContent = S.name || '';
     $('bellb').hidden = $('gearb').hidden = !S.name || S.screen === 'name1' || S.screen === 'name' || S.screen === 'bell';
     var bn = S.name && S.screen !== 'name1' ? bellCount() : 0; $('bellc').hidden = !bn; $('bellc').textContent = bn > 99 ? '99+' : String(bn);
     $('ktabs').hidden = S.tab !== 'kanri' || !(!S.screen || S.screen === 'rec');
