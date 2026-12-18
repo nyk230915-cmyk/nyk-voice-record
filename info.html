@@ -894,6 +894,12 @@
   .blt .blex { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
   .blex { font: inherit; font-size: 13px; font-weight: 800; color: var(--accent); background: var(--card); border: 1px solid var(--accent); border-radius: 8px; padding: 4px 10px; }
   .blrd { white-space: pre-line; }
+  .blpast { display: flex; align-items: center; justify-content: space-between; width: 100%; font: inherit; font-size: 14.5px; font-weight: 800; color: var(--navy); background: #eef2f7; border: 1px solid #c9d3df; border-radius: 12px; padding: 12px 14px; margin: -4px 0 14px; text-align: left; } .blpast span { font-size: 20px; color: var(--faint); }
+  .pastn { background: rgba(255,255,255,.2) !important; }
+  .pastld { font-size: 13px; color: var(--faint); font-weight: 700; margin: 0 2px 10px; }
+  .pastd { font-size: 13.5px; font-weight: 900; color: var(--navy); margin: 14px 4px 6px; }
+  .pastl { padding: 2px 0; } .pasti { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; font: inherit; font-size: 14px; line-height: 1.7; color: #26323e; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 14px; white-space: pre-line; } .pasti:first-child { border-top: 0; } .pasti span { flex: 1; min-width: 0; } .pasti i { flex: none; margin-top: 4px; }
+  .pastnt { font-size: 12.5px; color: var(--faint); margin: 4px 4px 20px; }
   .blall { text-align: right; margin: -4px 2px 8px; } .blall button { font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 8px; padding: 4px 10px; }
   .ntf-new { display: inline-block; font-size: 11px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 6px; padding: 0 6px; margin-left: 4px; }
   .ntf-bt { display: flex; gap: 8px; padding: 0 16px 16px; }
@@ -2434,7 +2440,7 @@
         sec('🔍', '検索のしかた', ul(['言葉を入れて「探す」（例：豚バラ、浜宏、解凍）', '「議事録」「カレンダー」「今月」などで絞り込み。結果を押すとその日へ']))) +
       grp('ntf', '🔔', 'お知らせ・通知', '更新のお知らせとスマホへの通知',
         sec('🔔', '更新のお知らせ', ul(['議事録やカレンダーが新しくなると、開いたときに画面の真ん中に <b>「インフォメーションが更新されました」</b> が出ます', '<b>「確認しました」</b>で消えます。「議事録を見る」でその日の議事録へ', 'ページを開いたまま（画面を1回でも触ったあと）だと、更新されたときに <b>ポロン♪</b> と音が鳴ります。音量はスマホの音量・マナーモードに従います'])) +
-        sec('🔔', 'ベルのお知らせ', ul(['右上の🔔の数は、そのタブのお知らせのうち、<b>まだ中を見ていないものの数</b>です。日がたっても減りません', 'お知らせを押して中を見ると <b>NEW</b> が消えて、数が1つ減ります', '<b>ホーム</b>のベルは「💬 共有事項」「📌 方針」「ホームのお知らせ」に分かれています。共有事項と方針は、ミーティングのたびにその日の分が増えます（未確認に数えるのは今日の分だけ）', '欄ごとに、閉じているときは新しい5件だけ。「開く ▼」で全部、「閉じる ▲」で5件に戻ります'])) +
+        sec('🔔', 'ベルのお知らせ', ul(['右上の🔔の数は、そのタブのお知らせのうち、<b>まだ中を見ていないものの数</b>です', '<b>ベルの数は、確認しないと消えません。</b>日がたっても、ベルを開いただけでも減りません。お知らせを1つずつ押して、中を見て確認してください', 'お知らせを押して中を見ると <b>NEW</b> が消えて、数が1つ減ります', '<b>ホーム</b>のベルは「💬 共有事項」「📌 方針」「ホームのお知らせ」に分かれています。共有事項と方針は、ミーティングのたびにその日の分が増えます（未確認に数えるのは12/18以降の分。見るまで残ります）', '欄ごとに、閉じているときは新しい5件だけ。「開く ▼」で全部、「閉じる ▲」で5件に戻ります', '共有事項と方針の欄の下の「<b>📚 共有事項（方針）をすべて見る</b>」で、今までの分を日付ごとに全部見られます'])) +
         sec('📳', 'スマホに通知を受け取る', NOTIFY_BODY)) +
       grp('sos', '🆘', '困ったとき', '',
         sec('🆘', '困ったとき', ul(['<b>ホーム画面のアイコンから開けない・前の画面のまま</b>：アイコンを長押しして削除 → NYK全体チャットのURLから開き直す → もう一度「ホーム画面に追加」', '<b>「つながりません」と出る</b>：電波を確認して、ページを下に引っぱって読み込み直す（または開き直す）', '<b>合言葉の画面がまた出た</b>：合言葉が変わったときです。チャットで新しい合言葉を確認', '<b>チェックが付かない</b>：「保存できませんでした」と出たら、電波のよい所でもう一度押す'].slice(0, pub ? 3 : 4)), { pub: 1 })) +
@@ -3262,17 +3268,17 @@
     if (!S.data) { return; }
     var scrT;
     var named = S.screen === 'name1' || S.screen === 'name';
-    var over = S.screen === 'help' || S.screen === 'stock' || S.screen === 'rec' || S.screen === 'bell';   // 使い方・在庫の動き（すべて）はタブの中身の代わりに出す
+    var over = S.screen === 'help' || S.screen === 'stock' || S.screen === 'rec' || S.screen === 'bell' || S.screen === 'past';   // 使い方・在庫の動き（すべて）はタブの中身の代わりに出す
     if (S.tab === 'kanri' && S.ksub === 'rec' && !S.screen) { S.ksub = 'ord'; setTimeout(function () { kView('ord'); }, 0); }   // 記録の画面を閉じた時は予定に
     var kIn = S.tab === 'kanri' && S.ksub !== 'rec';
     var tyIn = !named && !over && (S.tab === 'ord' || S.tab === 'ship' || kIn) && !!window.NYK_API;
     tyShow(tyIn, S.tab === 'kanri' ? (S.ksub === 'led' ? 'led' : 'kanri') : S.tab); $('view').hidden = tyIn;
     // 上の帯：ホームはロゴと名前などのボタン、ほかのページは真ん中に題名（仕入商品の台帳と同じ形）
-    var isInfo = S.tab === 'cal' || S.tab === 'min' || S.tab === 'search', scrT = ({ name: '設定', bell: 'お知らせ', help: '使い方', stock: '在庫の動き' })[S.screen] || '';
+    var isInfo = S.tab === 'cal' || S.tab === 'min' || S.tab === 'search', scrT = ({ name: '設定', bell: 'お知らせ', help: '使い方', stock: '在庫の動き', past: S.pastK === 'pl' ? '方針' : '共有事項' })[S.screen] || '';
     var pg = S.screen !== 'name1' && (!!scrT || (!over || S.screen === 'rec' && S.tab === 'kanri') && S.tab !== 'home');
     $('pgbk').hidden = $('pgsp').hidden = !pg;
     $('gnm').textContent = S.name || '';
-    $('bellb').hidden = $('gearb').hidden = !S.name || S.screen === 'name1' || S.screen === 'name' || S.screen === 'bell';
+    $('bellb').hidden = $('gearb').hidden = !S.name || S.screen === 'name1' || S.screen === 'name' || S.screen === 'bell' || S.screen === 'past';
     var bn = S.name && S.screen !== 'name1' ? bellCount() : 0; $('bellc').hidden = !bn; $('bellc').textContent = bn > 99 ? '99+' : String(bn);
     $('ktabs').hidden = S.tab !== 'kanri' || !(!S.screen || S.screen === 'rec');
     document.querySelectorAll('#ktabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === (S.ksub || 'ord')); });
@@ -3307,6 +3313,7 @@
     if (S.screen === 'bell') { strip.hidden = true; v.innerHTML = bellHtml(); $('bellc').hidden = true; return; }
     if (S.screen === 'help') { strip.hidden = true; document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.remove('on'); }); v.innerHTML = helpHtml(); return; }
     if (S.screen === 'stock') { strip.hidden = true; v.innerHTML = stockAllHtml(); return; }
+    if (S.screen === 'past') { strip.hidden = true; v.innerHTML = pastHtml(); return; }
     if (S.screen === 'rec') {
       // 描き直しても表の横スクロールの位置はそのまま（途中保存や読み直しのたびに左端に戻らないように）
       var okw = v.querySelector('.ktw'), ksl = okw ? okw.scrollLeft : 0;
@@ -3378,15 +3385,42 @@
     return ps.map(function (p, i) { var d = bellPolIso(p.date); return { id: 'pl:' + d + ':' + bellHash(p.s), d: d, t: p.s, s: p.s, i: i }; })
       .sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i; });
   }
+  // 過去の共有事項・方針のページ（ベルの「過去の○○をすべて見る」から・2026-12-18）
+  //   共有事項は全部の議事録から集める（はじめに読んでいない回は、このページを開いた時に1回分ずつ読む）
+  function pastLoad() {
+    if (S.pastBusy || !S.data || !S.data.dates) { return; }
+    var d = S.data.dates.filter(function (x) { return S.data.minutes[x] == null; })[0]; if (!d) { return; }
+    S.pastBusy = true;
+    api('getMinutes', [S.key, d]).then(function (tx) { S.data.minutes[d] = tx || ''; S.pastBusy = false; if (S.screen === 'past') { render(); pastLoad(); } })
+      .catch(function () { S.data.minutes[d] = ''; S.pastBusy = false; if (S.screen === 'past') { render(); pastLoad(); } });
+  }
+  function pastHtml() {
+    var k = S.pastK === 'pl' ? 'pl' : 'sh', seen = bellIds(), list = k === 'pl' ? bellPolicy() : bellShared();
+    var h = '<div class="blt blt2"><span>' + (k === 'pl' ? '📌 方針' : '💬 共有事項') + '<i class="blnum pastn">全' + list.length + '件</i></span><small>' + (k === 'pl' ? 'ミーティングで決まった方針（新しい順）' : 'ミーティングの共有事項（新しい順）') + '</small></div>';
+    if (k === 'sh' && S.data && S.data.dates) {
+      var all = S.data.dates.length, got = S.data.dates.filter(function (x) { return S.data.minutes[x] != null; }).length;
+      if (got < all) { h += '<div class="pastld">議事録を読み込んでいます（' + got + '／' + all + '回分）…</div>'; setTimeout(pastLoad, 0); }
+    }
+    if (!list.length) { return h + '<div class="bls"><div class="bl0">' + (k === 'pl' ? '方針' : '共有事項') + 'はまだありません</div></div>'; }
+    var by = [], cur = null;
+    list.forEach(function (x) { if (!cur || cur.d !== x.d) { cur = { d: x.d, l: [] }; by.push(cur); } cur.l.push(x); });
+    by.forEach(function (g) {
+      h += '<div class="pastd">' + esc(g.d ? md(g.d) : '日付なし') + '</div><div class="bls pastl">' + g.l.map(function (x) {
+        var nw = bellIsNew(x, seen);
+        return '<button type="button" class="pasti' + (nw ? ' nw' : '') + '" data-pread="' + esc(x.id) + '"><span>' + esc(x.s) + '</span>' + (nw ? '<i class="ntf-new">NEW</i>' : '') + '</button>';
+      }).join('') + '</div>';
+    });
+    return h + '<div class="pastnt">NEW の付いたものは、押すと確認済みになります</div>';
+  }
   function bellHomeItems() {
     if (!S.data || !S.cal) { return []; }
     var all = bellShared().concat(bellPolicy());
     if (!store.get('nykBellHomeV1')) { bellRead(all.filter(function (x) { return x.d < BELL_HOME_FROM; }).map(function (x) { return x.id; })); store.set('nykBellHomeV1', '1'); }
     return all;
   }
-  // 共有事項・方針の未確認（数と NEW）は、今日の分だけ（2026-12-18）
-  function bellIsNew(x, seen) { return seen.indexOf(x.id) < 0 && (x.tab || x.d === today()); }
-  function bellUnread(g) { var seen = bellIds(); return allFeats().concat(g === 'home' ? bellHomeItems().filter(function (x) { return x.d === today(); }) : []).filter(function (x) { return (!g || x.tab === g || x.tab === 'all' || !x.tab) && seen.indexOf(x.id) < 0; }); }
+  // 共有事項・方針の未確認（数と NEW）は、12/18 以降の分（見るまで残る）。それより前は数えない（2026-12-18）
+  function bellIsNew(x, seen) { return seen.indexOf(x.id) < 0 && (x.tab || x.d >= BELL_HOME_FROM); }
+  function bellUnread(g) { var seen = bellIds(); return allFeats().concat(g === 'home' ? bellHomeItems().filter(function (x) { return x.d >= BELL_HOME_FROM; }) : []).filter(function (x) { return (!g || x.tab === g || x.tab === 'all' || !x.tab) && seen.indexOf(x.id) < 0; }); }
   function bellCount() { return bellUnread(curGroup()).length; }
   function bellRead(ids) { var o = bellIds(); ids.forEach(function (id) { if (o.indexOf(id) < 0) { o.push(id); } }); store.set('nykFeatSeen', o.join(',')); }
   function bellHtml() {
@@ -3405,7 +3439,8 @@
       var n = list.filter(function (x) { return bellIsNew(x, seen); }).length, ex = !!S.bellExp[key], more = list.length > 5;
       var hh = '<div class="blt blt2"><span>' + title + (n ? '<i class="blnum">未確認 ' + n + '件</i>' : '') + '</span>' +
         (more ? '<button type="button" class="blex" data-bex="' + key + '">' + (ex ? '閉じる ▲' : '開く ▼') + '</button>' : '') + '<small>' + sub + '</small></div>';
-      return hh + (list.length ? '<div class="bls bll">' + (ex ? list : list.slice(0, 5)).map(function (x) { return row(x); }).join('') + '</div>' : '<div class="bls"><div class="bl0">' + none + '</div></div>');
+      var pb = key === 'sh' || key === 'pl' ? '<button type="button" class="blpast" data-past="' + key + '">📚 ' + (key === 'sh' ? '共有事項' : '方針') + 'をすべて見る<span>›</span></button>' : '';
+      return hh + (list.length ? '<div class="bls bll">' + (ex ? list : list.slice(0, 5)).map(function (x) { return row(x); }).join('') + '</div>' : '<div class="bls"><div class="bl0">' + none + '</div></div>') + pb;
     };
     var h = '';
     if (g === 'home') {
@@ -3573,7 +3608,8 @@
     { id: 'itab-1212', tab: 'info', d: '2026-12-12', t: 'ℹ️ カレンダー・議事録・検索は情報の中に', s: '上の3つのボタンで切り替えます。新しい議事録が入ると、下の「情報」に赤い丸が付きます' },
     { id: 'cut-1212', tab: 'home', d: '2026-12-12', t: '🐔 解凍数を変えると次の日のカットも変わる', s: '鶏ももの在庫の「✎編集」で解凍の数を変えると、その後で一番近い日の同じ肉の「カット」の数も同じだけ変わります。今日の作業の数も一緒に変わります' },
     { id: 'tmy-1216', tab: 'home', d: '2026-12-16', t: '🔄 タンブリングは全部180kg・昨日の解凍を品目ごとに', s: 'タンブリングの回転ごとの鶏ももは、はじめはどの回転も180kgです（少ない回転は✎編集で書き換え）。カット済の欄はなくし、上に昨日の解凍を「鶏もも53/58 180kg、15c/s」の形で品目ごとに出します' },
-    { id: 'bellh-1218', tab: 'home', d: '2026-12-18', t: '🔔 ホームのベルに共有事項・方針', s: 'ホームのベルが「共有事項」「方針」「ホームのお知らせ」の3つに分かれました。共有事項と方針は、ミーティングのたびにその日の分が出ます。閉じているときは新しい5件だけで、「開く」で全部見られます' },
+    { id: 'past-1218', tab: 'home', d: '2026-12-18', t: '📚 共有事項・方針をすべて見る', s: 'ホームのベルの共有事項と方針の欄の下に「📚 共有事項（方針）をすべて見る」ボタンを付けました。押すと、今までの分を日付ごとに全部見られます。12/18以降の共有事項・方針は、見るまで未確認の数に残ります' },
+    { id: 'bellh-1218', tab: 'home', d: '2026-12-18', t: '🔔 ホームのベルに共有事項・方針', s: 'ホームのベルが「共有事項」「方針」「ホームのお知らせ」の3つに分かれました。共有事項と方針は、ミーティングのたびにその日の分が出て、見るまで未確認の数に残ります。閉じているときは新しい5件だけで、「開く」で全部見られます' },
     { id: 'bellc-1218', tab: 'all', d: '2026-12-18', t: '🔔 ベルの数は「まだ見ていないお知らせ」の数', s: 'ベルの数は、まだ中を見ていないお知らせの数です。押して中を見ると1つ減ります。日がたっても減りません。今までのお知らせも全部 NEW に戻したので、1つずつ見て確認してください' },
     { id: 'shipcs-1218', tab: 'home', d: '2026-12-18', t: '🍗 からあげの納品数は c/s だけ', s: '足りない日の納品数は c/s の分だけにしました（p と半端の kg は入れません）。不足はあと作る量で、「15c/s+2p+0.7kg（＝16c/s−半端3.3kg）」のように出します' },
     { id: 'short-1216', tab: 'home', d: '2026-12-16', t: '🍗 からあげが足りない日は「不足」を分けて出す', s: 'からあげの数量で、足りない日は「注文数」「納品数（注文数−不足）」「不足」の3つを出します。足りる日は「納品数」と「残数」です（色はどれも青、不足だけ赤）' },
@@ -3877,6 +3913,7 @@
   $('pgbk').addEventListener('click', function () {
     // お知らせ・設定・使い方・在庫の動きを開いている時は、それを閉じる（前のページに戻る）
     if (S.screen === 'name') { S.pickName = null; S.nameMsg = ''; S.screen = ''; render(); return; }
+    if (S.screen === 'past') { S.screen = 'bell'; render(); window.scrollTo(0, 0); return; }   // 過去の共有事項・方針 → お知らせに戻る
     if (S.screen === 'bell' || S.screen === 'help' || S.screen === 'stock') { S.screen = ''; render(); window.scrollTo(0, 0); setTimeout(tySize, 0); return; }
     goBack();
   });
@@ -3956,6 +3993,8 @@
     // 使い方：見出しを押すと開く／閉じる
     if (b.hasAttribute('data-hpg')) { var gel = document.getElementById('hpg-' + b.getAttribute('data-hpg')); if (gel) { var tbe = document.querySelector('.top'), off = tbe ? Math.max(0, tbe.getBoundingClientRect().bottom) + 8 : 60; window.scrollTo(0, gel.getBoundingClientRect().top + window.scrollY - off); } return; }
       if (b.hasAttribute('data-hp')) { var hk = b.getAttribute('data-hp'); S.helpOpen = S.helpOpen || {}; S.helpOpen[hk] = !S.helpOpen[hk]; helpRedraw(); return; }
+    if (b.hasAttribute('data-past')) { S.pastK = b.getAttribute('data-past'); S.screen = 'past'; render(); window.scrollTo(0, 0); return; }
+    if (b.hasAttribute('data-pread')) { bellRead([b.getAttribute('data-pread')]); render(); return; }
     if (b.hasAttribute('data-bex')) { var bk = b.getAttribute('data-bex'); S.bellExp = S.bellExp || {}; S.bellExp[bk] = !S.bellExp[bk]; render(); return; }
     if (b.hasAttribute('data-bop')) { var bid = b.getAttribute('data-bop'); S.bellOpen = S.bellOpen || {}; S.bellOpen[bid] = !S.bellOpen[bid]; if (S.bellOpen[bid]) { bellRead([bid.replace(/^a:/, '')]); } render(); return; }
     if (b.hasAttribute('data-bgo')) { var bg = b.getAttribute('data-bgo'); S.screen = ''; if (bg === 'rec') { kGo('rec'); } else { go(bg); } return; }
