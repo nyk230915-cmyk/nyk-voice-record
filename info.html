@@ -883,6 +883,18 @@
   .ntf-hd b { font-size: 17px; display: block; } .ntf-hd small { font-size: 12px; opacity: .8; }
   .ntf-bd { padding: 14px 16px; font-size: 15px; line-height: 1.7; }
   .ntf-bd ul { margin: 0; padding-left: 1.2em; } .ntf-bd li b { color: var(--accent); }
+  .blnum { display: inline-block; font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: #d93025; border-radius: 10px; padding: 1px 8px; margin-left: 8px; vertical-align: 2px; }
+  .blt2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; } .blt2 small { flex-basis: 100%; }
+  /* ベルの欄の題は、上の帯と同じ色（2026-12-18） */
+  .blt { background: var(--navy); color: #fff; border-bottom: 3px solid #d0452b; border-radius: 12px; padding: 10px 12px 9px 14px; margin: 14px 0 10px; } .blt small { color: rgba(255,255,255,.78); }
+  /* 題の範囲は2行：1行目＝題・未確認・開く/閉じる、2行目＝説明（2026-12-18） */
+  .blt2 { flex-wrap: nowrap; display: grid; grid-template-columns: 1fr auto; } .blt2 > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blt2 small, .blt small { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blt .blex { flex: none; white-space: nowrap; padding: 3px 9px; }
+  .blt .blex { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
+  .blex { font: inherit; font-size: 13px; font-weight: 800; color: var(--accent); background: var(--card); border: 1px solid var(--accent); border-radius: 8px; padding: 4px 10px; }
+  .blrd { white-space: pre-line; }
+  .blall { text-align: right; margin: -4px 2px 8px; } .blall button { font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 8px; padding: 4px 10px; }
   .ntf-new { display: inline-block; font-size: 11px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 6px; padding: 0 6px; margin-left: 4px; }
   .ntf-bt { display: flex; gap: 8px; padding: 0 16px 16px; }
   .ntf-bt button { flex: 1; border-radius: 12px; font-size: 16px; font-weight: 800; padding: 12px 0; border: 2px solid var(--accent); background: #fff; color: var(--accent); }
@@ -2393,7 +2405,7 @@
       '<div class="hpl">' + (pub ? '社内の人だけが使うアプリです。開き方と、開けないときの直し方です。' : '議事録・作業予定・仕入・要発注をまとめて見られる社内アプリです。見たい項目を押すと、画像と説明が開きます。') + '</div>' + '@@NAV@@' +
       grp('start', '🔰', 'はじめに', '開き方・画面の切り替え・設定',
         sec('🔑', 'はじめて開くとき', ol(['URLを開いて <b>合言葉</b> を入れ「開く」（合言葉はNYK全体チャットで確認）', '<b>自分の名前</b> を選んで「○○ で始める」', '次からは開くだけでホーム画面が出ます']), { pub: 1 }) +
-        sec('📱', '画面の下の切り替え（タブ）', ul(['画面の一番下に5つのボタンが並びます。どのページでも出ているので、押すとすぐ切り替わります', '<b>🏠 ホーム</b>：今日やること・明日やること・からあげの数量・鶏ももの在庫・予定のまとめ', '<b>🗂 管理</b>：上の5つのボタンで 予定・記録（鶏もも解凍記録）・在庫・棚卸し・台帳 を切り替えます', '<b>🏭 製造</b>：注文数・工程・集計・解凍', '<b>🚚 配送</b>：納品先ごとの配送の表', '<b>ℹ️ 情報</b>：上の3つのボタンで <b>🗓 カレンダー</b>（今日から7日間の作業・納品・仕入、要発注、今後の予定、方針）・<b>📝 議事録</b>（ミーティングの内容）・<b>🔍 検索</b>（過去の議事録・カレンダーを探す）を切り替えます', 'ホーム以外のページは、左上の「<b>く</b>」で前に見ていたページに戻ります', '右上の<b>🔔 ベル</b>：開いているタブで変わったことと、システム全体の更新を1行ずつ。右の﹀で詳しく見られます', '右上の<b>👤 設定</b>：入力する人（名前）・スマホへの通知・文字の大きさ・使い方'])) +
+        sec('📱', '画面の下の切り替え（タブ）', ul(['画面の一番下に5つのボタンが並びます。どのページでも出ているので、押すとすぐ切り替わります', '<b>🏠 ホーム</b>：今日やること・明日やること・からあげの数量・鶏ももの在庫・予定のまとめ', '<b>🗂 管理</b>：上の5つのボタンで 予定・記録（鶏もも解凍記録）・在庫・棚卸し・台帳 を切り替えます', '<b>🏭 製造</b>：注文数・工程・集計・解凍', '<b>🚚 配送</b>：納品先ごとの配送の表', '<b>ℹ️ 情報</b>：上の3つのボタンで <b>🗓 カレンダー</b>（今日から7日間の作業・納品・仕入、要発注、今後の予定、方針）・<b>📝 議事録</b>（ミーティングの内容）・<b>🔍 検索</b>（過去の議事録・カレンダーを探す）を切り替えます', 'ホーム以外のページは、左上の「<b>く</b>」で前に見ていたページに戻ります', '右上の<b>🔔 ベル</b>：開いているタブで変わったことと、システム全体の更新を1行ずつ。ホームのベルには、ミーティングの<b>共有事項</b>と<b>方針</b>も出ます。右の﹀で詳しく見られます', '右上の<b>👤 設定</b>：入力する人（名前）・スマホへの通知・文字の大きさ・使い方'])) +
         sec('🔄', '最新の情報にする（下に引っぱる）', ul(['画面は<b>20秒ごと</b>と、アプリを開き直したときに自動で最新になります', 'すぐ最新にしたいときは、画面の<b>一番上で下に引っぱって離す</b>。「↓ 引っぱって最新にする」→「↻ 離すと最新にします」と出て、離すと「✓ 最新になりました」', 'ホーム画面に置いたアプリでも使えます（Safari・Chromeで開いているときは、ブラウザの引っぱり更新で読み直します）', '記録の画面・製造タブでも、その画面の中身を読み直します。入力の窓を開いているときは動きません'])) +
         sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
         sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」']))) +
@@ -2422,6 +2434,7 @@
         sec('🔍', '検索のしかた', ul(['言葉を入れて「探す」（例：豚バラ、浜宏、解凍）', '「議事録」「カレンダー」「今月」などで絞り込み。結果を押すとその日へ']))) +
       grp('ntf', '🔔', 'お知らせ・通知', '更新のお知らせとスマホへの通知',
         sec('🔔', '更新のお知らせ', ul(['議事録やカレンダーが新しくなると、開いたときに画面の真ん中に <b>「インフォメーションが更新されました」</b> が出ます', '<b>「確認しました」</b>で消えます。「議事録を見る」でその日の議事録へ', 'ページを開いたまま（画面を1回でも触ったあと）だと、更新されたときに <b>ポロン♪</b> と音が鳴ります。音量はスマホの音量・マナーモードに従います'])) +
+        sec('🔔', 'ベルのお知らせ', ul(['右上の🔔の数は、そのタブのお知らせのうち、<b>まだ中を見ていないものの数</b>です。日がたっても減りません', 'お知らせを押して中を見ると <b>NEW</b> が消えて、数が1つ減ります', '<b>ホーム</b>のベルは「💬 共有事項」「📌 方針」「ホームのお知らせ」に分かれています。共有事項と方針は、ミーティングのたびにその日の分が増えます（未確認に数えるのは今日の分だけ）', '欄ごとに、閉じているときは新しい5件だけ。「開く ▼」で全部、「閉じる ▲」で5件に戻ります'])) +
         sec('📳', 'スマホに通知を受け取る', NOTIFY_BODY)) +
       grp('sos', '🆘', '困ったとき', '',
         sec('🆘', '困ったとき', ul(['<b>ホーム画面のアイコンから開けない・前の画面のまま</b>：アイコンを長押しして削除 → NYK全体チャットのURLから開き直す → もう一度「ホーム画面に追加」', '<b>「つながりません」と出る</b>：電波を確認して、ページを下に引っぱって読み込み直す（または開き直す）', '<b>合言葉の画面がまた出た</b>：合言葉が変わったときです。チャットで新しい合言葉を確認', '<b>チェックが付かない</b>：「保存できませんでした」と出たら、電波のよい所でもう一度押す'].slice(0, pub ? 3 : 4)), { pub: 1 })) +
@@ -3291,7 +3304,7 @@
     }
     var v = $('view');
     if (named) { v.innerHTML = nameHtml(S.screen === 'name1'); return; }
-    if (S.screen === 'bell') { strip.hidden = true; v.innerHTML = bellHtml(); bellSeen(); $('bellc').hidden = true; return; }
+    if (S.screen === 'bell') { strip.hidden = true; v.innerHTML = bellHtml(); $('bellc').hidden = true; return; }
     if (S.screen === 'help') { strip.hidden = true; document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.remove('on'); }); v.innerHTML = helpHtml(); return; }
     if (S.screen === 'stock') { strip.hidden = true; v.innerHTML = stockAllHtml(); return; }
     if (S.screen === 'rec') {
@@ -3326,21 +3339,82 @@
   // 今のタブ（情報＝カレンダー・議事録・検索）。お知らせはそのタブで変わったことだけ出す（tab:'all' はどのタブにも）
   function curGroup() { return S.tab === 'cal' || S.tab === 'min' || S.tab === 'search' ? 'info' : S.tab || 'home'; }
   var TABNAME = { home: 'ホーム', kanri: '管理', ord: '製造', ship: '配送', info: '情報' };
-  function featsOf(g) { var lim = addDays(today(), -90); return FEATS.filter(function (x) { return x.d >= lim && (x.tab === g || x.tab === 'all'); }); }
-  function allFeats() { var lim = addDays(today(), -90); return FEATS.filter(function (x) { return x.d >= lim; }).map(function (x, i) { return [x, i]; }).sort(function (p, q) { return p[0].d < q[0].d ? 1 : p[0].d > q[0].d ? -1 : p[1] - q[1]; }).map(function (p) { return p[0]; }); }
-  function bellCount() { var seen = (store.get('nykFeatSeen') || '').split(','), lim = addDays(today(), -14); return allFeats().filter(function (x) { return x.d >= lim && seen.indexOf(x.id) < 0; }).length; }
+  function featsOf(g) { return FEATS.filter(function (x) { return x.tab === g || x.tab === 'all'; }); }
+  function allFeats() { return FEATS.map(function (x, i) { return [x, i]; }).sort(function (p, q) { return p[0].d < q[0].d ? 1 : p[0].d > q[0].d ? -1 : p[1] - q[1]; }).map(function (p) { return p[0]; }); }
+  // ベルの数＝そのタブ（と全体）のお知らせのうち、まだ開いて確認していない数（2026-12-18）
+  //   確認していないと、お知らせが増えるたびに数が増える（日がたっても減らない）。お知らせを押して中を見ると1つ減る
+  function bellIds() {
+    if (!store.get('nykBellV2')) {   // この決まりにした時（2026-12-18）は、過去のお知らせも全部「NEW」に戻す（みんなに中を確認してもらうため）
+      if (!store.get('nykFeatPop')) { store.set('nykFeatPop', store.get('nykFeatSeen') || ''); }   // はじめの案内はもう出したものを出さない
+      store.set('nykFeatSeen', ''); store.set('nykBellV2', '1');
+    }
+    return (store.get('nykFeatSeen') || '').split(',').filter(Boolean);
+  }
+  // ホームのベルには、ミーティングの「共有事項」（議事録）と「方針」（カレンダーの【方針】）も入れる（2026-12-18）
+  //   ミーティングで足されるたびに増える。はじめて出した時は、12/18 より前のものは確認済みにしておく（方針だけで70件以上あるため）
+  var BELL_HOME_FROM = '2026-12-18';
+  function bellHash(t) { var h = 5381; t = String(t); for (var i = 0; i < t.length; i++) { h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; } return h.toString(36); }
+  function bellPolIso(d) {
+    var m = String(d || '').match(/(\d{1,2})\/(\d{1,2})/); if (!m) { return ''; }
+    var t = today(), y = +t.slice(0, 4), nm = +t.slice(5, 7); if (+m[1] - nm > 6) { y--; } else if (nm - +m[1] > 6) { y++; }
+    return y + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+  }
+  function bellShared() {
+    var out = [], mins = (S.data && S.data.minutes) || {};
+    Object.keys(mins).sort().reverse().forEach(function (d) {
+      var on = false, list = [];
+      String(mins[d] || '').split('\n').forEach(function (l) {
+        if (/^#{1,3}\s/.test(l)) { on = /共有事項/.test(l); return; }
+        if (!on || !l.trim()) { return; }
+        var m = l.match(/^-\s+(.*)$/);
+        if (m) { list.push(m[1].trim()); } else if (list.length) { list[list.length - 1] += '\n' + l.replace(/^[\s・\-]+/, '').trim(); }
+      });
+      list.forEach(function (t) { out.push({ id: 'sh:' + d + ':' + bellHash(t), d: d, t: t.split('\n')[0], s: t }); });
+    });
+    return out;
+  }
+  function bellPolicy() {
+    var ps = (S.cal && S.cal.policies) || [];
+    return ps.map(function (p, i) { var d = bellPolIso(p.date); return { id: 'pl:' + d + ':' + bellHash(p.s), d: d, t: p.s, s: p.s, i: i }; })
+      .sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i; });
+  }
+  function bellHomeItems() {
+    if (!S.data || !S.cal) { return []; }
+    var all = bellShared().concat(bellPolicy());
+    if (!store.get('nykBellHomeV1')) { bellRead(all.filter(function (x) { return x.d < BELL_HOME_FROM; }).map(function (x) { return x.id; })); store.set('nykBellHomeV1', '1'); }
+    return all;
+  }
+  // 共有事項・方針の未確認（数と NEW）は、今日の分だけ（2026-12-18）
+  function bellIsNew(x, seen) { return seen.indexOf(x.id) < 0 && (x.tab || x.d === today()); }
+  function bellUnread(g) { var seen = bellIds(); return allFeats().concat(g === 'home' ? bellHomeItems().filter(function (x) { return x.d === today(); }) : []).filter(function (x) { return (!g || x.tab === g || x.tab === 'all' || !x.tab) && seen.indexOf(x.id) < 0; }); }
+  function bellCount() { return bellUnread(curGroup()).length; }
+  function bellRead(ids) { var o = bellIds(); ids.forEach(function (id) { if (o.indexOf(id) < 0) { o.push(id); } }); store.set('nykFeatSeen', o.join(',')); }
   function bellHtml() {
-    var g = S.bellG || 'home', seen = (store.get('nykFeatSeen') || '').split(','), lim = addDays(today(), -14);
+    var g = S.bellG || 'home', seen = bellIds();
     S.bellOpen = S.bellOpen || {};
     var row = function (x, chip) {
-      var op = !!S.bellOpen[(chip ? 'a:' : '') + x.id], nw = x.d >= lim && seen.indexOf(x.id) < 0;
+      var op = !!S.bellOpen[(chip ? 'a:' : '') + x.id], nw = bellIsNew(x, seen);
       return '<div class="blr' + (op ? ' op' : '') + '"><button type="button" class="blrh" data-bop="' + esc((chip ? 'a:' : '') + x.id) + '"><em>' + esc(md(x.d)) + '</em>' + (chip ? '<i class="blch">' + esc(x.tab === 'all' ? '全体' : TABNAME[x.tab] || '') + '</i>' : '') + '<span>' + esc(x.t) + '</span>' + (nw ? '<i class="ntf-new">NEW</i>' : '') + '<b class="blcv" aria-label="詳しく"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></b></button>' +
         (op ? '<div class="blrd">' + esc(x.s) + '</div>' : '') + '</div>';
     };
     var mine = allFeats().filter(function (x) { return x.tab === g; }), all = allFeats();
-    var h = '<div class="blt">' + esc(TABNAME[g]) + 'のお知らせ<small>このタブで変わったこと</small></div>';
-    h += mine.length ? '<div class="bls bll">' + mine.map(function (x) { return row(x); }).join('') + '</div>' : '<div class="bls"><div class="bl0">このタブのお知らせはまだありません</div></div>';
-    h += '<div class="blt">🆕 システムの更新<small>インフォメーション全体で変わったこと（新しい順）</small></div>';
+    var ua = bellUnread('').length;
+    // 欄ごとに：題・未確認の数・開く/閉じる。閉じている時は新しい5件だけ
+    S.bellExp = S.bellExp || {};
+    var sec = function (key, title, sub, list, none) {
+      var n = list.filter(function (x) { return bellIsNew(x, seen); }).length, ex = !!S.bellExp[key], more = list.length > 5;
+      var hh = '<div class="blt blt2"><span>' + title + (n ? '<i class="blnum">未確認 ' + n + '件</i>' : '') + '</span>' +
+        (more ? '<button type="button" class="blex" data-bex="' + key + '">' + (ex ? '閉じる ▲' : '開く ▼') + '</button>' : '') + '<small>' + sub + '</small></div>';
+      return hh + (list.length ? '<div class="bls bll">' + (ex ? list : list.slice(0, 5)).map(function (x) { return row(x); }).join('') + '</div>' : '<div class="bls"><div class="bl0">' + none + '</div></div>');
+    };
+    var h = '';
+    if (g === 'home') {
+      var hi = bellHomeItems();
+      h += sec('sh', '💬 共有事項', 'ミーティングの共有事項', hi.filter(function (x) { return x.id.indexOf('sh:') === 0; }), '共有事項はまだありません');
+      h += sec('pl', '📌 方針', 'ミーティングで決まった方針', hi.filter(function (x) { return x.id.indexOf('pl:') === 0; }), '方針はまだありません');
+    }
+    h += sec('ft', esc(TABNAME[g]) + 'のお知らせ', 'このタブで変わったこと', mine, 'このタブのお知らせはまだありません');
+    h += '<div class="blt">🆕 システムの更新' + (ua ? '<i class="blnum">未確認 ' + ua + '件</i>' : '') + '<small>インフォメーション全体で変わったこと</small></div>';
     h += '<div class="bls bll">' + all.map(function (x) { return row(x, 1); }).join('') + '</div>';
     return h;
   }
@@ -3499,6 +3573,8 @@
     { id: 'itab-1212', tab: 'info', d: '2026-12-12', t: 'ℹ️ カレンダー・議事録・検索は情報の中に', s: '上の3つのボタンで切り替えます。新しい議事録が入ると、下の「情報」に赤い丸が付きます' },
     { id: 'cut-1212', tab: 'home', d: '2026-12-12', t: '🐔 解凍数を変えると次の日のカットも変わる', s: '鶏ももの在庫の「✎編集」で解凍の数を変えると、その後で一番近い日の同じ肉の「カット」の数も同じだけ変わります。今日の作業の数も一緒に変わります' },
     { id: 'tmy-1216', tab: 'home', d: '2026-12-16', t: '🔄 タンブリングは全部180kg・昨日の解凍を品目ごとに', s: 'タンブリングの回転ごとの鶏ももは、はじめはどの回転も180kgです（少ない回転は✎編集で書き換え）。カット済の欄はなくし、上に昨日の解凍を「鶏もも53/58 180kg、15c/s」の形で品目ごとに出します' },
+    { id: 'bellh-1218', tab: 'home', d: '2026-12-18', t: '🔔 ホームのベルに共有事項・方針', s: 'ホームのベルが「共有事項」「方針」「ホームのお知らせ」の3つに分かれました。共有事項と方針は、ミーティングのたびにその日の分が出ます。閉じているときは新しい5件だけで、「開く」で全部見られます' },
+    { id: 'bellc-1218', tab: 'all', d: '2026-12-18', t: '🔔 ベルの数は「まだ見ていないお知らせ」の数', s: 'ベルの数は、まだ中を見ていないお知らせの数です。押して中を見ると1つ減ります。日がたっても減りません。今までのお知らせも全部 NEW に戻したので、1つずつ見て確認してください' },
     { id: 'shipcs-1218', tab: 'home', d: '2026-12-18', t: '🍗 からあげの納品数は c/s だけ', s: '足りない日の納品数は c/s の分だけにしました（p と半端の kg は入れません）。不足はあと作る量で、「15c/s+2p+0.7kg（＝16c/s−半端3.3kg）」のように出します' },
     { id: 'short-1216', tab: 'home', d: '2026-12-16', t: '🍗 からあげが足りない日は「不足」を分けて出す', s: 'からあげの数量で、足りない日は「注文数」「納品数（注文数−不足）」「不足」の3つを出します。足りる日は「納品数」と「残数」です（色はどれも青、不足だけ赤）' },
     { id: 'ktp-1212', tab: 'kanri', d: '2026-12-12', t: '🧊 解凍記録の解凍数に p も入れられる', s: '鶏もも解凍記録の第1・第2作業場の解凍数を「c/s ＋ p」で入れられます（1c/s＝6p）。今日の作業の解凍数と比べる時も p を合わせて計算します' },
@@ -3518,11 +3594,12 @@
     { id: 'st200-1127', tab: 'home', d: '2026-11-27', t: '鶏もも200upの在庫', s: 'ホームの「鶏ももの在庫」に鶏もも200upのボードが増えました（260/280の左）。押すと在庫の動き、「入力」で天柳事業所で使った数を入れられます', man: 'st' },
     { id: 'ord-1127', tab: 'ord', d: '2026-11-27', t: '「製造」タブ（天柳事業所管理）', s: '下のタブに「🥩 注文」が増え、天柳事業所管理をこのアプリの中で開けるようになりました。タブの並びは ホーム・注文・カレンダー・議事録・検索 です' }
   ];
+  // はじめに出る「新しい機能」の案内は、出したものを nykFeatPop に残す（ベルの確認済みとは別・2026-12-18）
   function featNew() {
-    var seen = (store.get('nykFeatSeen') || '').split(','), lim = addDays(today(), -14);
+    var seen = (store.get('nykFeatPop') || store.get('nykFeatSeen') || '').split(','), lim = addDays(today(), -14);
     return FEATS.filter(function (f) { return f.d >= lim && seen.indexOf(f.id) < 0; });
   }
-  function featSeen() { var ids = (store.get('nykFeatSeen') || '').split(',').filter(Boolean); featNew().forEach(function (f) { ids.push(f.id); }); store.set('nykFeatSeen', ids.slice(-50).join(',')); }
+  function featSeen() { var ids = (store.get('nykFeatPop') || store.get('nykFeatSeen') || '').split(',').filter(Boolean); featNew().forEach(function (f) { ids.push(f.id); }); store.set('nykFeatPop', ids.slice(-300).join(',')); }
   function checkFeat() {
     if (!S.data || !S.name || S.screen || $('upd').innerHTML) { return; }
     var fs0 = featNew(); if (!fs0.length) { $('feat').innerHTML = ''; return; }
@@ -3879,7 +3956,8 @@
     // 使い方：見出しを押すと開く／閉じる
     if (b.hasAttribute('data-hpg')) { var gel = document.getElementById('hpg-' + b.getAttribute('data-hpg')); if (gel) { var tbe = document.querySelector('.top'), off = tbe ? Math.max(0, tbe.getBoundingClientRect().bottom) + 8 : 60; window.scrollTo(0, gel.getBoundingClientRect().top + window.scrollY - off); } return; }
       if (b.hasAttribute('data-hp')) { var hk = b.getAttribute('data-hp'); S.helpOpen = S.helpOpen || {}; S.helpOpen[hk] = !S.helpOpen[hk]; helpRedraw(); return; }
-    if (b.hasAttribute('data-bop')) { var bid = b.getAttribute('data-bop'); S.bellOpen = S.bellOpen || {}; S.bellOpen[bid] = !S.bellOpen[bid]; render(); return; }
+    if (b.hasAttribute('data-bex')) { var bk = b.getAttribute('data-bex'); S.bellExp = S.bellExp || {}; S.bellExp[bk] = !S.bellExp[bk]; render(); return; }
+    if (b.hasAttribute('data-bop')) { var bid = b.getAttribute('data-bop'); S.bellOpen = S.bellOpen || {}; S.bellOpen[bid] = !S.bellOpen[bid]; if (S.bellOpen[bid]) { bellRead([bid.replace(/^a:/, '')]); } render(); return; }
     if (b.hasAttribute('data-bgo')) { var bg = b.getAttribute('data-bgo'); S.screen = ''; if (bg === 'rec') { kGo('rec'); } else { go(bg); } return; }
     if (b.hasAttribute('data-man')) { manOpen(b.getAttribute('data-man')); return; }
     if (!S.data) { return; }
