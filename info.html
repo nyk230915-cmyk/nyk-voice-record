@@ -1701,7 +1701,7 @@
     var toP = function (m) { return m.unit === 'p' ? +m.total || 0 : (+m.total || 0) * KG_PER; };
     var cen = function (m) { return (m.centers || []).map(function (c) { return String(c[0]).replace(/DC$/, '') + ' ' + c[1]; }).join('・') + ((m.direct || []).length ? ((m.centers || []).length ? '\n' : '') + '直送 ' + m.direct.map(function (x) { return kdShort(x[0]) + ' ' + x[1]; }).join('・') : ''); };
     var needAll = ms ? toP(ms) : 0;   // 土曜も枠は今日の分だけ（日曜の分は枠の下の1行・2026-12-19）
-    var satRec = ms2 && (S.data.karaage || {})[t], satNew = !!satRec && !kgEmpty(satRec);
+    var satRec = ms2 && kgEff(t), satNew = !!satRec && !kgEmpty(satRec);
     // 今日の受注日の分が無いとき：最後に届いた分の受注日を出して、今日ではないと知らせる
     var lastD = Object.keys(all).sort(function (a, b) { return tKey(all[b].t) - tKey(all[a].t); })[0];
     var csv = function (m) { return esc(String(m.total)) + (m.unit === 'p' ? 'p' : ''); };
@@ -1749,7 +1749,7 @@
   //   月曜に製造した分が入っていれば火曜のまま（今日の納品数 0c/s・残数＝月曜製造分）、入っていなければ月曜（月曜の納品後の残数を火曜も出す）
   function kgBaseDay(t) { return toDate(t).getDay() === 2 && !(S.data.mesca || {})[t] && kgEmpty((S.data.karaage || {})[addDays(t, -1)]) ? addDays(t, -1) : t; }
   function kgCalcRec(t) {
-    var pd = kgPrevDay(t), r = (S.data.karaage || {})[pd];
+    var pd = kgPrevDay(t), r = kgEff(pd);
     return { d: pd, rec: kgEmpty(r) ? null : r };
   }
   // からあげの数量には「製造した数＋残っている数」を入れる。製造数＝入れた数−前の日の残り（その日の納品後）
@@ -1757,12 +1757,21 @@
   function kgLbl(d) { return d >= KG_TOTAL_FROM ? 'の数量' : '製造分'; }
   function kgRecP(r) { var n = 0; KG.forEach(function (k) { var a = r && r.v && r.v[k[0]] || []; n += kgN(a); }); return n; }
   function kgDelivP(x) { var m = kgMs(x), dv = kgDv(x); if (m && dv) { return kgDvL(m, dv).reduce(function (a, c) { return a + c[1]; }, 0) * KG_PER; } if (m) { return m.unit === 'p' ? +m.total || 0 : (+m.total || 0) * KG_PER; } return toDate(x).getDay() === 2 ? 0 : null; }
+  // 数が全部0で保存された日（製造なし）：その日の納品のあとの残りが、そのまま翌日の納品に回る（2026-12-19）
+  function kgZero(r) { return !kgEmpty(r) && kgRecP(r) < 0.001; }
+  function kgEff(d, rec) {
+    var r = rec || (S.data.karaage || {})[d]; if (!kgZero(r)) { return r; }
+    var lb = kgLeftBy(d), v = {}; if (!lb) { return r; }
+    var hg = lb.left.filter(function (x) { return x[0] === 'hg'; })[0][2];
+    lb.left.forEach(function (x) { if (x[0] !== 'hg') { v[x[0]] = kgSplit(x[2] + (x[0] === 'done' ? hg : 0), x[0] === 'done'); } });
+    v.ty = r.v.ty; return { v: v, t: r.t, n: r.n };
+  }
   function kgWhole(p) { return Math.floor((p + 1e-9) / KG_PER) * KG_PER; }
   // d の日の 注文数・納品数・不足（どれも p）。納品できるのは前の日の数量（av）の c/s 単位まで。o＝センターの注文、dir＝店舗直送（2026-12-19）
   //   rec を渡すと、前の日の数量の代わりにそれで計算する（入力している時の見込み）
   function kgShip(d, rec, avP) {
     var m = (S.data.mesca || {})[d], b = kgMs(d); if (!b) { return null; }
-    var need = b.unit === 'p' ? +b.total || 0 : (+b.total || 0) * KG_PER, dir = kgDirSum(d) * KG_PER, pd = kgPrevDay(d), r = rec || (S.data.karaage || {})[pd], av = null;
+    var need = b.unit === 'p' ? +b.total || 0 : (+b.total || 0) * KG_PER, dir = kgDirSum(d) * KG_PER, pd = kgPrevDay(d), r = kgEff(pd, rec), av = null;
     if (!kgEmpty(r)) { av = kgRecP(r); } else if (toDate(d).getDay() === 2) { var lb = kgLeftBy(pd); av = lb ? lb.rest : null; }
     if (avP != null) { av = avP; }
     var del = av == null ? need : need > av + 0.001 ? kgWhole(av) : need, dv = kgDv(d);
@@ -1825,7 +1834,7 @@
   function kgLeftBy(d) {
     var all = S.data.karaage || {};
     for (var i = 1; i <= 4; i++) {
-      var e = addDays(d, -i); if (kgEmpty(all[e])) { continue; }
+      var e = addDays(d, -i); if (kgEmpty(all[e]) || kgZero(all[e])) { continue; }
       var need = 0, av = kgRecP(all[e]);
       for (var j = i - 1; j >= 0; j--) { var q = kgDelivP(addDays(d, -j)); if (q == null) { return null; } if (q > av + 0.001) { q = kgWhole(av); } av -= q; need += q; }   // 足りない日は c/s 単位だけ納品し、p・半端は残る（2026-12-19）
       var left = kgLeftL(all[e].v, need), sum = left.reduce(function (a, x) { return a + x[2]; }, 0);
@@ -1837,7 +1846,7 @@
     if (half) { var rr = n - c * KG_PER, pi = Math.floor(rr + 1e-9), g = Math.round((rr - pi) * KG_PKG * 100) / 100; if (g >= KG_PKG) { pi++; g = 0; } return [c ? String(c) : '', pi ? String(pi) : '', g ? String(g) : '']; }
     return [c ? String(c) : '', p ? String(p) : '']; }
   function kgProd(d) {
-    var r = (S.data.karaage || {})[d]; if (d < KG_TOTAL_FROM || kgEmpty(r)) { return null; }
+    var r = kgEff(d); if (d < KG_TOTAL_FROM || kgEmpty(r)) { return null; }
     var lb = kgLeftBy(d); if (!lb) { return { na: true }; }
     return { tot: kgRecP(r), rest: lb.rest, prod: kgRecP(r) - lb.rest };
   }
@@ -1982,7 +1991,7 @@
   // からあげの数量の「？」（2026-12-19）
   function kgHelp() {
     kgHelpBox('<b>からあげの数量の使い方</b>', [['編集する', '右上の鉛筆を押して、数を入れて「保存」します。入れるのは「その日に製造した数＋今の残数」です。半端（kg）は必ず入れます（なければ0）'],
-      ['残数を入れる', '編集の中のボタンです。今の残数が欄に入ります。製造しなかった日は、そのまま保存します'],
+      ['残数を入れる', '編集の中のボタンです。今の残数が欄に入ります。製造しなかった日は、そのまま保存します（全部0で保存した日も、残数は翌日の納品分として計算します）'],
       ['注文数', '今日の納品分の注文数です（野田・厚木別）。鉛筆を押すと、店舗直送の数量を入れられます'],
       ['納品数', '前の日までの数で納品できる c/s の数です。実際に納品した数が違う時は、鉛筆を押して変更します'],
       ['残数', '納品のあとに残る数です。下に、後張り・半端などの内訳が出ます'],
@@ -2142,7 +2151,7 @@
     S.tmEdit.v[+k] = v; var f = document.querySelector('.tms'); if (f) { f.innerHTML = tmSum(); }
   }
   document.addEventListener('input', tmbInput);
-  function kgYieldP(d, sum) { var rot = kgRot(d); if (!rot || sum === null) { return null; } return Math.round(sum / (tmbVals(d, rot).reduce(function (a, x) { return a + x; }, 0) * KG_ROT_KG / TMB_KG) * 1000) / 10; }
+  function kgYieldP(d, sum) { var rot = kgRot(d); if (!rot || sum === null || sum < 0.001) { return null; } return Math.round(sum / (tmbVals(d, rot).reduce(function (a, x) { return a + x; }, 0) * KG_ROT_KG / TMB_KG) * 1000) / 10; }
   function kgYieldHtml(d, sum) {
     var rot = kgRot(d), tv = tmbVals(d, rot), tk = tv.reduce(function (a, x) { return a + x; }, 0);
     if (!rot || sum === null) { return '<div class="khy na"><span>歩留まり</span><b>—</b><span class="s">' + (!rot ? 'この日の作業にタンブリングの回転数がありません' : '製造数の合計が出ていません') + '</span></div>'; }
