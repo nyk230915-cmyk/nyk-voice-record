@@ -1294,11 +1294,12 @@ function planMeat(r){ var it = String(r.item || ''); if (/唐揚げ下味/.test(
 function planGrp(k){ return /鶏|唐揚げ/.test(k) ? '鶏' : (/牛/.test(k) && !/豚/.test(k)) ? '牛' : '豚'; }
 function planRank(k){ var i = PLAN_ORDER.indexOf(k); return ({鶏:0, 豚:1000, 牛:2000})[planGrp(k)] + (i < 0 ? 500 : i); }
 function planLab(d){ var t = new Date(d+'T00:00:00'); return (t.getMonth()+1)+'/'+t.getDate()+'('+WD[t.getDay()]+')'; }
-// 明日から2週間。土日は注文がある日だけ
+// 明日から1か月先（来月の同じ日）まで。土日は注文がある日だけ（2026-12-21 2週間→1か月）
+function monthAhead(iso){ var d = new Date(iso+'T00:00:00'), m = (d.getMonth()+1) % 12; d.setMonth(d.getMonth()+1); if (d.getMonth() !== m) { d.setDate(0); } return isoOf(d); }
 function planDates(){
   var t = (PLAN && PLAN.today) || TODAY || isoToday(), out = [];
-  // 配送は今日から（注文数・製造は明日から）2週間先まで
-  for (var n = PLAN_TAB === 'en' ? 0 : 1; n <= 14; n++) {
+  // 配送は今日から（注文数・製造は明日から）1か月先まで
+  for (var n = PLAN_TAB === 'en' ? 0 : 1, end = monthAhead(t); addDays(t, n) <= end; n++) {
     var d = addDays(t, n), w = new Date(d+'T00:00:00').getDay();
     if ((w !== 0 && w !== 6) || (PLAN && PLAN.days[d] && PLAN.days[d].length)) { out.push(d); }
   }
@@ -1378,7 +1379,7 @@ function renderPlan(){
   if (win.indexOf(PLAN_TO) < 0) { PLAN_TO = win[win.length - 1]; }
   if (PLAN_TO < PLAN_FROM) { PLAN_TO = PLAN_FROM; }
   var opt = function(v){ return win.map(function(d){ return '<option value="'+d+'"'+(d === v ? ' selected' : '')+'>'+planLab(d)+'</option>'; }).join(''); };
-  $('planSel').innerHTML = '<span class="lb">納品日（2週間先まで表示）</span><span class="qk"><button data-q="1">明日だけ</button></span><span style="flex-basis:100%;height:0"></span>'
+  $('planSel').innerHTML = '<span class="lb">納品日（1か月先まで表示）</span><span class="qk"><button data-q="1">明日だけ</button></span><span style="flex-basis:100%;height:0"></span>'
     + '<span class="rng"><select id="planFrom">'+opt(PLAN_FROM)+'</select> ～ <select id="planTo">'+opt(PLAN_TO)+'</select> まで</span>';
   $('planFrom').onchange = function(){ PLAN_FROM = this.value; if (PLAN_TO < PLAN_FROM) { PLAN_TO = PLAN_FROM; } renderPlan(); };
   $('planTo').onchange = function(){ PLAN_TO = this.value; if (PLAN_TO < PLAN_FROM) { PLAN_FROM = PLAN_TO; } renderPlan(); };
@@ -1589,7 +1590,7 @@ function oxDates(){
   var t = (PLAN && PLAN.today) || TODAY || isoToday(), has = {}, out = [];
   (OX.rows || []).forEach(function(r){ has[r[0]] = 1; });
   Object.keys((PLAN && PLAN.days) || {}).forEach(function(d){ if ((PLAN.days[d] || []).length) { has[d] = 1; } });
-  for (var n = 0; n <= 13; n++) { var d = addDays(t, n), w = new Date(d+'T00:00:00').getDay(); if ((w !== 0 && w !== 6) || has[d]) { out.push(d); } }
+  for (var n = 0, end = monthAhead(t); addDays(t, n) <= end; n++) { var d = addDays(t, n), w = new Date(d+'T00:00:00').getDay(); if ((w !== 0 && w !== 6) || has[d]) { out.push(d); } }
   return out;
 }
 // 品目をどちらの表に出すか：初めは全部「製造用」。配送用・両方にした品目だけ use に入れる（押すとすぐ保存）
@@ -2351,7 +2352,7 @@ function renderOx(){
   var ens = [], cnt = {}; OX_X.forEach(function(r){ if (days.indexOf(r[0]) >= 0 && oxUseOk(r)) { if (ens.indexOf(r[1]) < 0) { ens.push(r[1]); } cnt[r[1]] = (cnt[r[1]] || 0) + 1; } }); ens.sort();
   var opt = function(v){ return win.map(function(d){ return '<option value="'+d+'"'+(d === v ? ' selected' : '')+'>'+planLab(d)+'</option>'; }).join(''); };
   var shown = ens.filter(function(e){ return OX_HIDE.indexOf(e) < 0; }).length;
-  $('planSel').innerHTML = '<span class="lb">納品日（2週間先まで表示）</span><span class="qk"><button data-q="1">明日だけ</button></span><span style="flex-basis:100%;height:0"></span>'
+  $('planSel').innerHTML = '<span class="lb">納品日（1か月先まで表示）</span><span class="qk"><button data-q="1">明日だけ</button></span><span style="flex-basis:100%;height:0"></span>'
     + '<span class="rng"><select id="oxFrom">'+opt(OX_FROM)+'</select> ～ <select id="oxTo">'+opt(OX_TO)+'</select> まで</span>'
     + '<div class="oxuse"><span class="oxenl">表</span>' + [['', 'すべて'], ['ship', '🚚 配送用'], ['mfg', '🏭 製造用']].map(function(a){ return '<button type="button" data-oxuse="'+a[0]+'"'+(OX_USE === a[0] ? ' class="on"' : '')+'>'+a[1]+'</button>'; }).join('') + '</div>'
     + '<div class="oxenf"><span class="oxenl">納品先 <small>'+shown+'/'+ens.length+'</small></span>'
@@ -2684,7 +2685,7 @@ function pgShow(src, title){
   if (v === 'tally') { document.body.classList.remove('planOn'); return; }
   var was = document.body.classList.contains('planOn');
   PLAN_TAB = v; $('planTbl').scrollLeft = 0; if ((v === 'stk' || v === 'cnt' || v === 'thaw') && STK && Date.now() - STK_LAT > 5000) { ldFresh(); }   // ほかの人の保存や新しい仕入を読み直す
-  if (v === 'en') { PLAN_FROM = null; PLAN_TO = null; }   // 配送を開いたら、今日〜2週間先（全部）から
+  if (v === 'en') { PLAN_FROM = null; PLAN_TO = null; }   // 配送を開いたら、今日〜1か月先（全部）から
   if (was && PLAN) { renderPlan(); } else { openPlan(); }
 }; });
 
