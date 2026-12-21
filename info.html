@@ -649,6 +649,13 @@
 
   /* 使い方 */
   .hph { display: flex; align-items: center; gap: 8px; margin: 2px 2px 6px; }
+  /* 🔍 からあげの数量の保存前の確認（2026-12-21） */
+  .kgck .kgcki { margin: 8px 0; padding: 9px 11px; border-left: 4px solid #e08a00; background: #fff6e5; border-radius: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .kgck .kgcki b { color: #a35a00; font-size: 15px; }
+  .kgck .kgcki span { font-size: 13px; line-height: 1.55; color: #333; }
+  .kgck .kgckb { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+  .kgck .kgckb button { padding: 11px; border-radius: 8px; border: 1px solid #c8d0d8; background: #fff; font-size: 15px; font-weight: 700; }
+  .kgck .kgckb button.pri { background: #1f3a5f; color: #fff; border-color: #1f3a5f; }
   /* 📋 記録（鶏もも解凍記録） */
   .recb { margin-left: auto; margin-right: 6px; }
   .recb + .me { margin-left: 0; }
@@ -1998,6 +2005,7 @@
       ['不足（赤い枠）', '注文数に足りない時は、残数の代わりに出ます。下の小さい数は、あと作る量です。足りない分は、翌日に店舗直送します'],
       ['明日の注文（土曜日）', '日曜の注文数と、あと要る量が出ます'],
       ['タンブリング', '今日の作業に「タンブリング：3回転」のような文があると、回転数・鶏もも・タレ・水が出ます。数は、編集の中のタンブリングの鉛筆で直します'],
+      ['保存の前の確認', '製造した日に保存すると、タンブリングの回転数がない・回転ごとの鶏もも（kg）をまだ入れていない・歩留まりがふだん（98〜100%）から大きく外れる（95%未満・102%より上）時に、確認の画面が出ます。「タンブリングを入れる・直す」「数量を直す」で直すか、合っていれば「このまま保存」を押します'],
       ['完成数のボタン', '曜日ごとに作る数の表が出ます'],
       ['過去データ', 'からあげの数量の枠（ボタン以外の所）を押すと開きます。もう一度押すと閉じます']]);
   }
@@ -2158,6 +2166,28 @@
     var raw = Math.round(tk * KG_ROT_KG / TMB_KG * 10) / 10, p = Math.round(sum / raw * 1000) / 10, same = tv.every(function (x) { return x === TMB_KG; });
     return '<div class="khy"><span>歩留まり</span><b>' + esc(p.toFixed(1)) + '<small>%</small></b><span class="s">合計 ' + esc(String(Math.round(sum * 100) / 100)) + 'kg ÷（' + (same ? rot + '回転 × ' + KG_ROT_KG + 'kg' : '鶏もも' + tmbN(tk) + 'kg＋タレ・水') + ' ＝ ' + raw + 'kg）× 100</span></div>';
   }
+  // 🔍 からあげの数量を保存する前の確認（2026-12-21）
+  //  製造した日だけ（完成数などから出した製造数が0より多い日）。①タンブリングの回転数がない ②回転ごとの鶏もも（kg）をまだ入れていない
+  //  ③歩留まりがふだん（98〜100%）から大きく外れる（95%未満・102%より上）。昨日の解凍数とその日のタンブリングは日ごとには合わない（数日で合う）ので比べない
+  var KG_YLO = 95, KG_YHI = 102;
+  function kgChk(d, v) {
+    var all = S.data.karaage || (S.data.karaage = {}), had = Object.prototype.hasOwnProperty.call(all, d), old = all[d], out = [];
+    all[d] = { v: v }; try {
+      var pr = kgProd(d); if (!pr || pr.na || pr.prod <= 0.001) { return out; }
+      var rot = kgRot(d), sv = (S.data.tumble || {})[d];
+      if (!rot) { out.push({ k: 'rot', t: 'タンブリングの回転数が入っていません', s: md(d) + 'の作業（カレンダー・議事録）にタンブリングがありません。タンブリングをした日は、回転数と回転ごとの鶏もも（kg）を入れてください' }); return out; }
+      if (!sv) { out.push({ k: 'rot', t: '回転ごとの鶏もも（kg）がまだ入っていません', s: '今は ' + rot + '回転とも' + TMB_KG + 'kg として計算しています。少ない回転があれば書き換えてください（全部' + TMB_KG + 'kgなら、そのまま保存で大丈夫です）' }); }
+      var ty = kgTyKg(d, all[d]), sum = ty === null ? null : Math.max(0, pr.prod) * KG_PKG + ty, yp = kgYieldP(d, sum);
+      if (yp !== null && (yp < KG_YLO || yp > KG_YHI)) { out.push({ k: 'num', t: '歩留まりが ' + yp.toFixed(1) + '% です', s: 'ふだんは98〜100%です。完成数・箱詰め未完・後張り・半端・天柳事業所の数と、タンブリングの回転数・鶏もも（kg）が合っているか確かめてください' }); }
+      return out;
+    } finally { if (had) { all[d] = old; } else { delete all[d]; } }
+  }
+  function kgChkOpen(d, l) {
+    $('layer').innerHTML = '<div class="mask"><div class="kdw kgck"><div class="kgtt"><b>⚠ 保存の前に確認してください</b><button type="button" class="x" data-kgc="back" aria-label="閉じる">✕</button></div>' +
+      '<div class="kgtn">' + esc(md(d)) + 'のからあげの数量</div>' +
+      l.map(function (x) { return '<div class="kgcki"><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></div>'; }).join('') +
+      '<div class="kgckb"><button type="button" class="pri" data-kgc="tm" data-d="' + d + '">タンブリングを入れる・直す</button><button type="button" data-kgc="back">数量を直す</button><button type="button" data-kgc="save">このまま保存</button></div></div></div>';
+  }
   // からあげの完成数を保存したら、その日の今日の作業の「タンブリング」に自動でチェック（2026-12-07）
   function kgTumbleCheck(d) { try { var n = 0; workOf(d).forEach(function (it) { var k = checkKey(d, 'work', it.t); if (/タンブリング/.test(it.t) && !isDone(k)) { saveCheck(k, true); n++; } }); if (n) { toast('保存しました。今日の作業の「タンブリング」にチェックしました'); } } catch (e) {} }
   function kgSave() {
@@ -2168,6 +2198,8 @@
     var tg = String(v.ty && v.ty[0] || '').normalize('NFKC').trim();
     if (tg && !/^\d{1,4}(\.\d{1,2})?$/.test(tg)) { toast('天柳事業所は数（kg）で入れてください', true); return; }
     if (hg && +hg >= KG_PKG) { toast('半端は4kg未満で入れてください（4kg以上は1pとして入れてください）', true); return; }
+    // 保存の前に、タンブリングの入れ忘れ・数のずれを確かめる（2026-12-21）。「このまま保存」なら確かめずに保存
+    if (!S.kgChkOk) { var cl = kgChk(t, v); if (cl.length) { kgChkOpen(t, cl); return; } } S.kgChkOk = false;
     S.kgSaving = true; render();
     api('setKaraage', [S.key, t, v, S.name]).then(function (r) {
       S.kgSaving = false; S.kgEdit = null; S.kgEditDate = ''; S.data.karaage = r.karaage; render(); toast('保存しました');
@@ -3810,6 +3842,7 @@
     { id: 'tmy-1216', tab: 'home', d: '2026-12-16', t: '🔄 タンブリングは全部180kg・昨日の解凍を品目ごとに', s: 'タンブリングの回転ごとの鶏ももは、はじめはどの回転も180kgです（少ない回転は✎編集で書き換え）。カット済の欄はなくし、上に昨日の解凍を「鶏もも53/58 180kg、15c/s」の形で品目ごとに出します' },
     { id: 'kgpe-1219', tab: 'home', d: '2026-12-19', t: '📈 過去データは、日付の行を押して編集', s: '編集したい日の行を押すと、「製造した数量」「タンブリング」「納品数」から選んで直せます（直近1週間）', man: 'kged' },
     { id: 'tmed-1219', tab: 'home', d: '2026-12-19', t: '🔄 タンブリングの回転数と数量を編集できます', s: '回転数は「−」「＋」で、回転ごとの鶏もも（kg）は数字を書き換えて直します。過去の日は過去データの日付の行から、今日の分は編集の中の鉛筆から開きます', man: 'kged' },
+    { id: 'kgchk-1221', tab: 'home', d: '2026-12-21', t: '⚠ からあげの数量を保存する前に確認', s: '作業にタンブリングがない日・回転ごとの鶏もも（kg）をまだ入れていない日・歩留まりがふだんと大きく違う時は、保存の前に確認の画面が出ます。そこからタンブリングを入れられます', man: 'kg' },
     { id: 'kghelp-1219', tab: 'home', d: '2026-12-19', t: '❓ からあげの数量に使い方のボタン', s: '編集ボタンの左の「？」で使い方が見られます。残数の枠には、後張り・半端などの内訳が出るようになりました', man: 'kg' },
     { id: 'kgbox-1219', tab: 'home', d: '2026-12-19', t: '🍗 からあげの数量が見やすくなりました', s: '注文数・納品数・不足を、野田・厚木別の3つの枠で出します。足りない日は赤い帯が出て、「＋ 明日の店舗直送に入れる」からそのまま入れられます。土曜日の枠は今日の分だけです', man: 'kg' },
     { id: 'kgpast-1219', tab: 'home', d: '2026-12-19', t: '📈 からあげの「過去データ」', s: '「過去1週間」が「過去データ」の表になりました。からあげの数量の枠を押すと開き、もう一度押すと閉じます。横に動かすと完成数などが見られ、一番下のボタンで1週間より前も見られます', man: 'kged' },
@@ -4236,6 +4269,7 @@
       checkUpd(false); return;
     }
     if (b.id === 'namecancel') { S.pickName = null; S.nameMsg = ''; S.screen = ''; render(); return; }
+    if (b.hasAttribute('data-kgc')) { var kca = b.getAttribute('data-kgc'); $('layer').innerHTML = ''; if (kca === 'tm') { tmOpen(b.getAttribute('data-d')); } else if (kca === 'save') { S.kgChkOk = true; kgSave(); } return; }
     if (b.hasAttribute('data-tm')) {
       var tma = b.getAttribute('data-tm');
       if (tma === 'open') { tmOpen(b.getAttribute('data-d')); } else if (S.tmSaving || !S.tmEdit) { return; } else if (tma === 'cancel') { S.tmEdit = null; $('layer').innerHTML = ''; }
