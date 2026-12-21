@@ -1275,6 +1275,20 @@
       if (S.tab === 'home' && !S.screen && !S.kgEdit && !S.tyEdit && !S.kdEdit && !S.dvEdit && !S.tmEdit && !S.mvEdit) { render(); }
     });
   }
+  // 同じ仕入先の仕入は1行にまとめる（2026-12-21）。チェックは今までどおり品目ごとのキーで持ち、まとめた行のチェックで全部に付ける
+  function buyGroup(list) {
+    var out = [], at = {};
+    list.forEach(function (x) {
+      var bp = x && x.t === 'buy' && !x.no && !x.grp ? buyParse(x.s) : null, h = bp && bp.head.trim();
+      if (!bp || !h) { out.push(x); return; }
+      if (at[h] != null) { var g = out[at[h]]; g.grp.push(x.s); g.parts = g.parts.concat(bp.parts); g.isNew = g.isNew || x.isNew; if (x.subs) { g.subs = (g.subs || []).concat(x.subs); } return; }
+      var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.grp = [x.s]; y.parts = bp.parts.slice(); y.head = bp.head;
+      at[h] = out.length; out.push(y);
+    });
+    return out;
+  }
+  function rowKeys(d, x) { return x.grp ? x.grp.map(function (s) { return checkKey(d, 'buy', s); }) : [checkKey(d, x.t, x.s)]; }
+  function rowDone(d, x) { return rowKeys(d, x).every(isDone); }
   function newPill(on) { return on ? '<span class="new">新規</span>' : ''; }
   function kindHtml(t) { return '<span class="k k-' + t + '">' + LABEL[t] + '</span>'; }
   function numbered(t) {
@@ -1298,6 +1312,12 @@
     var body = bp ? buyBody(bp.head, bp.parts, newPill(x.isNew)) : x.ord ? ordShipBody(x.ord) : '<span class="rt">' + esc(x.s) + '</span>' + newPill(x.isNew) + (x.oq ? '<div class="sub oq">' + esc('注文の数：' + x.oq) + '</div>' : '');
     body += (x.subs || []).map(function (s) { return '<div class="sub">・' + esc(s) + '</div>'; }).join('');   // 「・」の詳細行（チェックは親の行だけ）
     if (x.t === 'rec') { return recRowHtml(date, x); }
+    if (x.grp && x.grp.length > 1) {
+      var ks = rowKeys(date, x), dn = ks.filter(isDone), all = dn.length === ks.length;
+      body = buyBody(x.head, x.parts, newPill(x.isNew)) + (x.subs || []).map(function (s) { return '<div class="sub">・' + esc(s) + '</div>'; }).join('');
+      return '<div class="row' + (all ? ' done' : '') + '"><button type="button" class="cb" data-keys="' + esc(ks.join('\n')) + '" aria-label="完了">' + (all ? '✓' : '') + '</button>' + kindHtml(x.t) + '<div class="tb">' + body +
+        (all ? stampHtml(dn[dn.length - 1]) : dn.length ? '<div class="stamp">' + dn.length + '/' + ks.length + ' 済み</div>' : '') + '</div></div>';
+    }
     return '<div class="row' + (isDone(k) ? ' done' : '') + '">' + cbHtml(k) + kindHtml(x.t) + '<div class="tb">' + body + stampHtml(k) + '</div></div>';
   }
   // 📋 記録：作業がある日は、今日の作業に毎日「記録」が入る（今日と先の日だけ。ほかの記録を足すときは REC_ITEMS と 記録.js の KAITOU_ITEM に）
@@ -1368,7 +1388,7 @@
   function prevLeftBannerHtml() {
     var left = leftovers(); if (!left.length) { return ''; }
     var ld = left[0].d, lab = ld === addDays(today(), -1) ? '昨日' : '前回（' + md(ld) + '）';
-    var txt = left.map(function (x) { return x.it ? x.it.t : (LABEL[x.x.t] ? LABEL[x.x.t] + '：' : '') + x.x.s; });
+    var txt = left.map(function (x) { return x.it ? x.it.t : (LABEL[x.x.t] ? LABEL[x.x.t] + '：' : '') + (x.x.grp && x.x.grp.length > 1 ? x.x.head + '：' + x.x.parts.map(function (p) { return p.t; }).join('、') : x.x.s); });
     return alertRow('yl', 't1', '⏪', lab + 'の作業 未完了', left.length, txt[0].replace(/^([①-⑳❓]|\d+[.．、])\s*/, '') + (left.length > 1 ? ' ほか' : ''),
       txt.map(function (s) { return '<div class="dl"><span>' + esc(s) + '</span></div>'; }).join('') + '<button type="button" class="link" data-goleft="1">' + lab + 'の残りを見る ›</button>');
   }
@@ -1504,11 +1524,11 @@
       (!todo.length ? '今日の作業は入っていません' : next ? '残り' + (todo.length - done) + '件・次は ' + esc(next.t) : '🎉 全部終わりました') + '</div></div></div>';
     // 今日の作業の欄：作業（ToDo）→ 納品 → 仕入 → 記録 → メモ の順にまとめて出す
     calOrdShare();
-    var todayOther = ordShipAdd(t, dayItems(t)).filter(function (x) { return x.t !== 'work'; });
+    var todayOther = buyGroup(ordShipAdd(t, dayItems(t))).filter(function (x) { return x.t !== 'work'; });
     if (todo.length || todayOther.some(function (x) { return x.no !== 'none'; })) { h += '<div class="sec"><div class="sh">🏭 今日の作業</div>' + todo.map(function (it) { return todoHtml(t, it); }).join('') + todayOther.map(function (x) { return rowHtml(t, x); }).join('') + '</div>'; }
     // 解凍・天柳事業所の2つの小さい枠（今日の作業と同じ内容なので出さない・2026-12-02）
     // 明日の作業（明日やることすべて）
-    var tm = addDays(t, 1), tmi = ordShipAdd(tm, dayItems(tm));
+    var tm = addDays(t, 1), tmi = buyGroup(ordShipAdd(tm, dayItems(tm)));
     h += '<div class="sec"><div class="sh">➡ 明日の作業 <small>' + md(tm) + '</small></div>' + (tmi.length ? tmi.map(function (x) { return rowHtml(tm, x); }).join('') : '<div class="none">予定なし</div>') + '</div>';
     // 先の予定（押すとカレンダーへ）
     var mset = {}; S.data.dates.forEach(function (d) { mset[d] = 1; });
@@ -2419,7 +2439,8 @@
   }
   function leftovers() {
     var d = prevWorkDay(); if (!d) { return []; }
-    return itemsOf(d).filter(function (x) { return !isDone(x.k); });
+    var l = itemsOf(d).filter(function (x) { return !isDone(x.k); }), g = buyGroup(l.map(function (x) { return x.x || x; }));
+    return g.map(function (y) { var o = l.filter(function (x) { return (x.x || x) === y; })[0]; return o || { d: d, k: rowKeys(d, y)[0], x: y }; });
   }
   function minHtml() {
     var d = S.minDate;
@@ -2440,7 +2461,7 @@
         }).join('') + '</div>';
       }
     });
-    var other = (S.cal.days[d] || []).filter(function (x) { return x.t !== 'work'; });
+    var other = buyGroup((S.cal.days[d] || []).filter(function (x) { return x.t !== 'work'; }));
     if (other.length) { h += '<div class="sec"><div class="sh">📦 この日の納品・仕入（カレンダー）</div>' + other.map(function (x) { return rowHtml(d, x); }).join('') + '</div>'; }
     p.notes.forEach(function (n) { h += '<div class="note">' + esc(n) + '</div>'; });
     var ds = minDates(), i = ds.indexOf(d);
@@ -2475,9 +2496,9 @@
       var dn = todo.filter(function (it) { return isDone(checkKey(d, 'work', it.t)); }).length;
       body += '<div class="sec"><div class="sh">🏭 作業（議事録のToDo）<span class="cnt">完了 ' + dn + '/' + todo.length + '</span></div>' + todo.map(function (it) { return todoHtml(d, it); }).join('') + '</div>';
     }
-    var rows = (S.cal.days[d] || []).filter(function (x) { return !(todo.length && x.t === 'work'); });
+    var rows = buyGroup((S.cal.days[d] || []).filter(function (x) { return !(todo.length && x.t === 'work'); }));
     if (rows.length) {
-      var dr = rows.filter(function (x) { return isDone(checkKey(d, x.t, x.s)); }).length;
+      var dr = rows.filter(function (x) { return rowDone(d, x); }).length;
       body += '<div class="day"><div class="dh"><b>' + (todo.length ? 'この日の納品・仕入・メモ' : 'この日の予定') + '</b><span class="cnt">完了 ' + dr + '/' + rows.length + '</span></div>' + rows.map(function (x) { return rowHtml(d, x); }).join('') + '</div>';
     }
     if (meet) { body += '<button type="button" class="link" style="text-align:left" data-go="min" data-date="' + d + '">🗣 この日の議事録を全部見る ›</button>'; }
@@ -2490,8 +2511,8 @@
     h += '<div class="tool"><label><input type="checkbox" id="hideDone"' + (S.hideDone ? ' checked' : '') + '> 完了したものを隠す</label></div>';
     h += '<div class="' + (S.hideDone ? 'hide-done' : '') + '">';
     calDays().forEach(function (d) {
-      var items = c.days[d] || [];
-      var done = items.filter(function (x) { return isDone(checkKey(d, x.t, x.s)); }).length;
+      var items = buyGroup(c.days[d] || []);
+      var done = items.filter(function (x) { return rowDone(d, x); }).length;
       h += '<div class="day' + (d === S.calSel ? ' sel' : '') + '" id="day-' + d + '"><div class="dh' + wcls(d) + '"><b>' + md(d) + '</b>' +
         (d === t ? '<span class="badge">今日</span>' : d === addDays(t, 1) ? '<span class="cnt" style="margin:0">明日</span>' : '') +
         (S.data.dates.indexOf(d) >= 0 ? '<button type="button" class="link" style="width:auto;padding:0" data-go="min" data-date="' + d + '">🗣 議事録</button>' : '') +
@@ -3889,6 +3910,7 @@
     { id: 'tmy-1216', tab: 'home', d: '2026-12-16', t: '🔄 タンブリングは全部180kg・昨日の解凍を品目ごとに', s: 'タンブリングの回転ごとの鶏ももは、はじめはどの回転も180kgです（少ない回転は✎編集で書き換え）。カット済の欄はなくし、上に昨日の解凍を「鶏もも53/58 180kg、15c/s」の形で品目ごとに出します' },
     { id: 'kgpe-1219', tab: 'home', d: '2026-12-19', t: '📈 過去データは、日付の行を押して編集', s: '編集したい日の行を押すと、「製造した数量」「タンブリング」「納品数」から選んで直せます（直近1週間）', man: 'kged' },
     { id: 'tmed-1219', tab: 'home', d: '2026-12-19', t: '🔄 タンブリングの回転数と数量を編集できます', s: '回転数は「−」「＋」で、回転ごとの鶏もも（kg）は数字を書き換えて直します。過去の日は過去データの日付の行から、今日の分は編集の中の鉛筆から開きます', man: 'kged' },
+    { id: 'bgrp-1221', tab: 'home', d: '2026-12-21', t: '🚚 同じ仕入先の仕入を1行にまとめました', s: 'ホームとカレンダーの仕入は、同じ仕入先なら1行に品目が並びます。チェックを1回押すと、その仕入先の品目全部に付きます。' },
     { id: 'ktw-1221', tab: 'kanri', d: '2026-12-21', t: '🧊 解凍記録を第1・第2作業場で別々に入力', s: '記録の画面に「第1作業場」「第2作業場」のボタンが2つになりました。朝の肉の状態・芯温・解凍終了時間・パック数・備考も作業場ごとに入れます。使わない作業場は「今夜は解凍しない」。両方が入力完了すると、その日の記録が完了します', man: 'kt' },
     { id: 'kgchk-1221', tab: 'home', d: '2026-12-21', t: '⚠ からあげの数量を保存する前に確認', s: '作業にタンブリングがない日・回転ごとの鶏もも（kg）をまだ入れていない日・歩留まりがふだんと大きく違う時は、保存の前に確認の画面が出ます。そこからタンブリングを入れられます', man: 'kg' },
     { id: 'kghelp-1219', tab: 'home', d: '2026-12-19', t: '❓ からあげの数量に使い方のボタン', s: '編集ボタンの左の「？」で使い方が見られます。残数の枠には、後張り・半端などの内訳が出るようになりました', man: 'kg' },
@@ -4389,6 +4411,12 @@
       return;
     }
     if (b.hasAttribute('data-stock')) { var sn = b.getAttribute('data-stock'); S.stockOpen = S.stockOpen === sn ? '' : sn; render(); return; }
+    if (b.hasAttribute('data-keys')) {   // まとめた仕入の行：全部に付ける／全部外す
+      var bks = b.getAttribute('data-keys').split('\n'), bal = bks.every(isDone), bo = bks.filter(function (k) { var c = chk(k); return c && c.n && c.n !== S.name; });
+      var bgo = function () { bks.forEach(function (k) { if (isDone(k) === bal) { saveCheck(k, !bal); } }); };
+      if (bal && bo.length) { confirmBox(chk(bo[0]).n + ' がチェックしたものを外しますか？', '外す', bgo); return; }
+      bgo(); return;
+    }
     if (b.hasAttribute('data-key')) {
       // 記録の行のチェックは、記録を入力完了すると自動で付く（完了していない時は押せないことを知らせる）
       var bk = b.getAttribute('data-key');
