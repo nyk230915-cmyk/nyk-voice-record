@@ -680,6 +680,8 @@
   .rds .rdbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 1px solid #c0612b; background: #fff; color: #a3501f; font-weight: 800; font-size: 15px; cursor: pointer; }
   .rdring { position: fixed; inset: 0; z-index: 9000; background: linear-gradient(#1f3b2d, #0f1f17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
   .rdring[hidden], .rdtip[hidden], .rdub[hidden] { display: none; }
+  .hsw .hsl { max-height: 70vh; overflow: auto; } .hsr { padding: 10px 2px; border-bottom: 1px solid var(--line); } .hsh { display: flex; gap: 10px; align-items: baseline; font-size: 14px; } .hsh span { color: var(--faint); font-weight: 700; }
+  .hsk { font-size: 14px; font-weight: 800; margin-top: 2px; } .hsd { font-size: 14px; color: var(--sub, #444); margin-top: 2px; }
   .al.m1 { border-color: #9cc0ea; background: #eef5fd; } .al.m1 b { color: #1f5fa8; } .al.m1 .an { background: #2f6db5; }
   .al.m1 .mqr { display: flex; align-items: center; } .al.m1 .alh { flex: 1; min-width: 0; }
   .mqx { flex: none; width: 30px; height: 30px; margin-right: 6px; border-radius: 50%; border: 0; background: #d6e6f8; color: #1f5fa8; font-size: 13px; font-weight: 900; }
@@ -1193,7 +1195,7 @@
     if (t.indexOf(td + ' ') === 0) { t = t.slice(td.length + 1); }
     return '✓ ' + (c.n ? c.n + ' ' : '') + t;
   }
-  function stampHtml(k) { var c = chk(k); return c ? '<div class="stamp">' + esc(stampText(c)) + (c.sv ? '<span class="sv">保存中</span>' : '') + '</div>' : ''; }
+  function stampHtml(k) { var c = chk(k); return c ? '<div class="stamp">' + esc(stampText(c)) + (c.sv ? '<span class="sv">' + (c.sv === 2 ? '未送信（つながったら送ります）' : '保存中') + '</span>' : '') + '</div>' : ''; }
   // 注文の納品（納品日がその日の注文・製造タブと同じ数）を「今日の作業」「明日の作業」の納品に出す（2026-12-09 明日・2026-12-11 今日）
   //   カレンダーにもう同じ納品先の納品がある時は行を足さず、その行の下に注文の数を出す（二重にしない）
   //   チェックのキーは納品先だけ（s＝「注文｜納品先」）。注文の数が変わってもチェックが外れないように
@@ -1513,7 +1515,7 @@
     return { main: wk((m ? m[1] : s).trim()) || '—', sub: m ? wk(m[2].replace(/[）)]$/, '')) : (it.subs[0] || '') };
   }
   function homeHtml() {
-    var t = today(), c = S.cal, h = '<div class="dayhead">' + mdLong(t) + ' <span class="badge">今日</span></div>' + mnRowHtml() + pushInviteHtml();
+    var t = today(), c = S.cal, h = '<div class="dayhead">' + mdLong(t) + ' <span class="badge">今日</span></div>' + pcRowHtml() + mnRowHtml() + pushInviteHtml();
     // 上の行（今日の作業 未完了 → 天柳事業所 目方未入力 → 鶏もも解凍記録 → 要確認 → 要発注 → 単価未登録）
     h += prevLeftBannerHtml();
     h += workLeftBannerHtml();
@@ -1563,7 +1565,8 @@
     if (c.periods.length) { h += '<div class="sec"><div class="sh">📅 今後の予定</div>' + planRows(c.periods.slice(0, 4)) + '<button type="button" class="link" data-go="cal" data-sec="plan">今後の予定を全部見る ›</button></div>'; }
     if (c.policies.length) { h += '<div class="sec"><div class="sh">📌 方針の変更</div>' + policyRows(c.policies.slice(0, 4)) + '<button type="button" class="link" data-go="cal" data-sec="policy">方針を全部見る ›</button></div>'; }
     if (S.data.updated) { h += '<div class="note">カレンダーの更新：' + esc(S.data.updated) + '</div>'; }
-    h += '<button type="button" class="link" style="text-align:center;padding:14px 0" id="homehelp">📖 使い方を見る</button>';
+    h += '<button type="button" class="link" style="text-align:center;padding:14px 0" id="homehelp">📖 使い方を見る</button>' +
+      '<button type="button" class="link" style="text-align:center;padding:0 0 14px" data-hist="open">🕘 変更の履歴（からあげ・納品数・解凍の数など）</button>';
     return h;
   }
 
@@ -2691,7 +2694,7 @@
         sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
         sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」']))) +
       grp('home', '🏠', 'ホーム', '今日の作業・からあげの数量・鶏ももの在庫',
-        sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '今日と明日の作業の <b>納品</b> は、製造タブの「注文数」と同じ注文の数です。注文がない日は「納品なし」と出ます。<b>浜宏・美舟・かれんど</b>は、カレンダーや今日の議事録の「浜宏：品目 数量、○月○日納品分」の行から読みます（注文数にも入ります。納品日が書いていなければ、その日の納品になります）', '<b>アークランドのからあげ</b>（店舗直送も）は、ホームの「からあげの数量」の<b>納品数</b>で、野田・厚木など納品先ごとに出ます（足りない日は不足の数も）', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<b>明日の作業</b>には、天柳事業所管理の「📋 予定」タブで明日が納品日の注文も「納品」として出ます（<span class="ordp">📋 予定</span> の印。天柳事業所は個口数の件数。カレンダーに同じ納品先の納品がある時は出しません）', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）', '画面は20秒ごとに自動で最新になります。すぐ最新にしたいときは、<b>一番上で下に引っぱって離す</b>（ホーム画面に置いたアプリでも使えます）'])) +
+        sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '今日と明日の作業の <b>納品</b> は、製造タブの「注文数」と同じ注文の数です。注文がない日は「納品なし」と出ます。<b>浜宏・美舟・かれんど</b>は、カレンダーや今日の議事録の「浜宏：品目 数量、○月○日納品分」の行から読みます（注文数にも入ります。納品日が書いていなければ、その日の納品になります）', '<b>アークランドのからあげ</b>（店舗直送も）は、ホームの「からあげの数量」の<b>納品数</b>で、野田・厚木など納品先ごとに出ます（足りない日は不足の数も）', '日付の下の<b>赤い「⚠️ パソコンの自動作業」</b>は、パソコンの作業（注文の送信・エクセル記入・MESCAの読み込みなど）が止まっている時に出ます。パソコンの電源とネットを確かめてください。注文管理のエクセルに今日のアークランドの唐揚げが無い時もここに出ます', '電波が悪くてチェックが送れなかった時は「<b>未送信</b>」と出ます。そのままで大丈夫です（つながったら自動で送ります）', '一番下の「<b>🕘 変更の履歴</b>」で、からあげの数量・タンブリング・納品数・在庫の動き（解凍の数など）を、誰がいつ何から何へ変えたか見られます（最近30日）', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<b>明日の作業</b>には、天柳事業所管理の「📋 予定」タブで明日が納品日の注文も「納品」として出ます（<span class="ordp">📋 予定</span> の印。天柳事業所は個口数の件数。カレンダーに同じ納品先の納品がある時は出しません）', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）', '画面は20秒ごとに自動で最新になります。すぐ最新にしたいときは、<b>一番上で下に引っぱって離す</b>（ホーム画面に置いたアプリでも使えます）'])) +
         sec('✅', '今日の作業のチェックの付け方', ul(['<b>作業が終わったら、その都度チェックを付けてください。</b>誰が何を終えたか、残りは何かが全員に分かります', '□を押すと ✓ が付き、<b>「✓ 関 13:52」</b> のように名前と時刻が全員に見えます', 'もう一度押すと外れます。ほかの人が付けたものを外すときは確認が出ます', '議事録のToDoとカレンダーの作業は同じものなので、どちらで付けても両方に付きます', '天柳事業所の作業は、集計で「全て完了」してエクセルに入ると自動でチェックが付きます（全て完了した人の名前）', '鶏もも解凍記録と「解凍：鶏もも…」の作業は、記録の「入力完了」を押すと自動でチェックが付きます（それまでは□を押しても付きません）', '18時を過ぎてチェックが残っていると、ホームの一番上に赤いお知らせが出ます']), { man: ['ck'] }) +
         sec('🍗', 'からあげの数量を入れる', ul(['今日の作業に「タンブリング：4回転」があると、完成数の上に<b>回転ごとの鶏もも</b>の欄が出ます（はじめはどの回転も180kg）。上に<b>昨日の解凍</b>を品目ごとに「鶏もも53/58 180kg、15c/s」の形で出します（1c/s＝12kg）。回転数や、少ない回転の数を直す時は、編集の中の「タンブリング」の ' + EDIT_MK + ' か、過去データの日付の行 →「<b>タンブリング</b>」から書き換えます（直近1週間）。タレ・水は自動で出ます（1回転＝鶏もも180kg・タレ12kg・水6kg）。「回転ごと ﹀」を押すと回転ごとの数が開きます。' + EDIT_MK + ' を押した時だけ書き換えられ、「保存」で一緒に保存されます。書き換えた数は歩留まりの計算にも使います', 'ホームの「鶏ももの在庫」の上にあります。右上の ' + EDIT_MK + ' を押した時だけ入力できます。入れている間は、その数で次の日に納品するとどうなるか（注文数・納品数・不足）が下に出ます', '完成数・箱詰め未完・後張り・明後日分を入れて「保存」。全員の画面に出ます（「やめる」で元のまま）', '明後日分の下の「<b>半端</b>」には、1p（4kg）に満たない分を<b>kg</b>で入れます（例：1.2kg。4kg以上は1pとして入れる）。<b>必須</b>です（はじめは空白。半端がないときは0）。残数・製造数の計算にも入ります', '後張りの下の「<b>天柳事業所</b>」には、天柳事業所のからあげ（唐揚げ下味付）の注文数（kg）が自動で入ります。納品日の前日に作るので、翌日に納品がある日はその納品分、土曜日は月曜納品分です（日曜日は入りません）。違うときは編集で直せます（残数の計算には入りません）', '完成数を保存すると、その日の今日の作業の「タンブリング」に自動でチェックが付きます', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます（入れ忘れた前日分を入れるとき）', '残数＝前日製造分−納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引きます（1c/s＝3p）。数は「注文数」「納品数」と、「残数」（足りる時）か「不足」（足りない時・赤）の3つの枠で出ます。注文数・納品数は野田・厚木別、残数は完成数・後張り・半端などの内訳も出ます', '納品は c/s 単位なので、納品数は c/s の分だけです（p と半端の kg は入れません）。足りない日は、厚木の数を減らした数で出します。不足の下の小さい数は、半端も使った時にあと要る量です（1c/s＝3p＝12kg）', '<b>足りない日は赤い帯</b>で「不足の○c/sは、明日に店舗直送」と出ます。下の「＋ 明日の店舗直送に入れる」から、そのまま明日の直送に入れられます', '<b>土曜日</b>の枠は今日の分だけです。日曜の分は、枠の下に「明日の注文」と、あと要る量を1行で出します', '注文数は、MESCAの受注日が今日の合計です。受注日が今日でないときは赤で「今日ではありません」と出ます', '「完成数」を押すと、曜日ごとの完成数の表が出ます']), { man: ['kg'] }) +
         sec('🍗', 'からあげの数量を直す（今日の分・過去の日）', ul(['今日の分：右上の ' + EDIT_MK + ' で直して保存', '過去の日：「からあげの数量」の枠を押して「過去データ」を開き、編集したい日の行を押す → 「<b>製造した数量</b>」を選ぶ（直せるのは直近1週間）', '記録のない日も同じ手順で入れられます（入れ忘れた日もここから）', '上の欄がオレンジの「○/○の分」に変わるので、数を直して「○/○の分として保存」']), { man: ['kged'] }) +
@@ -3884,6 +3887,32 @@
     el.textContent = t; el.classList.toggle('bad', !!bad); el.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, bad ? 4000 : 1800);
   }
+  // 🕘 変更の履歴（最近30日）：からあげの数量・タンブリング・納品数・在庫の動き（解凍の数など）を、誰がいつ何から何へ変えたか（2026-12-21）
+  function histOpen() {
+    $('layer').innerHTML = '<div class="mask"><div class="kdw hsw"><div class="kgtt"><b>🕘 変更の履歴</b><button type="button" class="x" data-rcm="x" aria-label="閉じる">✕</button></div><div class="hsl">読み込んでいます…</div></div></div>';
+    api('histGet', [S.key]).then(function (l) { var b = document.querySelector('.hsw .hsl'); if (b) { b.innerHTML = histHtml(l || []); } })
+      .catch(function (e) { var b = document.querySelector('.hsw .hsl'); if (b) { b.textContent = '読み込めませんでした。電波を確認してもう一度開いてください'; } onErr(e); });
+  }
+  function histJ(s) { try { return JSON.parse(s || 'null'); } catch (e) { return null; } }
+  function histKgV(a) { a = a || []; var c = String(a[0] || ''), p = String(a[1] || ''), g = String(a[2] || ''); return !c && !p && !g ? '空' : (c ? c + 'c/s' : '') + (p ? (c ? '+' : '') + p + 'p' : '') + (g ? '・半端' + g + 'kg' : ''); }
+  function histDiff(x) {
+    var b = histJ(x.b), a = histJ(x.a), out = [];
+    if (x.k === 'kg') { KG.concat([['ty', '天柳事業所']]).forEach(function (k) { var v0 = histKgV(b && b[k[0]]), v1 = histKgV(a && a[k[0]]); if (v0 !== v1) { out.push(k[1] + ' ' + v0 + ' → ' + v1); } }); }
+    else if (x.k === 'tm') { var n0 = b ? (b.n != null ? b.n : '') : '', n1 = a ? (a.n != null ? a.n : '') : '', r0 = (b && b.r || []).filter(Boolean).join('・'), r1 = (a && a.r || []).filter(Boolean).join('・');
+      if (String(n0) !== String(n1)) { out.push('回転数 ' + (n0 === '' ? '作業の文のまま' : n0) + ' → ' + (n1 === '' ? '作業の文のまま' : n1)); } if (r0 !== r1) { out.push('回転ごとの鶏もも ' + (r0 || '空') + ' → ' + (r1 || '空')); } if (String(b && b.c || '') !== String(a && a.c || '')) { out.push('カット ' + (b && b.c || '空') + ' → ' + (a && a.c || '空')); } }
+    else if (x.k === 'dv') { var f = function (l) { return l && l.length ? l.map(function (y) { return y[0] + ' ' + y[1]; }).join('・') + 'c/s' : '自動の数'; }; out.push(f(b) + ' → ' + f(a)); }
+    else { out.push((x.b || '空') + ' → ' + (x.a || '空')); }
+    return out;
+  }
+  function histHtml(l) {
+    if (!l.length) { return '<div class="none">最近30日の変更はありません</div>'; }
+    var K = { kg: '🍗 からあげの数量', tm: '🔄 タンブリング', dv: '🚛 からあげの納品数', mv: '🗄 在庫の動き' };
+    return l.map(function (x) {
+      var m = String(x.at).match(/^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/), d = String(x.d || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+      return '<div class="hsr"><div class="hsh"><b>' + (m ? +m[1] + '/' + +m[2] + ' ' + m[3] : esc(x.at)) + '</b><span>' + esc(x.n || '') + '</span></div><div class="hsk">' + (K[x.k] || esc(x.k)) + (x.it ? '：' + esc(x.it) : '') + (d ? '（' + +d[1] + '/' + +d[2] + 'の分）' : '') + '</div>' +
+        histDiff(x).map(function (t) { return '<div class="hsd">' + esc(t) + '</div>'; }).join('') + '</div>';
+    }).join('');
+  }
   function confirmBox(msg, okText, cb) {
     $('layer').innerHTML = '<div class="mask"><div class="dlg"><p>' + esc(msg) + '</p><div class="b2"><button type="button" data-dlg="0">やめる</button><button type="button" class="ok" data-dlg="1">' + esc(okText) + '</button></div></div></div>';
     confirmBox.cb = cb;
@@ -3927,6 +3956,7 @@
     { id: 'tmy-1216', tab: 'home', d: '2026-12-16', t: '🔄 タンブリングは全部180kg・昨日の解凍を品目ごとに', s: 'タンブリングの回転ごとの鶏ももは、はじめはどの回転も180kgです（少ない回転は✎編集で書き換え）。カット済の欄はなくし、上に昨日の解凍を「鶏もも53/58 180kg、15c/s」の形で品目ごとに出します' },
     { id: 'kgpe-1219', tab: 'home', d: '2026-12-19', t: '📈 過去データは、日付の行を押して編集', s: '編集したい日の行を押すと、「製造した数量」「タンブリング」「納品数」から選んで直せます（直近1週間）', man: 'kged' },
     { id: 'tmed-1219', tab: 'home', d: '2026-12-19', t: '🔄 タンブリングの回転数と数量を編集できます', s: '回転数は「−」「＋」で、回転ごとの鶏もも（kg）は数字を書き換えて直します。過去の日は過去データの日付の行から、今日の分は編集の中の鉛筆から開きます', man: 'kged' },
+    { id: 'hist-1221', tab: 'all', d: '2026-12-21', t: '🕘 変更の履歴・⚠️ パソコンの自動作業・📶 チェックの再送', s: 'ホームの一番下「🕘 変更の履歴」で、からあげの数量・納品数・解凍の数などを誰がいつ変えたか見られます。パソコンの自動作業が止まると、ホームの上に赤く出ます。電波が悪くて送れなかったチェックは、つながったら自動で送ります。夕方6時の「今日の作業が残っています」の通知に、納品・仕入のチェック漏れも入ります。' },
     { id: 'kgship-1221', tab: 'home', d: '2026-12-21', t: '🍗 今日の作業に、からあげの納品を出します', s: 'アークランド（野田・厚木）と店舗直送の唐揚げを、ホームの「からあげの数量」の納品数で、納品先ごとに出します。足りない日は不足の数も出ます。' },
     { id: 'bgrp-1221', tab: 'home', d: '2026-12-21', t: '🚚 同じ仕入先の仕入を1行にまとめました', s: 'ホームとカレンダーの仕入は、同じ仕入先なら1行に品目が並びます。チェックを1回押すと、その仕入先の品目全部に付きます。' },
     { id: 'ktw-1221', tab: 'kanri', d: '2026-12-21', t: '🧊 解凍記録を第1・第2作業場で別々に入力', s: '記録の画面に「第1作業場」「第2作業場」のボタンが2つになりました。朝の肉の状態・芯温・解凍終了時間・パック数・備考も作業場ごとに入れます。使わない作業場は「今夜は解凍しない」。両方が入力完了すると、その日の記録が完了します', man: 'kt' },
@@ -4004,19 +4034,38 @@
   //  続けて何個も押しても、先に返ってきた返事で後から押した分が消えないように、送っている途中の分（S.ckPend）は上書きしない
   function ckNow() { var n = new Date(); return (n.getMonth() + 1) + '/' + n.getDate() + ' ' + pad(n.getHours()) + ':' + pad(n.getMinutes()); }
   function ckApplyPend(checks) {
-    Object.keys(S.ckPend || {}).forEach(function (k) { var p = S.ckPend[k]; if (p.on) { checks[k] = { t: p.t, n: S.name, sv: 1 }; } else { delete checks[k]; } });
+    Object.keys(S.ckPend || {}).forEach(function (k) { var p = S.ckPend[k]; if (p.on) { checks[k] = { t: p.t, n: S.name, sv: p.q ? 2 : 1 }; } else { delete checks[k]; } });
     return checks;
   }
+  // 電波が悪くて送れなかったチェックは、この端末に覚えておいて、つながったら自動で送る（2026-12-21）
+  function ckQSave() { var q = {}; Object.keys(S.ckPend || {}).forEach(function (k) { var p = S.ckPend[k]; if (p.q) { q[k] = { on: p.on, t: p.t }; } }); store.set('nykCkQ', JSON.stringify(q)); }
+  function ckQLoad() { var q = {}; try { q = JSON.parse(store.get('nykCkQ') || '{}'); } catch (e) {} S.ckPend = S.ckPend || {}; Object.keys(q).forEach(function (k) { if (!S.ckPend[k]) { S.ckPend[k] = { on: q[k].on, t: q[k].t, seq: 0, q: 1 }; } }); }
+  function ckQN() { return Object.keys(S.ckPend || {}).filter(function (k) { return S.ckPend[k].q; }).length; }
+  function ckFlush() {
+    if (S.ckFl || !S.key || !S.data) { return; }
+    var k = Object.keys(S.ckPend || {}).filter(function (x) { return S.ckPend[x].q; })[0]; if (!k) { return; }
+    var p = S.ckPend[k]; S.ckFl = 1;
+    api('setCheck', [S.key, k, p.on, S.name]).then(function (r) {
+      S.ckFl = 0; if (S.ckPend[k] === p) { delete S.ckPend[k]; } ckQSave();
+      if (r && r.checks) { S.data.checks = r.checks; } else if (r && r.k) { if (r.c) { S.data.checks[r.k] = r.c; } else { delete S.data.checks[r.k]; } }
+      ckApplyPend(S.data.checks); if (!ckQN()) { toast('送れていなかったチェックを送りました'); } render(); ckFlush();
+    }).catch(function (e) { S.ckFl = 0; if (String(e && e.message || e).indexOf('AUTH') >= 0) { onErr(e); } });
+  }
+  window.addEventListener('online', function () { ckFlush(); });
   function saveCheck(k, on) {
     S.ckPend = S.ckPend || {}; var seq = (S.ckSeq = (S.ckSeq || 0) + 1);
     S.ckPend[k] = { on: on, t: ckNow(), seq: seq };
     ckApplyPend(S.data.checks); render();
     api('setCheck', [S.key, k, on, S.name]).then(function (r) {
-      if (S.ckPend[k] && S.ckPend[k].seq === seq) { delete S.ckPend[k]; }
+      if (S.ckPend[k] && S.ckPend[k].seq === seq) { delete S.ckPend[k]; } ckQSave();
       if (r && r.checks) { S.data.checks = r.checks; }   // 前の形の返事（念のため）
       else if (r && r.k) { if (r.c) { S.data.checks[r.k] = r.c; } else { delete S.data.checks[r.k]; } }
       ckApplyPend(S.data.checks); render();
     }).catch(function (e) {
+      if (String(e && e.message || e).indexOf('AUTH') < 0) {   // 電波が悪い時：覚えておいて、つながったら自動で送る
+        if (S.ckPend[k] && S.ckPend[k].seq === seq) { S.ckPend[k].q = 1; ckQSave(); ckApplyPend(S.data.checks); render(); }
+        toast('電波が悪いようです。チェックは覚えておいて、つながったら自動で送ります'); return;
+      }
       if (S.ckPend[k] && S.ckPend[k].seq === seq) { delete S.ckPend[k]; }
       onErr(e); toast('保存できませんでした。電波を確認してもう一度押してください', true); load();
     });
@@ -4150,6 +4199,7 @@
   function load() {
     return api('getData', [S.key]).then(function (d) {
       var first = !S.data, mtOld = first ? null : (S.data.minutes || {})[today()];
+      if (!S.data) { ckQLoad(); }
       S.data = d; mnDraw(); ckApplyPend(S.data.checks); S.cal = parseCal(d.text); S.cal.orders = ordSort(S.cal.orders);
       if (first) {
         var t = today();
@@ -4166,13 +4216,37 @@
       if (first && /[?&]go=rec\b/.test(location.search) && S.name) { recOpen(); try { history.replaceState(null, '', location.pathname); } catch (x) {} }
       // 作業場のタブレットだけ：今日の議事録が更新されたら声で知らせる（2026-12-07）
       if (!first && store.get("nykRadioSlot") === "tab") { var mtNew = (d.minutes || {})[today()]; if (mtNew && String(mtNew).trim() && mtNew !== mtOld) { rvWarm(function () { rvSpeak("今日のミーティングを更新しました"); }); } }
-      checkUpd(!first);
+      checkUpd(!first); ckFlush();
     }).catch(onErr);
   }
   // ---- MESCA検索結果の通知（ホームの日付の下の青い1行）。端末ごとにオン・オフ（はじめはオフ）。✕で消したかも端末ごと ----
   var MN_OPEN = false;
   function mnOn() { return store.get('nykMescaNotice') === '1'; }
   function mnCur() { var n = S.key && S.data && (S.data.mnotice || [])[0]; return n && mnOn() && store.get('nykMescaHide') !== n.id ? n : null; }
+  // ---- パソコンの自動作業が止まっている時の赤い知らせ（MESCA検索結果の上・2026-12-21） ----
+  //  パソコンの作業は、うまくいくと15分に1回サーバーに知らせる（pc-beat.js）。最後に成功してから1時間たつと赤く出す
+  var PC_JOBS = [['ord', '注文・天柳事業所の送信'], ['xl', '天柳事業所のエクセル記入'], ['ordx', '注文管理のエクセルの読み込み']];
+  function pcIssues() {
+    var b = S.data && S.data.pcbeat || {}, out = [], now = Date.now(), t = today(), hr = new Date().getHours();
+    var ts = function (v) { return v ? Date.parse(String(v).replace(' ', 'T') + ':00+09:00') : 0; }, mt = function (v) { var m = String(v || '').match(/^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/); return m ? +m[1] + '/' + +m[2] + ' ' + m[3] : ''; };
+    PC_JOBS.forEach(function (j) {
+      var x = b[j[0]]; if (!x || now - ts(x.ok) < 3600000) { return; }
+      out.push([j[1], (x.ok ? '最後にうまくいったのは ' + mt(x.ok) : 'まだうまくいっていません') + (x.e && x.e > (x.ok || '') && x.m ? '（' + x.m + '）' : '') + '。パソコンの電源とネットを確かめてください']);
+    });
+    var ms = S.data && S.data.mesca;
+    if (ms && hr >= 6 && toDate(t).getDay() !== 2 && !ms[t]) { out.push(['MESCAの読み込み', '今日（' + md(t) + '）の注文がまだ読み込まれていません（毎朝4:20）']); }
+    try {
+      var kt = kgShipRow(t), r = ordShipOf(t);
+      if (kt && r.st === '' && !r.l.some(function (o) { return KG_SHIP_EN.test(o.en) && (o.its || []).some(function (z) { return /唐揚|からあげ|から揚/.test(z.it); }); })) {
+        out.push(['注文管理のエクセル', '今日（' + md(t) + '）のアークランドの唐揚げが入っていません（MESCAの注文はあります）']);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function pcRowHtml() {
+    var l = pcIssues(); S.pcSig = JSON.stringify(l); if (!l.length) { return ''; }
+    return alertRow('pc', 't1', '⚠️', 'パソコンの自動作業', l.length, l[0][0] + '：' + l[0][1], l.map(function (x) { return '<div class="dl"><span><b>' + esc(x[0]) + '</b>　' + esc(x[1]) + '</span></div>'; }).join(''));
+  }
   function mnRowHtml() {
     var n = mnCur(); if (!n) { return ''; }
     var short = String(n.title || 'MESCA検索').replace(/^MESCA検索結果\s*/, '');
@@ -4204,6 +4278,9 @@
       if (r.mnotice && JSON.stringify(r.mnotice) !== JSON.stringify(S.data.mnotice || [])) { var nid = (S.data.mnotice || [])[0]; S.data.mnotice = r.mnotice; if (!nid || nid.id !== (r.mnotice[0] || {}).id) { MN_OPEN = false; } kc = true; }
       if (r.direct && JSON.stringify(r.direct) !== JSON.stringify(S.data.direct || {})) { S.data.direct = r.direct; kc = true; }
       if (r.deliv && JSON.stringify(r.deliv) !== JSON.stringify(S.data.deliv || {})) { S.data.deliv = r.deliv; kc = true; }
+      if (r.pcbeat && JSON.stringify(r.pcbeat) !== JSON.stringify(S.data.pcbeat || {})) { S.data.pcbeat = r.pcbeat; kc = true; }
+      if (JSON.stringify(pcIssues()) !== S.pcSig) { kc = true; }   // 時間がたって赤くなる・戻る時も描き直す
+      ckFlush();
       if (ch) { S.data.checks = ckApplyPend(r.checks); } if (kc) { S.data.karaage = r.karaage; }
       // 今日の鶏もも解凍記録（記録中の人・完了）が変わった時と、18時をまたいだ時（ホームの赤いお知らせ）も描き直す
       if (r.kt && JSON.stringify(r.kt) !== JSON.stringify(S.data.kt || {})) { S.data.kt = r.kt; kc = true; }
@@ -4429,6 +4506,7 @@
       return;
     }
     if (b.hasAttribute('data-stock')) { var sn = b.getAttribute('data-stock'); S.stockOpen = S.stockOpen === sn ? '' : sn; render(); return; }
+    if (b.hasAttribute('data-hist')) { histOpen(); return; }
     if (b.hasAttribute('data-keys')) {   // まとめた仕入の行：全部に付ける／全部外す
       var bks = b.getAttribute('data-keys').split('\n'), bal = bks.every(isDone), bo = bks.filter(function (k) { var c = chk(k); return c && c.n && c.n !== S.name; });
       var bgo = function () { bks.forEach(function (k) { if (isDone(k) === bal) { saveCheck(k, !bal); } }); };
