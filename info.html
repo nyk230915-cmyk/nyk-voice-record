@@ -1125,7 +1125,7 @@
     var a = [], b = [], h = [], v = function (x) { return String(x || '').trim(); };
     if (v(o.buy)) { h.push('仕入希望日：' + v(o.buy)); } if (v(o.hq)) { h.push('発注数：' + v(o.hq)); }
     if (v(o.date)) { a.push('納品日：' + v(o.date)); } if (v(o.work)) { a.push('作業予定日：' + v(o.work)); } if (v(o.to)) { a.push((/^ストック/.test(v(o.to)) ? '用途：' : '納品先：') + v(o.to)); }
-    if (v(o.qty)) { b.push('注文数：' + v(o.qty)); } if (v(o.stock)) { b.push('在庫数：' + v(o.stock)); }
+    if (v(o.qty)) { b.push('注文数：' + v(o.qty)); } if (v(o.stock)) { b.push('在庫数：' + v(o.stock)); } if (o.got) { b.push('仕入済み：' + o.got); }
     return { h: h.join('、'), a: a.join('、'), b: b.join('、') };
   }
   function ordWhen(o) {
@@ -1137,8 +1137,46 @@
     });
     return best || '9999';
   }
+  // チェックした仕入で足りた要発注は出さない（2026-12-23）。カレンダーの本文は変えず、表示のたびに見くらべる（送り直しても戻らない・チェックを外すとまた出る）
+  //  同じもの＝品目（片方がもう片方を含む・「国産」は無視）・納品日（かっこの中の○日納品）・納品先（○○使用）が全部合う時。数の単位もそろう時だけ
+  function obItem(x) { return norm(x).replace(/^[❓?]+/, '').replace(/^国産/, ''); }
+  function obQty(x) { var m = String(x || '').normalize('NFKC').trim().match(/^約?([\d.]+)\s*(c\/s|kg|p|個|本|枚|ケース|件|袋|箱)/i); return m && +m[1] > 0 ? { n: +m[1], u: m[2].toLowerCase() } : null; }
+  function obDay(x, d) {   // 「1月4日(月)納品」→ 1/4。月がない「30日(月)納品」は、仕入日から見て次に来るその日
+    var m = String(x).match(/^(?:(今日|明日|明後日)|(?:(\d{1,2})月)?(\d{1,2})日(?:\([日月火水木金土]\))?)納品$/); if (!m) { return ''; }
+    var y = m[1] ? toDate(addDays(d, { '今日': 0, '明日': 1, '明後日': 2 }[m[1]])) : null;
+    if (y) { return (y.getMonth() + 1) + '/' + y.getDate(); } if (m[2]) { return +m[2] + '/' + +m[3]; }
+    for (var i = 0; i < 31; i++) { y = toDate(addDays(d, i)); if (y.getDate() === +m[3]) { return (y.getMonth() + 1) + '/' + y.getDate(); } } return '';
+  }
+  function ordBought() {
+    var out = [], days = S.cal.days;
+    Object.keys(days).forEach(function (d) { days[d].forEach(function (x) {
+      if (x.t !== 'buy' || !isDone(checkKey(d, 'buy', x.s))) { return; } var bp = buyParse(x.s); if (!bp) { return; }
+      bp.parts.forEach(function (p) {
+        var m = p.t.match(/^(.*?)[\s　]*(約?[\d.]+\s*(?:c\/s|kg|p|個|本|枚|ケース|件|袋|箱))(?:（[^（）]*）)?$/i), q = m && obQty(m[2]); if (!q) { return; }
+        var ds = p.ex.map(function (e) { return obDay(e, d); }).filter(Boolean), to = p.ex.filter(function (e) { return /使用$/.test(e) && !/^(?:今日|明日|明後日|(?:\d{1,2}月)?\d{1,2}日)/.test(e); }).map(function (e) { return norm(e.replace(/使用$/, '')); });
+        if (ds.length && to.length) { out.push({ it: obItem(m[1]), ds: ds, to: to, n: q.n, u: q.u }); }
+      });
+    }); });
+    return out;
+  }
+  function ordOpen() {
+    var os = S.cal && S.cal.orders || [], bs; if (!os.length) { return os; }
+    try { bs = ordBought(); } catch (e) { return os; } if (!bs.length) { return os; }
+    return os.map(function (o) {
+      var q = obQty(o.hq), st = obQty(o.stock), it = obItem(o.item), dm = String(o.date || '').match(/(\d{1,2})\/(\d{1,2})/), to = norm(o.to), got = 0;
+      if (!q) { q = obQty(o.qty); if (q && st && st.u === q.u && st.n < q.n) { q.n -= st.n; } }   // 要る数＝発注数。なければ 注文数−在庫数（赤い「○不足」と同じ）
+      if (!q || !dm || !to || it.length < 2) { return o; } var day = +dm[1] + '/' + +dm[2];
+      bs.forEach(function (b) {
+        if (b.n <= 0 || b.u !== q.u || b.it.length < 2 || b.ds.indexOf(day) < 0 || b.to.indexOf(to) < 0 || (b.it.indexOf(it) < 0 && it.indexOf(b.it) < 0)) { return; }
+        var u = Math.min(b.n, q.n - got); b.n -= u; got += u;
+      });
+      if (got <= 0) { return o; } var left = Math.round((q.n - got) * 100) / 100; if (left <= 0) { return null; }
+      var y = {}; Object.keys(o).forEach(function (k) { y[k] = o[k]; }); y.rem = 'あと' + left + q.u + '不足'; y.got = Math.round(got * 100) / 100 + q.u; return y;
+    }).filter(Boolean);
+  }
   function ordSort(list) { return list.map(function (o, j) { return { o: o, j: j, k: ordWhen(o) }; }).sort(function (x, y) { return x.k < y.k ? -1 : x.k > y.k ? 1 : x.j - y.j; }).map(function (x) { return x.o; }); }
   function shortage(o) {
+    if (o.rem) { return o.rem; }
     var n = function (s) { var m = String(s || '').match(/^\s*([\d.]+)\s*(.*)$/); return m ? { n: +m[1], u: m[2].trim() } : null; };
     var q = n(o.qty), s = n(o.stock);
     if (q && /^\s*(なし|無し|ゼロ|0)\s*$/.test(String(o.stock || ''))) { return q.n + q.u + '不足'; }
@@ -1472,10 +1510,10 @@
     }).join('');
   }
   function ordersHtml() {
-    var h = '', c = S.cal;
-    if (c.orders.length) {
-      h += '<div class="alert" id="sec-order"><div class="ah">⚠ 要発注（' + c.orders.length + '件）</div>';
-      c.orders.forEach(function (o) {
+    var h = '', c = S.cal, od = ordOpen();
+    if (od.length) {
+      h += '<div class="alert" id="sec-order"><div class="ah">⚠ 要発注（' + od.length + '件）</div>';
+      od.forEach(function (o) {
         var k = 'o|' + o.item + '|' + o.date + '|' + o.to, s = shortage(o);
         h += '<div class="order' + (isDone(k) ? ' done' : '') + '">' + cbHtml(k) + '<div class="tb"><div class="ot"><span>' + esc(o.item) + newPill(o.isNew) + '</span>' +
           (s ? '<span class="short' + (/不足/.test(s) ? '' : ' ok') + '">' + esc(s) + '</span>' : '') + '</div>' +
@@ -1533,7 +1571,7 @@
     h += ktBannerHtml();
     var qs = questions();
     if (qs.length) { h += alertRow('q', 'q1', '❓', '要確認', qs.length, qs[0].s + (qs.length > 1 ? ' ほか' : ''), qs.map(function (q) { return '<div class="dl"><small>' + md(q.date) + '</small><span>' + esc(q.s) + '</span></div>'; }).join('')); }
-    if (c.orders.length) { var o0 = c.orders[0], s0 = shortage(o0); h += alertRow('o', 'o1', '⚠', '要発注', c.orders.length, o0.item + (s0 ? ' ' + s0 : '') + (c.orders.length > 1 ? ' ほか' : ''), c.orders.map(function (o) { var s = shortage(o); return '<div class="dl"><span><b>' + esc(o.item) + '</b>' + (s ? '　<span class="short">' + esc(s) + '</span>' : '') + (function (d) { var x = [d.h, d.a, d.b].filter(Boolean).map(esc).join('<br>'); return x ? '<br><small>' + x + '</small>' : ''; })(ordDet(o)) + '</span></div>'; }).join('')); }
+    var od = ordOpen(); if (od.length) { var o0 = od[0], s0 = shortage(o0); h += alertRow('o', 'o1', '⚠', '要発注', od.length, o0.item + (s0 ? ' ' + s0 : '') + (od.length > 1 ? ' ほか' : ''), od.map(function (o) { var s = shortage(o); return '<div class="dl"><span><b>' + esc(o.item) + '</b>' + (s ? '　<span class="short">' + esc(s) + '</span>' : '') + (function (d) { var x = [d.h, d.a, d.b].filter(Boolean).map(esc).join('<br>'); return x ? '<br><small>' + x + '</small>' : ''; })(ordDet(o)) + '</span></div>'; }).join('')); }
     if (c.unpriced.length) { h += alertRow('u', 'u1', '💴', '単価未登録', c.unpriced.length, c.unpriced[0].item + (c.unpriced.length > 1 ? ' ほか' : ''), c.unpriced.map(function (o) { return '<div class="dl"><span><b>' + esc(o.item) + '</b><br><small>納品 ' + esc(o.date) + '・作業 ' + esc(o.work || '？') + '・' + esc(o.to) + '・注文 ' + esc(o.qty) + '</small></span></div>'; }).join('')); }
     h += kgHtml();
     h += stockHtml();
@@ -1803,14 +1841,14 @@
       // 納品は c/s 単位だけ（p・半端の kg は納品数に入れない）。不足＝注文数−納品数、作る量＝半端を使った時にあと要る量（2026-12-19）
       var sum = kgRecP(rec), kt = kgShip(t);
       var del = kt ? kt.del : 0, ng = del < needAll - 0.001, rest = sum - del, dv = kt && kt.dv, need = del, left = [];
-      kgLeftL(rec.v, need).forEach(function (x) { if (x[2] > 0.001) { left.push([x[1], x[2]]); } });
+      kgLeftL(rec.v, need).forEach(function (x) { if (x[2] > 0.001) { left.push([x[1], x[2], x[0] === 'done' && del > 0.001 && !ms.zero]); } });   // 3つ目＝納品のあとに残った完成数はリパックが要る（2026-12-23・半端は別の行なので付けない）
       var dls = !kt || ms && ms.zero ? '' : kgDelS(kt, '<br>');
       if (dv) { dls += '<br><em>変更した数</em>'; }
       var dbtn = kt && kt.need > 0.001 ? editBtn('data-dv="open" data-d="' + t + '"', '納品数を変更', true) : '';
       // 不足の下の式（あと作る量）。納品数を直した日は、納品できたのに残っている数があるかもしれないので「残り」を出す
       var ngs = dv ? (rest > 0.001 ? '残り ' + kgFromP(rest) : '') : kgFromP(needAll - sum);
       h += kgBx('kgtot', '注文数', kgFromP(needAll), cen2, btn) + kgBx('kgtot', '納品数', kgFromP(del), dls, dbtn) +
-        (nb ? nb : ng ? kgBx('kgng', '不足', kgFromP(needAll - del), ngs) : kgBx('kgok', '残数', kgFromP(Math.max(0, rest)), left.length ? left.map(function (x) { return '<span class="nw">' + esc(x[0]) + ' <b>' + kgFromP(x[1]) + '</b></span>'; }).join('<br>') : 'ちょうど使い切ります')) + '</div>';
+        (nb ? nb : ng ? kgBx('kgng', '不足', kgFromP(needAll - del), ngs) : kgBx('kgok', '残数', kgFromP(Math.max(0, rest)), left.length ? left.map(function (x) { return '<span class="nw">' + esc(x[0]) + ' <b>' + kgFromP(x[1]) + '</b></span>' + (x[2] ? '<span class="nw">（要リパック）</span>' : ''); }).join('<br>') : 'ちょうど使い切ります')) + '</div>';
       if (ms2) {   // 明日（日曜）の注文：今日の納品のあとの残り（今日の製造分を入れたあとは、その数）で足りるか
         var r2 = satNew ? kgRecP(satRec) : Math.max(0, rest), d2 = toP(ms2) - r2;
         h += '<div class="kgsn"><span>明日 ' + esc(md(sun)) + ' の注文 <b>' + kgFromP(toP(ms2)) + '</b></span><span>' + (d2 > 0.001 ? (satNew ? '不足 ' : 'あと ') + '<b class="r">' + kgFromP(d2) + '</b>' : '足ります') + '</span></div>';
@@ -2090,7 +2128,7 @@
       ['注文数', '今日の納品分の注文数です（野田・厚木別）。鉛筆を押すと、店舗直送の数量を入れられます'],
       ['店舗直送', '「注文数」の枠の鉛筆（今日の分）か、赤い帯の「＋ 明日の店舗直送に入れる」で入れます。納品がない火曜日も同じです。直送がある日は、数量を入れる時に直送した分を含めず、出したあとに残っている数だけを入れます'],
       ['納品数', '前の日までの数で納品できる c/s の数です。実際に納品した数が違う時は、鉛筆を押して変更します'],
-      ['残数', '納品のあとに残る数です。今日の数量を保存すると、製造後の数（「製造後（14:57 入力）」と出ます）に変わります。下に、後張り・半端などの内訳が出ます'],
+      ['残数', '納品のあとに残る数です。前日の完成数が残った時は「完成数 1c/s（要リパック）」と出ます。リパックしてください。今日の数量を保存すると、製造後の数（「製造後（14:57 入力）」と出ます）に変わります。下に、後張り・半端などの内訳が出ます'],
       ['不足（赤い枠）', '注文数に足りない時は、残数の代わりに出ます。下の小さい数は、あと作る量です。足りない分は、翌日に店舗直送します。今日の数量を保存すると「残数」に変わります（店舗直送の赤い帯は残ります）'],
       ['明日の注文（土曜日）', '日曜の注文数と、あと要る量が出ます'],
       ['タンブリング', '今日の作業に「タンブリング：3回転」のような文があると、回転数・鶏もも・タレ・水が出ます。数は、編集の中のタンブリングの鉛筆で直します'],
@@ -2588,7 +2626,7 @@
     var qn = norm(q), out = [], c = S.cal;
     if (!qn) { return out; }
     Object.keys(c.days).sort().forEach(function (d) { c.days[d].forEach(function (x) { if (norm(x.s).indexOf(qn) >= 0) { out.push({ kind: 'カレンダー', date: d, line: LABEL[x.t] + '：' + x.s }); } }); });
-    c.orders.concat(c.unpriced).forEach(function (o) { if (norm(o.item + o.to).indexOf(qn) >= 0) { out.push({ kind: 'カレンダー', date: '', when: '要発注', line: o.item + '（納品 ' + o.date + '・' + o.to + '）', sec: 'order' }); } });
+    ordOpen().concat(c.unpriced).forEach(function (o) { if (norm(o.item + o.to).indexOf(qn) >= 0) { out.push({ kind: 'カレンダー', date: '', when: '要発注', line: o.item + '（納品 ' + o.date + '・' + o.to + '）', sec: 'order' }); } });
     c.periods.forEach(function (p) { if (norm(p.when + p.s).indexOf(qn) >= 0) { out.push({ kind: 'カレンダー', date: '', when: p.when, line: p.s, sec: 'plan' }); } });
     c.policies.forEach(function (p) { if (norm(p.s).indexOf(qn) >= 0) { out.push({ kind: '方針', date: '', when: p.date, line: p.s, sec: 'policy' }); } });
     return out;
@@ -2730,7 +2768,7 @@
         sec('👤', '名前・文字の大きさを変える', ul(['右上の「👤 名前」を押す → 名前を選び直す／文字の大きさ「標準・大」'])) +
         sec('📲', 'スマホのホーム画面に置く', ul(['<b>iPhone</b>：Safariで開く → 下の <b>共有ボタン（□に↑）</b> → 「ホーム画面に追加」', '<b>Android</b>：Chromeで開く → 右上の <b>︙</b> → 「ホーム画面に追加」']))) +
       grp('home', '🏠', 'ホーム', '今日の作業・からあげの数量・鶏ももの在庫',
-        sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '今日と明日の作業の <b>納品</b> は、製造タブの「注文数」と同じ注文の数です。注文がない日は「納品なし」と出ます。<b>浜宏・美舟・かれんど</b>は、カレンダーや今日の議事録の「浜宏：品目 数量、○月○日納品分」の行から読みます（注文数にも入ります。納品日が書いていなければ、その日の納品になります）', '<b>アークランドのからあげ</b>（店舗直送も）は、ホームの「からあげの数量」の<b>納品数</b>で、野田・厚木など納品先ごとに出ます（足りない日は不足の数も）', '日付の下の<b>赤い「⚠️ パソコンの自動作業」</b>は、パソコンの作業（注文の送信・エクセル記入・MESCAの読み込みなど）が止まっている時に出ます。パソコンの電源とネットを確かめてください。注文管理のエクセルに今日のアークランドの唐揚げが無い時もここに出ます（納品がない火曜日は出ません）', '火曜日でも<b>店舗直送</b>を入れた日は、「からあげの数量」の納品数と今日の作業の納品に、店ごとの数が出ます。数量を入れる時は、直送した分は<b>含めず</b>、残っている数だけを入れてください', '電波が悪くてチェックが送れなかった時は「<b>未送信</b>」と出ます。そのままで大丈夫です（つながったら自動で送ります）', '一番下の「<b>🕘 変更の履歴</b>」で、からあげの数量・タンブリング・納品数・在庫の動き（解凍の数など）を、誰がいつ何から何へ変えたか見られます（最近30日）', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<b>明日の作業</b>には、天柳事業所管理の「📋 予定」タブで明日が納品日の注文も「納品」として出ます（<span class="ordp">📋 予定</span> の印。天柳事業所は個口数の件数。カレンダーに同じ納品先の納品がある時は出しません）', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）', '画面は20秒ごとに自動で最新になります。すぐ最新にしたいときは、<b>一番上で下に引っぱって離す</b>（ホーム画面に置いたアプリでも使えます）'])) +
+        sec('🏠', 'ホームの見方', ul(['一番上の <b>要確認・要発注・単価未登録</b> は押すと中身が開きます', '<b>要発注</b>は、仕入日に今日の作業の<b>仕入</b>をチェックすると消えます。品目・納品日・納品先が同じで、数が足りている時だけです。足りない時は「あと○不足」と出ます。チェックを外すと、また出ます', '今日と明日の作業の <b>納品</b> は、製造タブの「注文数」と同じ注文の数です。注文がない日は「納品なし」と出ます。<b>浜宏・美舟・かれんど</b>は、カレンダーや今日の議事録の「浜宏：品目 数量、○月○日納品分」の行から読みます（注文数にも入ります。納品日が書いていなければ、その日の納品になります）', '<b>アークランドのからあげ</b>（店舗直送も）は、ホームの「からあげの数量」の<b>納品数</b>で、野田・厚木など納品先ごとに出ます（足りない日は不足の数も）', '日付の下の<b>赤い「⚠️ パソコンの自動作業」</b>は、パソコンの作業（注文の送信・エクセル記入・MESCAの読み込みなど）が止まっている時に出ます。パソコンの電源とネットを確かめてください。ほかに、次の時も出ます（納品がない火曜日は出ません）。<b>①</b> 朝5時を過ぎても、MESCAの今日の自動更新ができていない　<b>②</b> エクセル「2025年 NYK注文管理」の注文シートに、今日のアークランドの唐揚げが入っていない　<b>③</b> 注文シートの野田・厚木の数が、「からあげの数量」の納品数とちがう。エクセルを直して保存すると、20分ほどで消えます', '火曜日でも<b>店舗直送</b>を入れた日は、「からあげの数量」の納品数と今日の作業の納品に、店ごとの数が出ます。数量を入れる時は、直送した分は<b>含めず</b>、残っている数だけを入れてください', '電波が悪くてチェックが送れなかった時は「<b>未送信</b>」と出ます。そのままで大丈夫です（つながったら自動で送ります）', '一番下の「<b>🕘 変更の履歴</b>」で、からあげの数量・タンブリング・納品数・在庫の動き（解凍の数など）を、誰がいつ何から何へ変えたか見られます（最近30日）', '<b>昨日の作業 未完了</b>・<b>天柳事業所 目方未入力</b> などの赤い帯は、残っている作業のお知らせです（終わると消えます）', '<b>昨日の残り</b>：前の日にチェックが付かなかった作業・納品・仕入（黄色い点線の枠）', '<b>今日の作業</b>：終わったら□を押してチェック。円グラフで進み具合がわかります', '<b>明日の作業</b>・<b>先の予定</b>（日付を押すとカレンダーへ）・<b>今後の予定</b>・<b>方針の変更</b>', '<b>明日の作業</b>には、天柳事業所管理の「📋 予定」タブで明日が納品日の注文も「納品」として出ます（<span class="ordp">📋 予定</span> の印。天柳事業所は個口数の件数。カレンダーに同じ納品先の納品がある時は出しません）', '<span class="new">新規</span> は前回のミーティングで新しく入ったもの（次のミーティングで消えます）', '画面は20秒ごとに自動で最新になります。すぐ最新にしたいときは、<b>一番上で下に引っぱって離す</b>（ホーム画面に置いたアプリでも使えます）'])) +
         sec('✅', '今日の作業のチェックの付け方', ul(['<b>作業が終わったら、その都度チェックを付けてください。</b>誰が何を終えたか、残りは何かが全員に分かります', '□を押すと ✓ が付き、<b>「✓ 関 13:52」</b> のように名前と時刻が全員に見えます', 'もう一度押すと外れます。ほかの人が付けたものを外すときは確認が出ます', '議事録のToDoとカレンダーの作業は同じものなので、どちらで付けても両方に付きます', '天柳事業所の作業は、集計で「全て完了」してエクセルに入ると自動でチェックが付きます（全て完了した人の名前）', '鶏もも解凍記録と「解凍：鶏もも…」の作業は、記録の「入力完了」を押すと自動でチェックが付きます（それまでは□を押しても付きません）', '18時を過ぎてチェックが残っていると、ホームの一番上に赤いお知らせが出ます']), { man: ['ck'] }) +
         sec('🍗', 'からあげの数量を入れる', ul(['今日の作業に「タンブリング：4回転」があると、完成数の上に<b>回転ごとの鶏もも</b>の欄が出ます（はじめはどの回転も180kg）。上に<b>昨日の解凍</b>を品目ごとに「鶏もも53/58 180kg、15c/s」の形で出します（1c/s＝12kg）。回転数や、少ない回転の数を直す時は、編集の中の「タンブリング」の ' + EDIT_MK + ' か、過去データの日付の行 →「<b>タンブリング</b>」から書き換えます（直近1週間）。タレ・水は自動で出ます（1回転＝鶏もも180kg・タレ12kg・水6kg）。「回転ごと ﹀」を押すと回転ごとの数が開きます。' + EDIT_MK + ' を押した時だけ書き換えられ、「保存」で一緒に保存されます。書き換えた数は歩留まりの計算にも使います', 'ホームの「鶏ももの在庫」の上にあります。右上の ' + EDIT_MK + ' を押した時だけ入力できます。入れている間は、その数で次の日に納品するとどうなるか（注文数・納品数・不足）が下に出ます', '完成数・箱詰め未完・後張り・明後日分を入れて「保存」。全員の画面に出ます（「やめる」で元のまま）', '明後日分の下の「<b>半端</b>」には、1p（4kg）に満たない分を<b>kg</b>で入れます（例：1.2kg。4kg以上は1pとして入れる）。<b>必須</b>です（はじめは空白。半端がないときは0）。残数・製造数の計算にも入ります', '後張りの下の「<b>天柳事業所</b>」には、天柳事業所のからあげ（唐揚げ下味付）の注文数（kg）が自動で入ります。納品日の前日に作るので、翌日に納品がある日はその納品分、土曜日は月曜納品分です（日曜日は入りません）。違うときは編集で直せます（残数の計算には入りません）', '完成数を保存すると、その日の今日の作業の「タンブリング」に自動でチェックが付きます', '前日製造分がまだ入っていないときは、オレンジの帯と「＋ 前日分を入力」が出ます（入れ忘れた前日分を入れるとき）', '残数＝前日製造分−納品数。納品は 完成数→箱詰め未完→後張り→明後日分 の順に引きます（1c/s＝3p）。数は「注文数」「納品数」と、「残数」（足りる時）か「不足」（足りない時・赤）の3つの枠で出ます。注文数・納品数は野田・厚木別、残数は完成数・後張り・半端などの内訳も出ます', '<b>今日の数量を保存すると</b>、3つ目の枠はすぐに「<b>残数</b>」（製造後の数）に変わります。「不足」だった日も同じです', '納品は c/s 単位なので、納品数は c/s の分だけです（p と半端の kg は入れません）。足りない日は、厚木の数を減らした数で出します。不足の下の小さい数は、半端も使った時にあと要る量です（1c/s＝3p＝12kg）', '<b>足りない日は赤い帯</b>で「不足の○c/sは、明日に店舗直送」と出ます。下の「＋ 明日の店舗直送に入れる」から、そのまま明日の直送に入れられます', '<b>土曜日</b>の枠は今日の分だけです。日曜の分は、枠の下に「明日の注文」と、あと要る量を1行で出します', '注文数は、MESCAの受注日が今日の合計です。受注日が今日でないときは赤で「今日ではありません」と出ます', '「完成数」を押すと、曜日ごとの完成数の表が出ます']), { man: ['kg'] }) +
         sec('🍗', 'からあげの数量を直す（今日の分・過去の日）', ul(['今日の分：右上の ' + EDIT_MK + ' で直して保存', '過去の日：「からあげの数量」の枠を押して「過去データ」を開き、編集したい日の行を押す → 「<b>製造した数量</b>」を選ぶ（直せるのは直近1週間）', '記録のない日も同じ手順で入れられます（入れ忘れた日もここから）', '上の欄がオレンジの「○/○の分」に変わるので、数を直して「○/○の分として保存」']), { man: ['kged'] }) +
@@ -3696,7 +3734,7 @@
       var ty = S.tyState; if (ty && !ty.done) { g.ord.push(['🏢', '天柳事業所 ' + (ty.state === 'fail' ? 'エクセル未入力' : '目方未入力'), 'ord']); }
       if (S.data && S.data.dates && S.data.dates.length && store.get('nykMinSeen') !== minStamp()) { g.info.push(['📝', '新しい議事録があります', 'min']); }
       var qs = questions(); if (qs.length) { g.info.push(['❓', '要確認 ' + qs.length + '件', 'cal']); }
-      if (c.orders && c.orders.length) { g.info.push(['⚠', '要発注 ' + c.orders.length + '件', 'cal']); }
+      var odn = c.orders ? ordOpen().length : 0; if (odn) { g.info.push(['⚠', '要発注 ' + odn + '件', 'cal']); }
     } catch (e) {}
     return g;
   }
@@ -3993,6 +4031,9 @@
     { id: 'tmy-1216', tab: 'home', d: '2026-12-16', t: '🔄 タンブリングは全部180kg・昨日の解凍を品目ごとに', s: 'タンブリングの回転ごとの鶏ももは、はじめはどの回転も180kgです（少ない回転は✎編集で書き換え）。カット済の欄はなくし、上に昨日の解凍を「鶏もも53/58 180kg、15c/s」の形で品目ごとに出します' },
     { id: 'kgpe-1219', tab: 'home', d: '2026-12-19', t: '📈 過去データは、日付の行を押して編集', s: '編集したい日の行を押すと、「製造した数量」「タンブリング」「納品数」から選んで直せます（直近1週間）', man: 'kged' },
     { id: 'tmed-1219', tab: 'home', d: '2026-12-19', t: '🔄 タンブリングの回転数と数量を編集できます', s: '回転数は「−」「＋」で、回転ごとの鶏もも（kg）は数字を書き換えて直します。過去の日は過去データの日付の行から、今日の分は編集の中の鉛筆から開きます', man: 'kged' },
+    { id: 'repack-1223', tab: 'home', d: '2026-12-23', t: '📦 残った完成数に「要リパック」と出ます', s: 'からあげの数量の残数で、前日の完成数が納品のあとに残った時に「完成数 1c/s（要リパック）」と出ます' },
+    { id: 'ordbuy-1223', tab: 'home', d: '2026-12-23', t: '✅ 仕入をチェックすると要発注から消えます', s: '今日の作業の仕入にチェックすると、品目・納品日・納品先が同じ要発注が消えます。数が足りない時は「あと○不足」と出て残ります。チェックを外すと、また出ます' },
+    { id: 'pcxl-1223', tab: 'home', d: '2026-12-23', t: '⚠️ からあげの入れ忘れ・数のちがいを赤く出します', s: 'ホームの「パソコンの自動作業」に、①MESCAの自動更新ができなかった時 ②エクセルの注文シートに今日のからあげが入っていない時 ③注文シートの野田・厚木の数が納品数とちがう時に出ます（火曜日は出ません）' },
     { id: 'kgnow-1222', tab: 'home', d: '2026-12-22', t: '🍗 今日の数量を保存すると「残数」がすぐ変わります', s: '完成数などを保存すると、からあげの数量の3つ目の枠が、製造後の残数に変わります（「不足」だった日も同じ）。ほかの人が直した数や日付が変わった時に、前の数のまま残ることがあったのも直しました', man: 'kg' },
     { id: 'kdhow-1222', tab: 'home', d: '2026-12-22', t: '🚚 店舗直送の入れ方が新しくなりました', s: '「注文数」の枠の鉛筆か、赤い帯の「＋ 明日の店舗直送に入れる」から入れます（火曜日も同じ）。直送がある日のからあげの数量は、直送した分を含めず、出したあとに残っている数だけを入れてください', man: 'kd' },
     { id: 'tuedir-1222', tab: 'home', d: '2026-12-22', t: '🚚 火曜日の店舗直送も納品数に出ます', s: '納品がない火曜日でも、店舗直送を入れた日は「からあげの数量」の納品数と、今日の作業の納品に店ごとの数が出ます。' },
@@ -4265,6 +4306,18 @@
   // ---- パソコンの自動作業が止まっている時の赤い知らせ（MESCA検索結果の上・2026-12-21） ----
   //  パソコンの作業は、うまくいくと15分に1回サーバーに知らせる（pc-beat.js）。最後に成功してから1時間たつと赤く出す
   var PC_JOBS = [['ord', '注文・天柳事業所の送信'], ['xl', '天柳事業所のエクセル記入'], ['ordx', '注文管理のエクセルの読み込み']];
+  // エクセル「2025年 NYK注文管理」の注文シートに入っている、今日のアークランドの唐揚げ（センターごとの c/s）を、アプリの納品数（野田・厚木）とくらべる（2026-12-23）
+  //  返り値：{ none:[[センター, 納品数]…]（入っていない）, diff:[[センター, エクセル, 納品数]…]（数がちがう） }
+  function pcKgXl(kt, l) {
+    var out = { none: [], diff: [] }, cs = function (q) { var m = String(q || '').match(/([\d.]+)c\/s/), g = String(q || '').match(/([\d.]+)kg/); return m ? +m[1] : g ? +g[1] / (KG_PER * KG_PKG) : 0; };
+    kgDelC(kt).forEach(function (c) {
+      if (/^直送/.test(c[0])) { return; }
+      var n = 0, hit = false; l.forEach(function (o) { if (/アークランド/.test(o.en) && String(o.en).indexOf(c[0]) >= 0) { (o.its || []).forEach(function (z) { if (/唐揚|からあげ|から揚/.test(z.it)) { hit = true; n += cs(z.q); } }); } });
+      n = Math.round(n * 100) / 100;
+      if (!hit) { if (+c[1] > 0) { out.none.push([c[0], +c[1]]); } } else if (Math.abs(n - +c[1]) > 0.01) { out.diff.push([c[0], n, +c[1]]); }
+    });
+    return out;
+  }
   function pcIssues() {
     var b = S.data && S.data.pcbeat || {}, out = [], now = Date.now(), t = today(), hr = new Date().getHours();
     var ts = function (v) { return v ? Date.parse(String(v).replace(' ', 'T') + ':00+09:00') : 0; }, mt = function (v) { var m = String(v || '').match(/^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/); return m ? +m[1] + '/' + +m[2] + ' ' + m[3] : ''; };
@@ -4273,11 +4326,16 @@
       out.push([j[1], (x.ok ? '最後にうまくいったのは ' + mt(x.ok) : 'まだうまくいっていません') + (x.e && x.e > (x.ok || '') && x.m ? '（' + x.m + '）' : '') + '。パソコンの電源とネットを確かめてください']);
     });
     var ms = S.data && S.data.mesca;
-    if (ms && hr >= 6 && toDate(t).getDay() !== 2 && !ms[t]) { out.push(['MESCAの読み込み', '今日（' + md(t) + '）の注文がまだ読み込まれていません（毎朝4:20）']); }
+    // MESCAの自動更新は毎朝4:20（火曜は休み）。5時を過ぎても今日の分が無い・今日の更新でない時に出す（日曜の分は土曜にも届くので、届いた日も見る）
+    if (ms && hr >= 5 && toDate(t).getDay() !== 2 && (!ms[t] || !kgSameDay(ms[t].t, t))) {
+      out.push(['MESCAの自動更新ができていません', '今日（' + md(t) + '）の' + (ms[t] ? '更新がありません。今の注文数は ' + mdT(ms[t].t) + ' に読み込んだ数です' : '注文が読み込まれていません') + '（毎朝4:20）。パソコンの電源とネットを確かめて、MESCAを開き直してください']);
+    }
     try {
       var kt = kgShipRow(t), r = ordShipOf(t);
-      if (kt && toDate(t).getDay() !== 2 && (kt.b.centers || []).some(function (c) { return +c[1] > 0; }) && r.st === '' && !r.l.some(function (o) { return KG_SHIP_EN.test(o.en) && (o.its || []).some(function (z) { return /唐揚|からあげ|から揚/.test(z.it); }); })) {
-        out.push(['注文管理のエクセル', '今日（' + md(t) + '）のアークランドの唐揚げが入っていません（MESCAの注文はあります）']);
+      if (kt && toDate(t).getDay() !== 2 && r.st === '') {
+        var xl = pcKgXl(kt, r.l), nt = kt.av == null && !kt.dv ? '。前の日の製造数がまだなので、注文数とくらべています' : '';
+        if (xl.none.length) { out.push(['注文シートにからあげが未入力', '今日（' + md(t) + '）納品の ' + xl.none.map(function (c) { return c[0] + ' ' + c[1] + 'c/s'; }).join('・') + ' が、エクセル「2025年 NYK注文管理」の注文シートに入っていません' + nt]); }
+        if (xl.diff.length) { out.push(['注文シートのからあげの数がちがいます', '今日（' + md(t) + '）納品の ' + xl.diff.map(function (c) { return c[0] + '：エクセル ' + c[1] + 'c/s／納品数 ' + c[2] + 'c/s'; }).join('、') + nt]); }
       }
     } catch (e) {}
     return out;
