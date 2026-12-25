@@ -267,8 +267,8 @@
   .kgbx .dl span { display: inline-block; white-space: nowrap; margin-right: 8px; }
   .kgbx .dl b { font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; font-size: 13px; }
   .kgbx .dl small { font-size: 10px; }
-  .kgtot { background: #eaf2fb; color: #1f4f86; flex: 0 0 40%; }
-  .kgok { background: #eaf2fb; color: #1f4f86; flex: 1; }   /* 残数は注文数・納品数と同じ青（2026-12-16） */
+  .kgtot { background: #eaf2fb; color: #111; flex: 0 0 40%; }
+  .kgok { background: #eaf2fb; color: #111; flex: 1; }   /* 残数は注文数・納品数と同じ青（2026-12-16）。ボードの青は #eaf2fb・文字は黒（2026-12-25） */
   .kgng { background: #fdecea; color: #a12b1f; flex: 1; }
   .kgnone { background: var(--soft); color: var(--faint); flex: 1; }
   /* 今日の納品数と残数の枠は同じ横幅（スマホ・タブレット・パソコンではみ出さない：数字が長い時は文字を少し小さく） */
@@ -389,7 +389,7 @@
   .khd b.sun { color: var(--red); } .khd b.sat { color: var(--blue); }
   .khd .tg { font-size: 10px; background: var(--accent); color: #fff; border-radius: 4px; padding: 0 4px; }
   .khd .w { margin-left: auto; font-size: 11px; color: var(--faint); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .khn { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; background: #eaf2fb; color: #1f4f86; border-radius: 7px; padding: 2px 8px; font-size: 11px; font-weight: 800; }
+  .khn { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; background: #eaf2fb; color: #111; border-radius: 7px; padding: 2px 8px; font-size: 11px; font-weight: 800; }
   .khn b { font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; font-size: 15px; }
   .khn b small { font-size: 10px; font-family: "Zen Kaku Gothic New", sans-serif; margin: 0 1px; }
   .khn .s { margin-left: auto; color: var(--faint); font-weight: 700; white-space: nowrap; }
@@ -441,11 +441,11 @@
   .kgrest button { margin-top: 4px; font: inherit; font-size: 12px; font-weight: 900; border: 1px solid #d9b46a; background: #fff; color: #6b4a12; border-radius: 7px; padding: 3px 10px; margin-right: 6px; }
   /* からあげ数量の整理（2026-12-19）：3つの枠・翌日直送の帯・過去1週間の表 */
   .kgtop.k3 { display: grid; grid-template-columns: 1fr 1fr 1.12fr; }
-  .kgtop.k3 .kgbx { padding: 6px 8px; } .kgtop.k3 .kgbx .s { line-height: 1.4; color: inherit; opacity: .85; } .kgtop.k3 .kgbx .s small { font-size: 9px; } .kgtop.k3 .kgbx .n { font-size: clamp(18px, 5.8vw, 24px); white-space: normal; overflow: visible; } .kgtop.k3 .kgbx .n.sm { font-size: 14.5px; line-height: 1.9; white-space: nowrap; letter-spacing: -.4px; } .kgtop.k3 .kgbx .n.sm small { font-size: 9.5px; margin: 0; }
+  .kgtop.k3 .kgbx { padding: 6px 8px; } .kgtop.k3 .kgbx .s { line-height: 1.4; color: inherit; } .kgtop.k3 .kgbx .s small { font-size: 9px; } .kgtop.k3 .kgbx .n { font-size: clamp(18px, 5.8vw, 24px); white-space: normal; overflow: visible; } .kgtop.k3 .kgbx .n.sm { font-size: 14.5px; line-height: 1.9; white-space: nowrap; letter-spacing: -.4px; } .kgtop.k3 .kgbx .n.sm small { font-size: 9.5px; margin: 0; }
   /* 下半分：左＝タンブリング、右＝数量。一番下に入力のボタン（2026-12-25） */
   .kg2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; margin-top: 4px; }
-  .kgp { border-radius: 9px; overflow: hidden; background: #eaf2fb; color: #1f4f86; padding-bottom: 2px; }   /* 注文数・納品数・残数の枠と同じ色 */
-  .kgph, .kgph span { color: #1f4f86; font-weight: 900; } .kgtop .kgbx .l, .kgtop .kgbx .l span { font-weight: 900; font-size: 13px; } .kgtop .kgbx .l, .kgph > span { -webkit-text-stroke: .4px currentColor; }
+  .kgp { border-radius: 9px; overflow: hidden; background: #eaf2fb; color: #111; padding-bottom: 2px; }   /* 注文数・納品数・残数の枠と同じ色 */
+  .kgph, .kgph span { color: #111; font-weight: 900; } .kgtop .kgbx .l, .kgtop .kgbx .l span { font-weight: 900; font-size: 13px; } .kgtop .kgbx .l, .kgph > span { -webkit-text-stroke: .4px currentColor; }
   /* 3つの枠の数は同じ大きさ：残数・不足が小さい字の日は、注文数・納品数もそろえる（2026-12-25） */
   .kgtop.k3:has(.n.sm) .kgbx .n { font-size: 14.5px; line-height: 1.9; white-space: nowrap; letter-spacing: -.4px; } .kgtop.k3:has(.n.sm) .kgbx .n small { font-size: 9.5px; margin: 0; }
   .kgph { font-size: 13px; font-weight: 900; line-height: 26px; padding: 0 8px; white-space: nowrap; display: flex; justify-content: space-between; gap: 4px; } .kgph small { font-size: 11px; font-weight: 700; opacity: .85; }
@@ -457,9 +457,9 @@
   /* 題名：紺の帯・右のボタンは透明（2026-12-25） */
   .khs { --kgpt: 10px; --kgpx: 12px; } .khs > .sh.khh { gap: 0; } #kg, .khs { overflow: hidden; } #kg > .kgh, .khs > .sh.khh { background: var(--navy); color: #fff; margin: calc(-1 * var(--kgpt, 8px)) calc(-1 * var(--kgpx, 10px)) 9px; padding: 0 10px; min-height: 44px; flex-wrap: nowrap; }
   #kg > .kgh b, .khs > .sh.khh b { font-size: 15px; font-weight: 800; line-height: 20px; } .kgtt .kgog { width: 28px; height: 28px; flex: none; } #kg > .kgh .kgog, .khs > .sh.khh .kgog { width: 19px; height: 19px; flex: none; margin-right: 7px; }
-  #kg > .kgh .kgtb { height: 20px; line-height: 18px; position: relative; } #kg > .kgh .kgtb::after { content: ""; position: absolute; inset: -9px -3px; }   /* 見た目は小さく、押せる広さは残す */
-  #kg > .kgh .khhb, .khs > .sh.khh .khhb { width: 20px; height: 20px; display: grid; place-items: center; } #kg > .kgh .khhb svg, .khs > .sh.khh .khhb svg { width: 21px; height: 21px; margin: -2px; }
-  #kg > .kgh .kgtb, #kg > .kgh .khhb, .khs > .sh.khh .khhb { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 1px rgba(255,255,255,.35); } #kg > .kgh .kgtb { margin-left: auto; } #kg > .kgh .khhb { margin-left: 0; }
+  #kg > .kgh .kgtb { height: 30px; line-height: 28px; padding: 0 10px; font-size: 15px; position: relative; } #kg > .kgh .kgtb::after { content: ""; position: absolute; inset: -7px -4px; }   /* 文字は題名と同じ15px・枠は30px（2026-12-25） */
+  #kg > .kgh .khhb, .khs > .sh.khh .khhb { width: 30px; height: 30px; display: grid; place-items: center; } #kg > .kgh .khhb svg, .khs > .sh.khh .khhb svg { width: 34px; height: 34px; margin: -3px; } #kg > .kgh .khhb .qm, .khs > .sh.khh .khhb .qm { transform: none; } #kg > .kgh .khhb svg *, .khs > .sh.khh .khhb svg * { stroke-width: 1.35; }
+  #kg > .kgh .kgtb, #kg > .kgh .khhb, .khs > .sh.khh .khhb { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 1px rgba(255,255,255,.35); } #kg > .kgh .kgtb { margin-left: auto; } #kg > .kgh .khhb { margin-left: 2px; }
   /* ボードの編集ボタン：下のタブと同じ透明の作り・線はボードの青（2026-12-25） */
   #kg .edb.sm { color: #1f4f86; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 2px 6px rgba(20,35,50,.20), inset 0 1px 1px rgba(255,255,255,.9), inset 0 -1px 1px rgba(255,255,255,.35); }
   .kgf2 + .kgin { margin-top: 8px; }
@@ -474,7 +474,7 @@
   .kgf .kghd { font-size: 14px; font-weight: 900; color: #fff; background: var(--navy); border-radius: 8px; padding: 3px 10px; margin: 12px 0 8px; } .kgf .kgtn { margin-bottom: 0; } .kgf .kdr { margin-bottom: 6px; } .kgf .dvn { font-size: 14px; min-width: 0; white-space: nowrap; } .kgf .dvn small { display: block; margin: 0; font-size: 11px; line-height: 1.2; }
   .kgf .kdr input.p { width: 46px; } .kgf .kdr input.g { width: 84px; } .kgf .kdr input.req { border-color: #d9534f; background: #fff5f5; } .kgf .kdr input.req::placeholder { color: #d9534f; font-size: 13px; } .kgf .kdr .u { flex: none; } .kgf .tmq { margin-top: 0; }
   .kgst { font-size: 12px; font-weight: 900; color: var(--faint); margin: 8px 0 3px; } .kgh + .kgst { margin-top: 2px; }
-  .kgsn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 7px; padding: 7px 10px; border-radius: 8px; background: #eaf2fb; font-size: 12px; font-weight: 800; color: #1f4f86; } .kgsn b { font-size: 14px; } .kgsn b.r { color: var(--red); }
+  .kgsn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 7px; padding: 7px 10px; border-radius: 8px; background: #eaf2fb; font-size: 12px; font-weight: 800; color: #111; } .kgsn b { font-size: 14px; } .kgsn b.r { color: var(--red); }
   .kgbx .s .nw { white-space: nowrap; }
   .kdw .tml { max-height: 44vh; overflow-y: auto; } .tmq { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; padding: 8px 10px; border-radius: 10px; background: #f4f8fe; font-size: 14px; font-weight: 800; } .tmq span { flex: 1; min-width: 0; } .tmq span small { display: block; font-size: 11px; font-weight: 700; color: var(--faint); white-space: nowrap; } .tmq button { width: 42px; height: 42px; border: 1.5px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font-size: 22px; font-weight: 800; line-height: 1; cursor: pointer; } .tmq button:disabled { opacity: .3; } .tmq b { min-width: 58px; text-align: center; font-size: 22px; font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; } .tmq b small { font-size: 12px; }
   .tml .kdr { margin-bottom: 6px; } .tml .dvn { font-size: 14px; } .tmb .tme { border: 0; background: none; padding: 0; }
@@ -484,7 +484,7 @@
   .kgpn { font-size: 12px; font-weight: 700; color: var(--faint); background: var(--soft); border-radius: 8px; padding: 6px 9px; margin-top: 8px; }
   .khw { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; margin-top: 6px; container-type: inline-size; border-radius: 8px; border: 1px solid #d5dde5; }
   .kht { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; text-align: right; }
-  .kht th { background: #eaf2fb; color: #1f4f86; border-bottom: 1px solid #cfe0f2; font-size: 10.5px; font-size: min(11px, 3.15cqw); font-weight: 800; padding: 7px 4px; text-align: right; white-space: nowrap; box-sizing: border-box; min-width: 82px; }
+  .kht th { background: #eaf2fb; color: #111; border-bottom: 1px solid #cfe0f2; font-size: 10.5px; font-size: min(11px, 3.15cqw); font-weight: 800; padding: 7px 4px; text-align: right; white-space: nowrap; box-sizing: border-box; min-width: 82px; }
   .kht th:nth-child(1) { min-width: 58px; min-width: min(16.6cqw, 92px); text-align: left; } .kht th:nth-child(n+2):nth-child(-n+3) { min-width: 41px; min-width: min(12.2cqw, 92px); } .kht th:nth-child(4) { min-width: 48px; min-width: min(14.8cqw, 92px); } .kht th:nth-child(5) { min-width: 98px; min-width: min(29cqw, 140px); } .kht th:nth-child(6) { min-width: 48px; min-width: min(14cqw, 92px); }
   .kht .r > td { box-sizing: border-box; background: #fff; border-bottom: 1px solid #e3e8ed; height: 60px; padding: 0 4px 24px; position: relative; vertical-align: middle; font-size: 15px; font-size: min(15.5px, 4.5cqw); font-weight: 800; font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; line-height: 1.15; white-space: nowrap; cursor: pointer; }
   .kht .r:last-child > td { border-bottom: 0; } .kht .r > td.m { font-size: 14px; } .kht.l3 .r > td { height: 71px; padding-bottom: 35px; } .kht .r > td.y { font-size: 12px; font-size: min(13px, 3.65cqw); letter-spacing: -.3px; padding-left: 0; } .kht .r > td.p { font-size: 12px; font-size: min(13px, 3.65cqw); letter-spacing: -.5px; padding-left: 0; } .kht .r > td.p small { font-size: 8px; font-size: min(8.5px, 2.4cqw); margin: 0; letter-spacing: 0; } .kht .r > td small { font-size: 9.5px; font-weight: 700; font-family: "Zen Kaku Gothic New", sans-serif; margin: 0 1px; }
@@ -502,9 +502,11 @@
   .shic { width: 21px; height: 21px; margin-right: 6px; vertical-align: -5px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .khs .sh .khhb { margin: 0 0 0 auto; flex: none; border: 0; border-radius: 7px; width: 26px; height: 26px; padding: 0; background: var(--navy); cursor: pointer; position: relative; } .khhb::after { content: ""; position: absolute; inset: -9px; }
   .khhb svg { display: block; }
-  .khm { text-align: center; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--faint); } .khm button { width: 100%; margin: 0; font: inherit; font-size: 13px; font-weight: 800; color: #1f4f86; background: #eaf2fb; border: 1px solid #c9dbf2; border-radius: 9px; padding: 10px; cursor: pointer; } .khm button[disabled] { opacity: .6; } .khm svg { vertical-align: -4px; margin-right: 6px; }
+  .khm { text-align: center; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--faint); } .khm button { width: 100%; margin: 0; font: inherit; font-size: 13px; font-weight: 800; color: #111; background: #eaf2fb; border: 1px solid #c9dbf2; border-radius: 9px; padding: 10px; cursor: pointer; } .khm button[disabled] { opacity: .6; } .khm svg { vertical-align: -4px; margin-right: 6px; }
   .khhl { margin: 0; max-height: 72vh; overflow-y: auto; } .khhl dt { font-size: 13px; font-weight: 900; color: #1f4f86; } .khhl dd { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; line-height: 1.45; }
   .khc { font-size: 11px; font-weight: 700; color: var(--faint); margin: 6px 2px 0; } .khdt { margin-top: 8px; border: 1px solid #d5dde5; border-radius: 10px; padding: 8px 10px; } .khf { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--faint); } .khf b { font-size: 14px; color: var(--text); }
+  /* 使い方の画面：題名は紺＋絵、小タイトルはボードの水色の帯に黒の太字（2026-12-25） */
+  .khpw { padding-bottom: 0; } .khpw > .kgtt { margin-bottom: 0; } .khpw > .kgtt .kgog { width: 22px; height: 22px; } .khpw .khhl { margin: 0 -14px; padding: 12px 14px 6px; } .khpw .khhl dt { background: #eaf2fb; border-radius: 7px; padding: 5px 9px; line-height: 1.4; color: #111; -webkit-text-stroke: .4px currentColor; } .khpw .khhl dd { margin: 5px 0 12px; padding: 0 9px; line-height: 1.55; }
   .kgpvt { font-size: 13px; font-weight: 900; color: #8a4b0f; margin: 0 0 4px; }
   .kgband { display: flex; align-items: center; gap: 6px; background: #fff3e3; border: 1px solid #f0c48f; color: #8a4b0f; border-radius: 9px; padding: 5px 6px 5px 8px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
   .kgband span { min-width: 0; }
@@ -2356,7 +2358,7 @@
   }
   // からあげ数量の「？」（2026-12-19）
   function kgHelp() {
-    kgHelpBox('<b>からあげ数量の使い方</b>', [['数量を入れる', '一番下の「今日の数量を入力する」を押します。タンブリングの回転数（今日の作業の数が入っています）と回転ごとの鶏もも、完成〜半端を入れて「完了」を押します。入れるのは「その日に製造した数＋今の残数」です。半端（kg）は必ず入れます（なければ0）'],
+    kgHelpBox(KG_ORG + '<b>からあげ数量の使い方</b>', [['数量を入れる', '一番下の「今日の数量を入力する」を押します。タンブリングの回転数（今日の作業の数が入っています）と回転ごとの鶏もも、完成〜半端を入れて「完了」を押します。入れるのは「その日に製造した数＋今の残数」です。半端（kg）は必ず入れます（なければ0）'],
       ['保存と完了', '「保存」は作業の途中の記録です。残数の計算とタンブリングのチェックには入らず、今日の作業とボードに「○○さんが入力中」と出ます。「入力の続きをする」から、ほかの人も続きを入れられます。全部終わったら「完了」を押します'],
       ['別々に直す', '「タンブリング」「数量」の右の編集ボタンで、それぞれだけを直せます。どちらも今日の分が開きます（「数量」は、今日の分がまだなら空欄から）。昨日や過去の日は、過去データから直します。下に、入力した日時と名前が出ます'],
       ['残数を入れる', '数量を入れる画面の中のボタンです。今の残数が欄に入ります。製造しなかった日は、そのまま「完了」を押します（全部0で完了した日も、残数は翌日の納品分として計算します）'],
@@ -2373,7 +2375,7 @@
       ['過去データ', 'からあげ数量の枠（ボタン以外の所）を押すと開きます。もう一度押すと閉じます']]);
   }
   function kgHelpBox(ttl, li) {
-    $('layer').innerHTML = '<div class="mask" data-kgmask="1"><div class="kgtw"><div class="kgtt">' + ttl + '<button type="button" class="x" data-dlg="0" aria-label="閉じる">✕</button></div><dl class="khhl">' +
+    $('layer').innerHTML = '<div class="mask" data-kgmask="1"><div class="kgtw kgwin khpw"><div class="kgtt">' + ttl + '<button type="button" class="x" data-dlg="0" aria-label="閉じる">✕</button></div><dl class="khhl">' +
       li.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></div></div>';
   }
   // 過去データの日付の行を押した時：何を直すかを選ぶ画面
