@@ -69,7 +69,7 @@
   .pgic { position: relative; flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: #fff; border-radius: 50%; }
   #gearb { width: auto; min-width: 40px; max-width: 120px; gap: 4px; padding: 0 10px 0 7px; border-radius: 20px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); height: 36px; margin-left: 4px; }
   .gnm { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gnm:empty { display: none; }
-  .pgic:active { background: rgba(255,255,255,.15); } .bar .logo-jp { flex: 1; } #bellb { margin-left: auto; }
+  .pgic:active { background: rgba(255,255,255,.15); } .bar .logo-jp { flex: 1; } #bellb { margin-left: auto; width: 36px; height: 36px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); } #bellb svg { width: 21px; height: 21px; } #bellb::before { content: ""; position: absolute; inset: -5px; } #bellb .bdg { top: -6px; right: -7px; } #bellb:active { background: rgba(255,255,255,.24); }   /* ベルの枠は名前のボタンと同じ透明（2026-12-25） */
   .bdg { position: absolute; top: 3px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e0342a; color: #fff; font-size: 10.5px; font-weight: 900; line-height: 17px; text-align: center; border: 1.5px solid var(--navy); }
   .bdg[hidden] { display: none; }
   /* 🔔 お知らせのページ */
@@ -475,7 +475,7 @@
   .kgf .kdr input.p { width: 46px; } .kgf .kdr input.g { width: 84px; } .kgf .kdr input.req { border-color: #d9534f; background: #fff5f5; } .kgf .kdr input.req::placeholder { color: #d9534f; font-size: 13px; } .kgf .kdr .u { flex: none; } .kgf .tmq { margin-top: 0; }
   .kgst { font-size: 12px; font-weight: 900; color: var(--faint); margin: 8px 0 3px; } .kgh + .kgst { margin-top: 2px; }
   .kgsn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 7px; padding: 7px 10px; border-radius: 8px; background: #eaf2fb; font-size: 12px; font-weight: 800; color: #111; } .kgsn b { font-size: 14px; } .kgsn b.r { color: var(--red); }
-  .kgbx .s .nw { white-space: nowrap; }
+  .kgbx .s .nw { white-space: nowrap; } @media (max-width: 350px) { .kgbx .s .nw { white-space: normal; } }
   .kdw .tml { max-height: 44vh; overflow-y: auto; } .tmq { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; padding: 8px 10px; border-radius: 10px; background: #f4f8fe; font-size: 14px; font-weight: 800; } .tmq span { flex: 1; min-width: 0; } .tmq span small { display: block; font-size: 11px; font-weight: 700; color: var(--faint); white-space: nowrap; } .tmq button { width: 42px; height: 42px; border: 1.5px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font-size: 22px; font-weight: 800; line-height: 1; cursor: pointer; } .tmq button:disabled { opacity: .3; } .tmq b { min-width: 58px; text-align: center; font-size: 22px; font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; } .tmq b small { font-size: 12px; }
   .tml .kdr { margin-bottom: 6px; } .tml .dvn { font-size: 14px; } .tmb .tme { border: 0; background: none; padding: 0; }
   .kgdb { background: #b3361f; color: #fff; border-radius: 10px; padding: 9px 11px; margin: 6px 0; } .kgdb b { display: block; font-size: 14px; font-weight: 900; line-height: 1.4; } .kgdb span { display: block; font-size: 12px; font-weight: 700; line-height: 1.5; }
@@ -502,11 +502,13 @@
   .shic { width: 21px; height: 21px; margin-right: 6px; vertical-align: -5px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .khs .sh .khhb { margin: 0 0 0 auto; flex: none; border: 0; border-radius: 7px; width: 26px; height: 26px; padding: 0; background: var(--navy); cursor: pointer; position: relative; } .khhb::after { content: ""; position: absolute; inset: -9px; }
   .khhb svg { display: block; }
-  .khm { text-align: center; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--faint); } .khm button { width: 100%; margin: 0; font: inherit; font-size: 13px; font-weight: 800; color: #111; background: #eaf2fb; border: 1px solid #c9dbf2; border-radius: 9px; padding: 10px; cursor: pointer; } .khm button[disabled] { opacity: .6; } .khm svg { vertical-align: -4px; margin-right: 6px; }
+  .khm { text-align: center; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--faint); } .khm button { width: 100%; height: 44px; margin: 0; font: inherit; font-size: 15px; font-weight: 800; color: #fff; background: var(--navy); border: 0; border-radius: 10px; padding: 0 10px; cursor: pointer; } .khm button[disabled] { opacity: .6; } .khm svg { vertical-align: -4px; margin-right: 6px; }
   .khhl { margin: 0; max-height: 72vh; overflow-y: auto; } .khhl dt { font-size: 13px; font-weight: 900; color: #1f4f86; } .khhl dd { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; line-height: 1.45; }
   .khc { font-size: 11px; font-weight: 700; color: var(--faint); margin: 6px 2px 0; } .khdt { margin-top: 8px; border: 1px solid #d5dde5; border-radius: 10px; padding: 8px 10px; } .khf { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--faint); } .khf b { font-size: 14px; color: var(--text); }
   /* 使い方の画面：題名は紺＋絵、小タイトルはボードの水色の帯に黒の太字（2026-12-25） */
   .khpw { padding-bottom: 0; } .khpw > .kgtt { margin-bottom: 0; } .khpw > .kgtt .kgog { width: 22px; height: 22px; } .khpw .khhl { margin: 0 -14px; padding: 12px 14px 6px; } .khpw .khhl dt { background: #eaf2fb; border-radius: 7px; padding: 5px 9px; line-height: 1.4; color: #111; -webkit-text-stroke: .4px currentColor; } .khpw .khhl dd { margin: 5px 0 12px; padding: 0 9px; line-height: 1.55; }
+  /* からあげ完成数表：題名は紺、項目の行はボードと同じ水色に黒（2026-12-25） */
+  .kgtw2 > .kgtt .kgog { width: 22px; height: 22px; } .kgtw2 .kgtbl th { background: #eaf2fb; color: #111; border-bottom: 1px solid #cfe0f2; -webkit-text-stroke: .4px currentColor; } .kgtw.kgtw2 .kgpb { background: var(--navy); border-color: var(--navy); }
   .kgpvt { font-size: 13px; font-weight: 900; color: #8a4b0f; margin: 0 0 4px; }
   .kgband { display: flex; align-items: center; gap: 6px; background: #fff3e3; border: 1px solid #f0c48f; color: #8a4b0f; border-radius: 9px; padding: 5px 6px 5px 8px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
   .kgband span { min-width: 0; }
@@ -2297,7 +2299,7 @@
   }
   function kgTable(d) {   // d＝注意のメッセージ（kgPlanOpen）から開いた時の製造日。閉じるとメッセージに戻る
     var t = d || today(), bk = d ? 'data-kgc="plan"' : 'data-dlg="0"', tw = WD[toDate(t).getDay()], nw = toDate(addDays(t, 1)).getDay(), pi = kgPlanIx(t), pn = KG_PLANS[pi], old = pi ? KG_PLANS[pi - 1] : null;
-    var h = '<div class="mask"' + (d ? '' : ' data-kgmask="1"') + '><div class="kgtw"><div class="kgtt">' + KG_ORG + '<b>からあげ完成数表</b><button type="button" class="x" ' + bk + ' aria-label="閉じる">✕</button></div>' +
+    var h = '<div class="mask"' + (d ? '' : ' data-kgmask="1"') + '><div class="kgtw kgwin kgtw2"><div class="kgtt">' + KG_ORG + '<b>からあげ完成数表</b><button type="button" class="x" ' + bk + ' aria-label="閉じる">✕</button></div>' +
       '<div class="kgtn">' + (t === today() ? '今日' : '製造日') + '：' + t.replace(/-/g, '/') + '(' + tw + ')' + (old ? '<br><span class="kgup">更新：' + pn.d.replace(/-/g, '/') + '(' + WD[toDate(pn.d).getDay()] + ')<em>変更</em>の所が変わりました</span>' : '') + '</div>' +
       '<table class="kgtbl"><tr><th>曜日</th><th>完成</th><th>後貼り</th><th>合計</th></tr>';
     var cell = function (r, i) {   // 前の表とちがう数には「変更」のしるしと、前の数
