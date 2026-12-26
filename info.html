@@ -540,6 +540,11 @@
   .stc .stz b { font-size: 15px; line-height: 1.5; letter-spacing: 0; } .stc .stz b small { font-size: 11px; } .stc .sty b:not(.no) { font: 700 13px/1.5 "Zen Kaku Gothic New", sans-serif; letter-spacing: 0; } .stc .sty b:not(.no) small { font-size: inherit; margin: 0; } .stc .no { font-size: 15px; } @media (max-width: 350px) { .stc .sty b:not(.no) { font-size: 12px; } } @media (min-width: 900px) { .stc .sty b:not(.no) { font-size: 14px; } }
   /* 題名・品目名・数・ボタンの太さは 700 にそろえる（2026-12-26） */
   #kg > .kgh b, .khs > .sh.khh b, #kg > .kgh .kgtb, .khs > .sh.khh .kgtb, #kg .kgin, .khs .khm button, #kg .kgbx .l, #kg .kgbx .l span, #kg .kgbx .n, #kg .kgph, #kg .kgph span, #kg .kgv, #kg .kgsn b, .sthn > span, .stz b, .sty b, .stc .no, .stkb .hr.hrh, .stkb .hr .qv, .stkb .hr .z { font-weight: 700; -webkit-text-stroke: 0; }
+  /* 過去データ：数は全部同じ大きさ、項目名・日付・下の内訳もそろえる。太さは題名・数 700、内訳 500（2026-12-26） */
+  .kht th { font-size: min(12px, 3.4cqw); font-weight: 700; padding: 7px 4px; min-width: 66px; } .kht th:nth-child(5) { min-width: min(19.5cqw, 110px); } .kht th:nth-child(6) { min-width: min(15.5cqw, 92px); } .kht tr th:nth-child(2):nth-child(n) { min-width: min(17.2cqw, 92px); } .kht tr th:nth-child(3):nth-child(n) { min-width: min(14cqw, 92px); }
+  .kht .r > td, .kht .r > td.m, .kht .r > td.p, .kht .r > td.y { font-size: min(15px, 4.5cqw); font-weight: 700; letter-spacing: 0; padding: 0 4px 28px; height: 65px; } .kht .r > td small, .kht .r > td.p small { font-size: min(11px, 3.2cqw); font-weight: 700; margin: 0; }
+  .kht .r > td:first-child { font-size: min(13px, 3.7cqw); padding-right: 2px; } .kht .r > td b { font-weight: 700; }
+  .kht .r i { font-size: min(11px, 3.2cqw); line-height: 13px; font-weight: 500; top: 32px; } .kht .r i.rm { color: inherit; } .kht .r i.rm small { font-size: inherit; font-weight: inherit; } .kht.l3 .r > td, .kht.l3 .r > td.m, .kht.l3 .r > td.p, .kht.l3 .r > td.y { height: 78px; padding-bottom: 41px; }
   .mvw .mvg { background: #eaf2fb; color: #111; font-size: 13px; font-weight: 900; border-radius: 7px; padding: 5px 9px; } .mvw .mvadd { border: 1px solid var(--line); color: var(--text); } .mvw .mvr.add .x { width: 30px; height: 30px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--text); }
   .kgpvt { font-size: 13px; font-weight: 900; color: #8a4b0f; margin: 0 0 4px; }
   .kgband { display: flex; align-items: center; gap: 6px; background: #fff3e3; border: 1px solid #f0c48f; color: #8a4b0f; border-radius: 9px; padding: 5px 6px 5px 8px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
@@ -2435,10 +2440,12 @@
       var has = !kgEmpty(r), ty = has ? kgTyKg(d, r) : 0, yp = has && pr && !pr.na && ty !== null ? kgYieldP(d, Math.max(0, pr.prod) * KG_PKG + ty) : null, hb = r && r.v && r.v.done && r.v.done[2];
       // 製造数＝その日に製造した全部（アークランド＋天柳事業所・1p＝4kg に直して足す）。アークランドだけの数は、天柳事業所の左の列（2026-12-23）
       var sg = function (p) { return (p < -0.001 ? '−' : '') + kgFromP(Math.abs(p)); }, pok = pr && !pr.na, ark = pok ? sg(pr.prod) : '—', tot = !pok ? '—' : ty === null ? '…' : sg(pr.prod + ty / KG_PKG);
+      // 「65c/s+1p+3.42kg」は、c/s を上、残り（+1p+3.42kg）を下の小さい字に分ける（数の大きさをそろえるため・2026-12-26）
+      var two = function (v) { return String(v).replace(/^([^+]+)(\+.+)$/, '$1<i class="rm">$2</i>'); };
       h += '<tr class="r' + (sh ? ' sht' : '') + '" data-khx="' + d + '"><td><b class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + esc(md(d)) + '</b>' + (i === 0 ? '<i>今日</i>' : '') + '</td>' +
         '<td>' + (x && x.o ? kgCs(x.o) : '—') + kgSub(x, 0) + '</td><td class="dv">' + (x ? kgCs(x.del) : '—') + kgSub(x, 1) + '</td>' +
-        '<td class="ss">' + (sh ? kgCs(x.sh) + (got * KG_PER >= x.sh - 0.001 ? '<i>直送済み</i>' : i < 7 ? '<i>翌日直送</i>' : '') : '—') + '</td><td class="p">' + tot + '</td><td class="y">' + (yp === null ? '—' : yp.toFixed(1) + '<small>%</small>') + '</td>' +
-        KG.map(function (k) { return '<td class="m">' + (r ? kgVal(kgV2(r, k[0])) : '—') + '</td>'; }).join('') + '<td class="m">' + ark + '</td><td class="m">' + (!has ? '—' : ty === null ? '…' : ty ? esc(String(Math.round(ty * 100) / 100)) + '<small>kg</small>' : '—') + '</td><td class="m">' + (hb ? esc(String(hb)) + '<small>kg</small>' : '—') + '</td><td class="m">' + (pr && !pr.na ? kgFromP(Math.max(0, pr.rest)) : '—') + '</td></tr>';
+        '<td class="ss">' + (sh ? kgCs(x.sh) + (got * KG_PER >= x.sh - 0.001 ? '<i>直送済み</i>' : i < 7 ? '<i>翌日直送</i>' : '') : '—') + '</td><td class="p">' + two(tot) + '</td><td class="y">' + (yp === null ? '—' : yp.toFixed(1) + '<small>%</small>') + '</td>' +
+        KG.map(function (k) { return '<td class="m">' + (r ? two(kgVal(kgV2(r, k[0]))) : '—') + '</td>'; }).join('') + '<td class="m">' + two(ark) + '</td><td class="m">' + (!has ? '—' : ty === null ? '…' : ty ? esc(String(Math.round(ty * 100) / 100)) + '<small>kg</small>' : '—') + '</td><td class="m">' + (hb ? esc(String(hb)) + '<small>kg</small>' : '—') + '</td><td class="m">' + (pr && !pr.na ? two(kgFromP(Math.max(0, pr.rest))) : '—') + '</td></tr>';
     }
     if (/<i>(?:[^<]*<br>){2}/.test(h)) { h = h.replace('<table class="kht">', '<table class="kht l3">'); }   // 野田・厚木・直送の3行がある時は、全部の行を同じだけ高くする
     return h + '</tbody></table></div>' + kgMoreHtml(t, n, first) + '</div>';
@@ -4445,7 +4452,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
-    { id: 'moji-1226', tab: 'home', d: '2026-12-26', t: '🍗 からあげ数量・鶏もも在庫の文字を見やすくしました', s: '文字の色・太さ・大きさをそろえました。数量がない所は、どちらもグレーの「—」で出ます（鶏ももの在庫だけは、なくなると 0c/s と出ます）' },
+    { id: 'moji-1226', tab: 'home', d: '2026-12-26', t: '🍗 からあげ数量・鶏もも在庫の文字を見やすくしました', s: '文字の色・太さ・大きさをそろえました。数量がない所は、どちらもグレーの「—」で出ます（鶏ももの在庫だけは、なくなると 0c/s と出ます）。「過去データ」の表も、数の大きさをそろえました。1c/s に満たない分（+1p+3.42kg など）は下の行に出ます' },
     { id: 'stkui-1225', tab: 'home', d: '2026-12-25', t: '🐔 鶏もも在庫の画面が新しくなりました', s: 'スマホでも3品目が横に並びます。品目の右上の編集ボタンで、今日の解凍した数と、天柳事業所の「分けた数」「使った数」を一緒に直せます。前の日の分や仕入は、品目の枠を押すと下に開く「動き」の編集ボタンで直します。天柳事業所の数も、動きから入れられるようになりました', man: 'tymv' },
     { id: 'kgui-1225', tab: 'home', d: '2026-12-25', t: '🍗 からあげ数量の画面が新しくなりました', s: '下の「今日の数量を入力する」から、タンブリングと数量をまとめて入れます。途中は「保存」、終わったら「完了」です。「保存」の間は、今日の作業に「○○さんが入力中」と出て、ほかの人も続きを入れられます。タンブリングと数量は、右の編集ボタンで今日の分を別々に直せます。昨日や過去の日は「過去データ」から直します', man: 'kg' },
     { id: 'bell-1212', tab: 'all', d: '2026-12-12', t: '🔔 右上にお知らせ・👤 設定', s: '🔔を押すと、開いているタブで変わったことと、システム全体の更新が出ます（右の﹀で詳しく）。👤では入力する人・文字の大きさ・スマホへの通知・使い方を見られます' },
