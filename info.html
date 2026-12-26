@@ -527,6 +527,19 @@
   .stkb .hr.hrh { background: #eaf2fb; color: #111; border: 0; border-radius: 7px; padding: 6px; font-size: 12px; font-weight: 900; -webkit-text-stroke: .3px currentColor; } .stkb .hrh span:nth-child(n+3) { text-align: right; } .stkb .hrh + .hr { border-top: 0; } .stkb .hr { padding-left: 6px; padding-right: 6px; }
   .tyw .dvn { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; } .tyw .dvn small { display: block; margin: 0; font-size: 11px; line-height: 1.3; color: var(--faint); } .tyw .kdr input { width: 76px; } .tyw .kdr input.p { width: 48px; } .tyw .kdr .u { flex: none; min-width: 20px; } .tyw .tyg { background: #eaf2fb; color: #111; font-size: 13px; font-weight: 900; border-radius: 7px; padding: 5px 9px; margin: 10px 0 8px; }
   .stkb .hr > span { word-break: keep-all; overflow-wrap: anywhere; } .stkb .hr { font-size: 14px; padding-top: 8px; padding-bottom: 8px; } .stkb .hr .k { font-size: 12px; line-height: 20px; padding: 0 7px; } .stkb .hr .qv, .stkb .hr .z { font-size: 15px; } .stkb .hr.hrh span { font-size: 12px; } .mvw .mvl small { display: block; font-size: 11px; color: var(--faint); } .mvw .mvl small:empty { display: none; }
+  /* 文字の色：題名・品目名・数は黒、項目名・説明は --lb にそろえる（からあげ数量・鶏もも在庫で共通・2026-12-26） */
+  :root { --lb: #111; } #kg .kgp .kgl, #kg .kgp .yl, #kg .kgrd, #kg .kgrd .od:not(.bad), #kg .kgwho, #kg .kgbx:not(.kgng) .s, #kg .kgsn, .stc .stl, .stc .stu, .stkb .stn, .stkb .hr:not(.hrh) .d, .stkb .hr:not(.hrh) > span { color: var(--lb); }
+  #kg .kgbx:not(.kgng) .s b, #kg .kgp .yl b, #kg .kgsn b:not(.r), #kg .kgnone, .stkb .hr:not(.hrh) > .z, .stc .no { color: #111; } .stkb .hr:not(.hrh) > .qv { color: #111; } .stkb .hr:not(.hrh) > .qv.m { color: #c0392b; } .stkb .hr:not(.hrh) > .qv.p { color: #1f7a43; }
+  .stc .no { display: block; font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; font-weight: 800; font-size: 15px; line-height: 21px; }
+  .nv { text-decoration: none; color: #8a949e; }
+  /* 通常の文字（項目名・説明・内訳の名前）は 500、数は 700 以上（2026-12-26） */
+  #kg .kgp .kgl, #kg .kgp .kgl small, #kg .kgp .yl, #kg .kgrd, #kg .kgwho, #kg .kgbx .s, #kg .kgsn, .stc .stl, .stc .stu, .stx, .stkb .stn, .stkb .hr:not(.hrh) .d { font-weight: 500; } #kg .kgp .yl b, #kg .kgbx .s b, .stx .m, .stx .p { font-weight: 700; } #kg .kgsn b { font-weight: 800; }
+  /* 「少ない」：スマホは在庫の行の右端（tgs）、パソコンは品目名の右（tgp）。編集ボタンはどちらも品目名の行の右（2026-12-26） */
+  @media (max-width: 899px) { .stc .tgp { display: none; } } @media (min-width: 900px) { .stc .tgs { display: none; } .sthn { justify-content: flex-start; } .sthn .tg { flex: none; } .sthn .edb.sm { margin-left: auto; } .stc .no { font-size: 17px; } }
+  /* 在庫の数はからあげ数量の数（.kgv）と同じ大きさ、天柳事業所用の数は計算・仕入の行と同じ大きさ（2026-12-26） */
+  .stc .stz b { font-size: 15px; line-height: 1.5; letter-spacing: 0; } .stc .stz b small { font-size: 11px; } .stc .sty b:not(.no) { font: 700 13px/1.5 "Zen Kaku Gothic New", sans-serif; letter-spacing: 0; } .stc .sty b:not(.no) small { font-size: inherit; margin: 0; } .stc .no { font-size: 15px; } @media (max-width: 350px) { .stc .sty b:not(.no) { font-size: 12px; } } @media (min-width: 900px) { .stc .sty b:not(.no) { font-size: 14px; } }
+  /* 題名・品目名・数・ボタンの太さは 700 にそろえる（2026-12-26） */
+  #kg > .kgh b, .khs > .sh.khh b, #kg > .kgh .kgtb, .khs > .sh.khh .kgtb, #kg .kgin, .khs .khm button, #kg .kgbx .l, #kg .kgbx .l span, #kg .kgbx .n, #kg .kgph, #kg .kgph span, #kg .kgv, #kg .kgsn b, .sthn > span, .stz b, .sty b, .stc .no, .stkb .hr.hrh, .stkb .hr .qv, .stkb .hr .z { font-weight: 700; -webkit-text-stroke: 0; }
   .mvw .mvg { background: #eaf2fb; color: #111; font-size: 13px; font-weight: 900; border-radius: 7px; padding: 5px 9px; } .mvw .mvadd { border: 1px solid var(--line); color: var(--text); } .mvw .mvr.add .x { width: 30px; height: 30px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--text); }
   .kgpvt { font-size: 13px; font-weight: 900; color: #8a4b0f; margin: 0 0 4px; }
   .kgband { display: flex; align-items: center; gap: 6px; background: #fff3e3; border: 1px solid #f0c48f; color: #8a4b0f; border-radius: 9px; padding: 5px 6px 5px 8px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
@@ -2030,7 +2043,7 @@
   }
   function kgVal(a) {
     a = a || []; var c = String(a[0] || ''), p = String(a[1] || ''), g = String(a[2] || '');
-    if (!c && !p && !g) { return '—'; }
+    if (!+c && !+p && !+g) { return '—'; }   // 数がない所は「—」にそろえる（0 も同じ・2026-12-26）
     return kgFmt3(c, p, g);
   }
   // 半端（kg）つき：5c/s+2p+1.2kg／半端だけ→1.2kg
@@ -2086,7 +2099,7 @@
     var csv = function (m) { return esc(String(m.total)) + (m.unit === 'p' ? 'p' : ''); };
     var two = tue ? esc(md(t)) + ' の分（火曜は納品なし）' : '';
     var btn = editBtn('data-kd="open" data-d="' + t0 + '"', '店舗直送の数量を入力', true);   // 火曜（枠は月曜の分）も、開くのは今日の店舗直送（2026-12-22）
-    var h = (two ? '<div class="kgst">' + two + '</div>' : '') + '<div class="kgtop k3">', cen2 = !ms ? '' : ms.zero ? '火曜は納品なし' : esc(cen(ms)).replace(/・|\n/g, '<br>');
+    var h = (two ? '<div class="kgst">' + two + '</div>' : '') + '<div class="kgtop k3">', cen2 = !ms ? '' : ms.zero ? '火曜は納品なし' : esc(cen(ms)).replace(/・|\n/g, '<br>').replace(/ ([\d.]+)(?=<br>|$)/g, ' <b>$1</b>');
     if (!ms || !rec) {
       h += kgBx('kgtot', '注文数', ms ? kgFromP(toP(ms)) : '—', ms ? cen2 : tue ? esc(md(t)) + 'の分がありません' : 'まだ届いていません', btn) + kgBx('kgnone', '納品数', '—', '') +
         (nb || kgBx('kgnone', '残数', '—', !rec ? esc(md(cr.d)) + '製造分を入れると出ます' : '注文数が届くと出ます')) + '</div>';
@@ -2104,7 +2117,7 @@
         (nb ? nb : ng ? kgBx('kgng', '不足', kgFromP(needAll - del), ngs) : kgBx('kgok', '残数', kgFromP(Math.max(0, rest)), left.length ? left.map(function (x) { return '<span class="nw">' + esc(x[0]) + ' <b>' + kgFromP(x[1]) + '</b></span>' + (x[2] ? '<span class="nw">（要リパック）</span>' : ''); }).join('<br>') : 'ちょうど使い切ります')) + '</div>';
       if (ms2) {   // 明日（日曜）の注文：今日の納品のあとの残り（今日の製造分を入れたあとは、その数）で足りるか
         var r2 = satNew ? kgRecP(satRec) : Math.max(0, rest), d2 = toP(ms2) - r2;
-        h += '<div class="kgsn"><span>明日 ' + esc(md(sun)) + ' の注文 <b>' + kgFromP(toP(ms2)) + '</b></span><span>' + (d2 > 0.001 ? (satNew ? '不足 ' : 'あと ') + '<b class="r">' + kgFromP(d2) + '</b>' : '足ります') + '</span></div>';
+        h += '<div class="kgsn"><span>明日 ' + esc(md(sun)) + ' の注文 <b>' + kgFromP(toP(ms2)) + '</b></span><span>' + (d2 > 0.001 ? (satNew ? '不足 ' : 'あと ') + '<b' + (satNew ? ' class="r"' : '') + '>' + kgFromP(d2) + '</b>' : '足ります') + '</span></div>';
       }
       h += kgBand(t, kt, false);
       if (cr.d !== kgLatest(t0).d) { h += '<div class="kgrd">' + esc(md(cr.d)) + kgLbl(cr.d) + '（' + esc(mdT(rec.t)) + ' 入力）で計算</div>'; }
@@ -2195,7 +2208,7 @@
     if (dir) { l.push((del ? '直送 ' : '＋直送 ') + Math.round(dir * 100) / 100); }
     return l.length ? '<i>' + l.map(esc).join('<br>') + '</i>' : '';
   }
-  function kgDelS(x, sep) { return kgDelC(x).map(function (c) { return esc(c[0] + ' ' + c[1]); }).join(sep); }
+  function kgDelS(x, sep) { return kgDelC(x).map(function (c) { return esc(c[0]) + ' <b>' + esc(c[1]) + '</b>'; }).join(sep); }
   // 入力している数で、次の日に納品するとどうなるか
   function kgPvHtml() {
     var e = S.kgEdit; if (!e) { return ''; }
@@ -2206,7 +2219,7 @@
     return '<div class="kgst">この数で ' + esc(md(d)) + ' に納品すると</div><div class="kgtop k3">' + kgBx('kgtot', '注文数', kgFromP(x.need), kgDelS({ b: x.b, sh: 0 }, '<br>')) + kgBx('kgtot', '納品数', kgFromP(x.del), kgDelS(x, '<br>')) +
       (x.sh > 0.001 ? kgBx('kgng', '不足', kgFromP(x.sh), kgFromP(-rest)) : kgBx('kgok', '残数', kgFromP(rest), '')) + '</div>' + kgBand(d, x, true);
   }
-  function kgBx(c, l, n, sub, btn) { return '<div class="kgbx ' + c + '"><div class="l kdl"><span>' + l + '</span>' + (btn || '') + '</div><div class="n' + (n.split('+').length > 2 || /c\/s.*kg/.test(n) ? ' sm' : '') + '">' + n + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>'; }
+  function kgBx(c, l, n, sub, btn) { if (n === kgFmt(0, 0)) { n = '—'; } return '<div class="kgbx ' + c + '"><div class="l kdl"><span>' + l + '</span>' + (btn || '') + '</div><div class="n' + (n.split('+').length > 2 || /c\/s.*kg/.test(n) ? ' sm' : '') + '">' + n + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>'; }
   // d の日に残っている数（d の納品後・d の製造前）。前に入れた日から d までの納品を 完成→箱詰め未完→後貼り→明後日分 の順に引く
   function kgLeftL(v, need) {
     var h = kgN(['', '', v && v.done && v.done[2] || '']), l = KG.map(function (k) { var n = kgN(v && v[k[0]] || []) - (k[0] === 'done' ? h : 0), use = Math.min(n, need); need -= use; return [k[0], k[1], Math.max(0, n - use)]; });
@@ -2332,6 +2345,8 @@
     });
     $('layer').innerHTML = h + '</table><div class="kgtf"><b>※「完成」には、完成と箱詰め未完が含まれます。</b><br>※数量は変更になる場合があります。<br>※フェア期間中の数量は変更します。</div>' + (d ? '<button type="button" class="kgpb" data-kgc="plan">注意のメッセージに戻る</button>' : '') + '</div></div>';
   }
+  // 数がない所の「—」はグレーで出す（からあげ数量・過去データ・鶏もも在庫・2026-12-26）
+  function dashG(h) { return h.replace(/>—</g, '><s class="nv">—</s><'); }
   function kgHtml() {
     var t = today(), lk = kgLatest(t), rec = lk.rec;
     var yd = kgPrevDay(kgBaseDay(t)), noPrev = kgEmpty((S.data.karaage || {})[yd]);
@@ -2346,7 +2361,7 @@
       [t, lk.d].filter(function (x, i, a) { return x && a.indexOf(x) === i && kgWip(x); }).map(function (x) { return '<div class="kgwho kgwip">' + (x === t ? '' : esc(md(x)) + 'の分：') + kgWipTx(kgWip(x)) + '</div>'; }).join('') +
       '<button type="button" class="kgin" data-kg="edit">' + EDIT_IC + (kgWip(t) ? '入力の続きをする' : '今日の数量を' + (kgEmpty((S.data.karaage || {})[t]) ? '入力する' : '直す')) + '</button></div>';
     if (S.kgHist) { h += kgHistHtml(t); }
-    return h;
+    return dashG(h);
   }
   // 過去1週間（今日から6日前まで・新しい日付が上）。その日に入れた数と、受注日がその日のMESCAの数
   // 入力日時「11/12 13:05」が d（yyyy-MM-dd）と同じ日か
@@ -2408,7 +2423,7 @@
     $('layer').innerHTML = '<div class="mask" data-kgmask="1"><div class="kdw kgwin"><div class="kgtt"><b>' + esc(md(d)) + ' を編集</b><button type="button" class="x" data-dlg="0" aria-label="閉じる">✕</button></div>' +
       '<button type="button" class="khpk" data-kg="fix" data-d="' + d + '">' + EDIT_IC + '<span>製造した数量<small>' + (has ? '完成・箱詰め未完・後貼り・明後日分・半端<br>入力 ' + esc(mdT(r.t)) + ' ' + esc(r.n || '') : 'まだ入力がありません（ここから入れられます）') + '</small></span></button>' +
       '<button type="button" class="khpk" data-tm="open" data-d="' + d + '"><svg viewBox="0 0 24 24" class="shic" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.3h-4.3M5.500 21v-4.300h4.300"/></svg><span>タンブリング<small>' + (kgRot(d) ? '今の数：' + kgRot(d) + '回転・鶏もも ' + tmbN(tmbVals(d, kgRot(d)).reduce(function (a, v) { return a + v; }, 0)) + 'kg' : '回転数の記録がありません（ここから入れられます）') + '</small></span></button>' +
-      (x && x.need > 0.001 ? '<button type="button" class="khpk" data-dv="open" data-d="' + d + '">' + SHIP_IC + '<span>納品数<small>今の数：' + esc(kgDelS(x, '・')) + (x.dv ? '<br>変更 ' + esc(mdT(x.dv.t)) + ' ' + esc(x.dv.n || '') : '') + '</small></span></button>' : '<div class="khc">この日の注文が無いため、納品数は変更できません</div>') + '</div></div>';
+      (x && x.need > 0.001 ? '<button type="button" class="khpk" data-dv="open" data-d="' + d + '">' + SHIP_IC + '<span>納品数<small>今の数：' + kgDelS(x, '・') + (x.dv ? '<br>変更 ' + esc(mdT(x.dv.t)) + ' ' + esc(x.dv.n || '') : '') + '</small></span></button>' : '<div class="khc">この日の注文が無いため、納品数は変更できません</div>') + '</div></div>';
   }
   function kgHistBody(t) {
     var all = S.data.karaage || {}, ms = S.data.mesca || {}, n = 7 * (S.kgWeeks || 1), first = (S.kgPast || {}).first || '';
@@ -2497,11 +2512,11 @@
   function tmbVals(d, rot) { var df = tmbDef(d, rot); return tmbRaw(d, rot).map(function (v, i) { return v !== '' && !isNaN(+v) ? +v : df[i]; }); }
   function tmbCalc(kg) { return 'タレ <b>' + tmbN(kg * TMB_TARE / TMB_KG) + '</b>kg・水 <b>' + tmbN(kg * TMB_MIZU / TMB_KG) + '</b>kg'; }
   function tmbHtml(d) {
-    var rot = kgRot(d), vals = tmbVals(d, rot), tot = vals.reduce(function (a, x) { return a + x; }, 0), yt = tmbYThaw(d), w = function (l, v, c) { return '<div class="r' + (c || '') + '"><span class="kgl">' + l + '</span><span class="kgv">' + v + '</span></div>'; }, kg = function (n) { return tmbN(n) + '<small>kg</small>'; };
-    return '<div class="kgp"><div class="kgph"><span>タンブリング</span>' + editBtn('data-tm="open" data-d="' + d + '"', (d === today() ? '今日の' : '') + 'タンブリングを編集', true) + '</div>' + w('回転数', rot ? rot + '<small>回転</small>' : 'なし') +
+    var rot = kgRot(d), vals = tmbVals(d, rot), tot = vals.reduce(function (a, x) { return a + x; }, 0), yt = tmbYThaw(d), w = function (l, v, c) { return '<div class="r' + (c || '') + '"><span class="kgl">' + l + '</span><span class="kgv">' + v + '</span></div>'; }, kg = function (n) { return n > 0 ? tmbN(n) + '<small>kg</small>' : '—'; };
+    return '<div class="kgp"><div class="kgph"><span>タンブリング</span>' + editBtn('data-tm="open" data-d="' + d + '"', (d === today() ? '今日の' : '') + 'タンブリングを編集', true) + '</div>' + w('回転数', rot ? rot + '<small>回転</small>' : '—') +
       vals.map(function (v, i) { return w((i + 1) + '回転目', kg(v)); }).join('') +
       (rot ? w('鶏もも合計', kg(tot)) + w('タレ・水', tmbN(tot * TMB_TARE / TMB_KG) + '・' + kg(tot * TMB_MIZU / TMB_KG)) : '') +
-      '<div class="r yt"><span class="kgl">昨日の解凍</span><span class="yl">' + (yt.length ? yt.map(function (o) { return esc(o.it) + ' <b>' + esc(tmbCpS(o.c, o.p)) + '</b>'; }).join('<br>') : 'なし') + '</span></div></div>';
+      '<div class="r' + (yt.length ? ' yt' : '') + '"><span class="kgl">昨日の解凍</span><span class="' + (yt.length ? 'yl' : 'kgv') + '">' + (yt.length ? yt.map(function (o) { return esc(o.it) + ' <b>' + esc(tmbCpS(o.c, o.p)) + '</b>'; }).join('<br>') : '—') + '</span></div></div>';
   }
   // タンブリングの回転数・回転ごとの鶏もも（kg）を直す画面（過去データの日付・からあげ数量の編集から。tumble シート）（2026-12-19）
   function tmOpen(d) { var rot = kgRot(d); S.tmEdit = { d: d, v: tmbVals(d, rot).map(tmbN) }; tmDraw(); }
@@ -2863,6 +2878,7 @@
   function stockHtml() {
     var list = STOCK.map(function (st) { return { st: st, r: stockCalc(st) }; }).filter(function (x) { return x.r; });
     if (!list.length) { return ''; }
+    var NO = '<b class="no">—</b>';   // 数がない所（からあげ数量と同じ・2026-12-26）。在庫だけは 0 も数で出す
     var h = '<div class="sec khs stkb"><div class="sh khh">' + STK_IC + '<b>鶏もも在庫</b><button type="button" class="kgtb" data-sa="open" aria-label="鶏もも在庫のすべての動きを見る">すべての動き</button>' + helpBtn('data-sa="help"', '鶏もも在庫の使い方') + '</div><div class="stw">';
     list.forEach(function (x) {
       var r = x.r, low = r.now <= x.st.low, used = r.ev.filter(function (e) { return !e.fut && !isNaN(e.q); });
@@ -2873,13 +2889,13 @@
       // 計算：今日の動きの前の数から、今日動いた分を足し引きした式
       var start = r.base.qty; used.forEach(function (e) { if (e.date < t0) { start += e.sign * e.q; } });
       var kn = function (k) { return k === '天柳事業所用' ? '分けた' : k === '天柳事業所' ? '天柳使用' : k === 'アメスク納品' ? 'アメスク' : /ずれ/.test(k) ? 'ずれ' : k; };
-      var calc = tdE.length ? '<i>' + cpTxt(start) + '</i> ' + tdE.map(function (e) { return '<i class="' + (e.sign > 0 ? 'p">＋' : 'm">−') + esc(kn(e.kind)) + cpTxt(e.q) + '</i>'; }).join(' ') + ' <i>＝ ' + cpTxt(r.now) + '</i>' : '<i class="g">動きなし</i>';
+      var calc = tdE.length ? '<i>' + cpTxt(start) + '</i> ' + tdE.map(function (e) { return '<i class="' + (e.sign > 0 ? 'p">＋' : 'm">−') + esc(kn(e.kind)) + cpTxt(e.q) + '</i>'; }).join(' ') + ' <i>＝ ' + cpTxt(r.now) + '</i>' : NO;
       h += '<div role="button" tabindex="0" class="stc' + (low ? ' stklow' : '') + (S.stockOpen === x.st.name ? ' sel' : '') + '" data-stock="' + esc(x.st.name) + '" aria-label="' + esc(x.st.name) + 'の動きを見る">' +
-        '<div class="sthn"><span>' + esc(x.st.name.replace(/^鶏もも/, '')) + '</span>' + (tk ? editBtn('data-ty="edit" data-tyk="' + tk + '"', x.st.name + 'の今日の数量（解凍・天柳事業所）を編集', true) : '') + '</div>' +
-        '<div class="stz"><small class="stl">在庫' + (low ? '<em class="tg">少ない</em>' : '') + '</small><b>' + nu(r.now) + '</b></div>' +
-        '<div class="sty"><small class="stl">天柳事業所用</small><b>' + (r.ty ? nu(r.ty.now) : '—') + '</b>' + (tyr[tk] ? '<i class="stu">今日 ' + cpTxt(tyr[tk]) + ' 使用</i>' : '') + '</div>' +
+        '<div class="sthn"><span>' + esc(x.st.name.replace(/^鶏もも/, '')) + '</span>' + (low ? '<em class="tg tgp">少ない</em>' : '') + (tk ? editBtn('data-ty="edit" data-tyk="' + tk + '"', x.st.name + 'の今日の数量（解凍・天柳事業所）を編集', true) : '') + '</div>' +
+        '<div class="stz"><small class="stl">在庫' + (low ? '<em class="tg tgs">少ない</em>' : '') + '</small><b>' + nu(r.now) + '</b></div>' +
+        '<div class="sty"><small class="stl">天柳事業所用</small>' + (r.ty && r.ty.now ? '<b>' + nu(r.ty.now) + '</b>' : NO) + (tyr[tk] ? '<i class="stu">今日 ' + cpTxt(tyr[tk]) + ' 使用</i>' : '') + '</div>' +
         '<div class="stx"><small class="stl">計算</small>' + calc + inf + (r.bad ? '<i class="m">⚠ 数が読めない行あり</i>' : '') + '</div>' +
-        '<div class="stx"><small class="stl">仕入</small>' + (r.next ? '<i>' + esc(md(r.next.date)) + '</i> <i class="p">＋' + cpTxt(r.next.q) + 'c/s</i>' : '<i class="g">予定なし</i>') + '</div></div>';
+        '<div class="stx"><small class="stl">仕入</small>' + (r.next ? '<i>' + esc(md(r.next.date)) + '</i> <i class="p">＋' + cpTxt(r.next.q) + 'c/s</i>' : NO) + '</div></div>';
     });
     h += '</div><div class="stn">今日の解凍後の数。品目を押すと動きが出ます</div></div>';
     var open = list.filter(function (x) { return x.st.name === S.stockOpen; })[0];
@@ -2911,7 +2927,7 @@
           }).join('') + (ty.ev.length ? '' : '<div class="stn">まだありません</div>') + '</div>';
       }
     }
-    return h;
+    return dashG(h);
   }
 
   // 前回の残り：前日（前日が休みならその前の、休みでない日）の1日分だけ。
@@ -4429,6 +4445,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
+    { id: 'moji-1226', tab: 'home', d: '2026-12-26', t: '🍗 からあげ数量・鶏もも在庫の文字を見やすくしました', s: '文字の色・太さ・大きさをそろえました。数量がない所は、どちらもグレーの「—」で出ます（鶏ももの在庫だけは、なくなると 0c/s と出ます）' },
     { id: 'stkui-1225', tab: 'home', d: '2026-12-25', t: '🐔 鶏もも在庫の画面が新しくなりました', s: 'スマホでも3品目が横に並びます。品目の右上の編集ボタンで、今日の解凍した数と、天柳事業所の「分けた数」「使った数」を一緒に直せます。前の日の分や仕入は、品目の枠を押すと下に開く「動き」の編集ボタンで直します。天柳事業所の数も、動きから入れられるようになりました', man: 'tymv' },
     { id: 'kgui-1225', tab: 'home', d: '2026-12-25', t: '🍗 からあげ数量の画面が新しくなりました', s: '下の「今日の数量を入力する」から、タンブリングと数量をまとめて入れます。途中は「保存」、終わったら「完了」です。「保存」の間は、今日の作業に「○○さんが入力中」と出て、ほかの人も続きを入れられます。タンブリングと数量は、右の編集ボタンで今日の分を別々に直せます。昨日や過去の日は「過去データ」から直します', man: 'kg' },
     { id: 'bell-1212', tab: 'all', d: '2026-12-12', t: '🔔 右上にお知らせ・👤 設定', s: '🔔を押すと、開いているタブで変わったことと、システム全体の更新が出ます（右の﹀で詳しく）。👤では入力する人・文字の大きさ・スマホへの通知・使い方を見られます' },
