@@ -553,7 +553,19 @@
   .kgtw2 .kgtf, .kgtw2 .kgtf b { font-size: 12px; font-weight: 500; color: #111; }
   /* 使い方：題名 17・小タイトル 13（700）、説明 13（通常の太さ 500 の黒）。からあげ数量・過去データ・鶏もも在庫・動きで共通（2026-12-26） */
   .khpw > .kgtt b { font-weight: 700; } .khpw .khhl dt { font-size: 13px; font-weight: 700; -webkit-text-stroke: 0; } .khpw .khhl dd { font-size: 13px; font-weight: 500; line-height: 1.6; color: #111; }
-  .mvw .mvg { background: #eaf2fb; color: #111; font-size: 13px; font-weight: 900; border-radius: 7px; padding: 5px 9px; } .mvw .mvadd { border: 1px solid var(--line); color: var(--text); } .mvw .mvr.add .x { width: 30px; height: 30px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--text); }
+  /* 入力の画面（からあげ数量・タンブリング・店舗直送・納品数・鶏もも在庫・動き）の文字：題名 17、小タイトル 13（700）、項目名・説明 13（500）、項目の下の説明・単位 11（500）、入れる数 16（700。16より小さいとiPhoneが画面を拡大する）、合計の数 15、ボタン 15（700）。色は黒（2026-12-28） */
+  .kgwin > .kgtt b { font-weight: 700; } .kgwin > .kgtn { font-size: 13px; font-weight: 500; color: #111; } .kgwin .kghd, .kgwin .tyg { font-size: 13px; font-weight: 700; }
+  .kgwin .dvn, .kgwin .tmq { font-size: 13px; font-weight: 500; color: #111; } .kgwin .dvn small, .kgwin .tmq span small { font-size: 11px; font-weight: 500; color: #111; }
+  .kgwin .kdr input, .kgwin .mvr input, .kgwin .mvr input.sp { font-size: 16px; font-weight: 700; } .kgwin .kdr input::placeholder { font-weight: 700; } .kgwin .kdr select { font-size: 16px; font-weight: 700; } .kgwin .mvr.add select { font-weight: 700; }
+  .kgwin .kdr .u, .kgwin .mvr .u, .kgwin .mvr .ro, .kgwin .mvr.sup .sl { font-size: 11px; font-weight: 500; color: #111; }
+  .kgwin .tmq b { font-size: 16px; font-weight: 700; } .kgwin .tmq b small { font-size: 11px; font-weight: 500; margin-left: 1px; } .kgwin .tmq button { font-weight: 700; }
+  .kgwin .kdsum { font-size: 13px; font-weight: 500; color: #111; } .kgwin .kdsum b { font-size: 15px; font-weight: 700; }
+  .kgwin .kgin, .kgwin .kdft button, .kgwin .kdadd, .kgwin .mvadd { font-size: 15px; font-weight: 700; }
+  .kgwin .tmf, .kgwin .mvnote { font-size: 11px; font-weight: 500; color: #111; line-height: 1.6; } .kgwin .kgst { font-size: 13px; font-weight: 700; color: #111; }
+  .kgwin .kgrest, .kgwin .kgrest .kgq { font-size: 12px; font-weight: 500; } .kgwin .kgrest b, .kgwin .kgrest button { font-weight: 700; } .kgwin .kgrest small { font-size: 11px; font-weight: 500; }
+  .kgwin .kgtop .kgbx .kdl span { font-weight: 700; -webkit-text-stroke: 0; } .kgwin .kgtop .kgbx .n { font-weight: 700; } .kgwin .kgtop .kgbx .n small, .kgwin .kgtop .kgbx .s { font-weight: 500; } .kgwin .kgtop .kgbx .s b { font-weight: 700; }
+  .kgwin .mvr .mvl { font-size: 13px; font-weight: 500; } .kgwin .mvr .mvl .d { font-weight: 700; } .kgwin .mvr.fut .mvl { color: #111; } .kgwin .mvr .mvl .k { font-size: 11px; font-weight: 700; } .kgwin .mvr .mvl small { font-size: 11px; font-weight: 500; color: #111; } .kgwin .mvr .sg { font-weight: 700; }
+  .mvw .mvg { background: #eaf2fb; color: #111; font-size: 13px; font-weight: 700; border-radius: 7px; padding: 5px 9px; } .mvw .mvadd { border: 1px solid var(--line); color: var(--text); } .mvw .mvr.add .x { width: 30px; height: 30px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--text); }
   .kgpvt { font-size: 13px; font-weight: 900; color: #8a4b0f; margin: 0 0 4px; }
   .kgband { display: flex; align-items: center; gap: 6px; background: #fff3e3; border: 1px solid #f0c48f; color: #8a4b0f; border-radius: 9px; padding: 5px 6px 5px 8px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
   .kgband span { min-width: 0; }
@@ -4460,7 +4472,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
-    { id: 'moji-1226', tab: 'home', d: '2026-12-26', t: '🍗 からあげ数量・鶏もも在庫の文字を見やすくしました', s: '文字の色・太さ・大きさをそろえました。数量がない所は、どちらもグレーの「—」で出ます（鶏ももの在庫だけは、なくなると 0c/s と出ます）。「過去データ」と「完成数表」も、数の大きさをそろえました。過去データの 1c/s に満たない分（+1p+3.42kg など）は下の行に出ます。「？」の使い方の文字も読みやすくしました' },
+    { id: 'moji-1226', tab: 'home', d: '2026-12-26', t: '🍗 からあげ数量・鶏もも在庫の文字を見やすくしました', s: '文字の色・太さ・大きさをそろえました。数量がない所は、どちらもグレーの「—」で出ます（鶏ももの在庫だけは、なくなると 0c/s と出ます）。「過去データ」と「完成数表」も、数の大きさをそろえました。過去データの 1c/s に満たない分（+1p+3.42kg など）は下の行に出ます。「？」の使い方と、数量を入力・編集する画面の文字も読みやすくしました' },
     { id: 'stkui-1225', tab: 'home', d: '2026-12-25', t: '🐔 鶏もも在庫の画面が新しくなりました', s: 'スマホでも3品目が横に並びます。品目の右上の編集ボタンで、今日の解凍した数と、天柳事業所の「分けた数」「使った数」を一緒に直せます。前の日の分や仕入は、品目の枠を押すと下に開く「動き」の編集ボタンで直します。天柳事業所の数も、動きから入れられるようになりました', man: 'tymv' },
     { id: 'kgui-1225', tab: 'home', d: '2026-12-25', t: '🍗 からあげ数量の画面が新しくなりました', s: '下の「今日の数量を入力する」から、タンブリングと数量をまとめて入れます。途中は「保存」、終わったら「完了」です。「保存」の間は、今日の作業に「○○さんが入力中」と出て、ほかの人も続きを入れられます。タンブリングと数量は、右の編集ボタンで今日の分を別々に直せます。昨日や過去の日は「過去データ」から直します', man: 'kg' },
     { id: 'bell-1212', tab: 'all', d: '2026-12-12', t: '🔔 右上にお知らせ・👤 設定', s: '🔔を押すと、開いているタブで変わったことと、システム全体の更新が出ます（右の﹀で詳しく）。👤では入力する人・文字の大きさ・スマホへの通知・使い方を見られます' },
