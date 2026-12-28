@@ -1927,11 +1927,11 @@ function renderOrd(){
   list.forEach(function(o){ by[o.k] = o; });
   // 消えた注文・古い注文の予定は片付ける
   var dirty = 0; ['w', 't'].forEach(function(f){ Object.keys(S[f]).forEach(function(k){ var d = k.split('|')[1]; if (d < addDays(t0, -7)) { delete S[f][k]; dirty = 1; } }); });
-  // 列：今日〜3週間先（日曜は注文・予定がある時だけ）。注文・作業・解凍で同じ列（同じ幅・横のスクロールも一緒）
-  var used = {}, first = t0;
+  // 列：今日〜3週間先（日曜もいつも出す・2026-12-28）。注文・作業・解凍で同じ列（同じ幅・横のスクロールも一緒）
+  var used = {}, first = t0;   // used＝注文・作業・解凍がある日（今日より前・3週間より先にもあれば列をのばす）
   list.forEach(function(o){ used[o.d] = 1; var w = S.w[o.k]; if (w) { used[w] = 1; used[ordThaw(o.k)] = 1; } });
   Object.keys(used).forEach(function(d){ if (d < first) { first = d; } if (d > end) { end = d; } });
-  var cd = []; for (var d = first; d <= end; d = addDays(d, 1)) { if (new Date(d + 'T00:00:00').getDay() !== 0 || used[d]) { cd.push(d); } }
+  var cd = []; for (var d = first; d <= end; d = addDays(d, 1)) { cd.push(d); }
   // 行：天柳事業所 → 納品先ごと（初めは納品先だけ。右端のボタンで品目ごとに開く）
   var G = [], GI = {};
   list.slice().sort(function(a, b){ return (b.ten || 0) - (a.ten || 0) || (a.en < b.en ? -1 : a.en > b.en ? 1 : 0) || (a.it < b.it ? -1 : a.it > b.it ? 1 : 0); }).forEach(function(o){
@@ -1953,7 +1953,7 @@ function renderOrd(){
   };
   var head = function(cls){ return '<tr class="' + cls + '"><th>' + (cls === 'ohd' ? '納品先' : '📅 作業予定<small>ドラッグで入れる・動かす／右クリック・ダブルクリックで日を選べます</small>') + '</th>' + cd.map(function(d){ return '<th' + (d === t0 ? ' class="otd"' : '') + '>' + planLab(d) + (d === t0 ? '<small>今日</small>' : '') + '</th>'; }).join('') + '</tr>'; };
   $('planSel').innerHTML = '';
-  $('planNote').innerHTML = '<details class="ordhelp"><summary>📋 天柳事業所の配送一覧と注文シートの注文（3週間先まで）。注文を下の作業日へドラッグ、または右クリック・ダブルクリックで作業日を選べます（作業日は納品日まで）。<b>使い方</b></summary><div>📋 天柳事業所の「配送一覧」と、エクセル「2025年 NYK注文管理3」の「注文」シートの注文です（3週間先まで）。天柳事業所は1行にまとめ、ほかの納品先は初めは納品先ごとの合計だけ出しています（右端の ▼ を押すと品目ごとに開き、もう一度押すと閉じます）。<b>注文を下の「作業予定」の作業日へドラッグ</b>するか、<b>注文のマスを右クリック・ダブルクリック（スマホ・タブレットは1回押して色が付いたマスをもう一度押す）</b>と作業日を選ぶ窓が開きます（納品先だけの行は、そのマスの注文をまとめて入れます）。作業日に入れた注文はグレーになり、もう選べません（作業日を変える時は下の作業予定の方で動かします）。<b>解凍は作業日の前日に自動で入ります</b>（日曜は土曜）。解凍の日も下でドラッグ・押して変えられます。解凍に入った分だけが「🧊 解凍表」に出ます　<b>← 表は横にスクロールできます →</b></div></details>';
+  $('planNote').innerHTML = '<details class="ordhelp"><summary>📋 天柳事業所の配送一覧と注文シートの注文（3週間先まで）。注文を下の作業日へドラッグ、または右クリック・ダブルクリックで作業日を選べます（作業日は納品日まで）。<b>使い方</b></summary><div>📋 天柳事業所の「配送一覧」と、エクセル「2025年 NYK注文管理3」の「注文」シートの注文です（3週間先まで）。天柳事業所は1行にまとめ、ほかの納品先は初めは納品先ごとの合計だけ出しています（右端の ▼ を押すと品目ごとに開き、もう一度押すと閉じます）。<b>注文を下の「作業予定」の作業日へドラッグ</b>するか、<b>注文のマスを右クリック・ダブルクリック（スマホ・タブレットは1回押して色が付いたマスをもう一度押す）</b>と作業日を選ぶ窓が開きます（納品先だけの行は、そのマスの注文をまとめて入れます）。作業日に入れた注文はグレーになり、もう選べません（作業日を変える時は下の作業予定の方で動かします）。<b>解凍は作業日の前日に自動で入ります</b>（前日が日曜の時は土曜）。解凍の日も下でドラッグ・押して変えられます。<b>作業も解凍も日曜日に入れられます</b>。解凍に入った分だけが「🧊 解凍表」に出ます　<b>← 表は横にスクロールできます →</b></div></details>';
   if (!list.length) { $('planTbl').innerHTML = '<div class="empty">今日から先の注文はありません</div>'; $('mfgSet').innerHTML = ''; return; }
   var h = '<table class="ordt"><thead>' + head('ohd') + '</thead><tbody>', tot = {};
   G.forEach(function(g){
