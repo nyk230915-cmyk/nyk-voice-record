@@ -1767,7 +1767,7 @@
       if (ok && w && w.setRange) { w.setRange(d, d); clearInterval(t); } else if (n > 40) { clearInterval(t); }
     }, 250);
   }
-  function isTyWork(s) { return /天柳事業所/.test(s) && !/なし|休み/.test(s); }
+  function isTyWork(s) { var m = String(s || '').match(/^\s*(?:(?:[①-⑳❓]|\d+[.．、)]|新規|🆕)[\s　]*)*天柳事業所[\s　]*(?:（[^（）]*）)?[\s　]*[：:](.*)$/); return !!m && (!/なし|無し|休み/.test(m[1]) || /\d\s*(?:kg|件)/.test(m[1])); }   // コード.js の isTyWork_ と同じ
   // past=true：昨日の作業に移った天柳事業所（その集計は今日の納品分。集計表はその日を選んで開く）
   function tyCbMsg(past) {
     S.tyOpenDate = past ? today() : '';
