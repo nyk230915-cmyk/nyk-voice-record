@@ -511,8 +511,8 @@
   /* 鶏もも在庫：からあげ数量と同じ作り（2026-12-25） */
   .khs > .sh.khh .kgtb, .khs > .sh.khh .edb { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 1px rgba(255,255,255,.35); height: 30px; margin: 0 0 0 auto; }
   .khs > .sh.khh .kgtb { line-height: 28px; padding: 0 10px; font-size: 15px; position: relative; } .khs > .sh.khh .edb { width: 30px; } .khs > .sh.khh .kgtb::after { content: ""; position: absolute; inset: -7px -4px; } .khs > .sh.khh .kgtb + .khhb, .khs > .sh.khh .edb + .khhb { margin-left: 8px; }
-  .stw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); gap: 0 6px; }
-  .stc { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; background: #eaf2fb; color: #111; border-radius: 9px; padding: 7px 7px 8px; cursor: pointer; min-width: 0; } .stc > div { border-top: 1px solid #cfe0f2; padding: 5px 0; min-width: 0; } .stc > .sthn { border-top: 0; padding: 0 0 5px; } .stc > div:last-child { padding-bottom: 0; } .stc i { font-style: normal; white-space: nowrap; }
+  .stw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; margin-bottom: -8px; }
+  .stc { grid-row: span 5; margin-bottom: 8px; display: grid; grid-template-rows: subgrid; background: #eaf2fb; color: #111; border-radius: 9px; padding: 7px 7px 8px; cursor: pointer; min-width: 0; } .stc > div { border-top: 1px solid #cfe0f2; padding: 5px 0; min-width: 0; } .stc > .sthn { border-top: 0; padding: 0 0 5px; } .stc > div:last-child { padding-bottom: 0; } .stc i { font-style: normal; white-space: nowrap; }
   .stc .stl { display: flex; align-items: center; font-size: 11px; font-weight: 800; line-height: 17px; color: #51606e; white-space: nowrap; margin: 0; }
   .sthn { display: flex; align-items: center; justify-content: space-between; gap: 2px; } .sthn > span { font-size: 16px; font-weight: 900; white-space: nowrap; letter-spacing: -.3px; }
   .stc .edb.sm { width: 28px; height: 28px; border-radius: 7px; margin: 0; color: #1f4f86; background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.2)); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 2px 6px rgba(20,35,50,.20), inset 0 1px 1px rgba(255,255,255,.9); } .stc .edb.sm .edic { width: 15px; height: 15px; }
@@ -522,7 +522,7 @@
   .stc.sel { outline: 2px solid var(--navy); } .stc.stklow { background: #fdecea; } .stc.stklow > div { border-color: #f3cfca; } .stc.stklow .sthn > span, .stc.stklow .stz b { color: #a12b1f; }
   .stn { font-size: 12px; font-weight: 700; color: var(--faint); margin-top: 8px; text-align: right; }
   @media (max-width: 350px) { .stw { gap: 0 4px; } .stc { padding-left: 5px; padding-right: 5px; } .sthn > span { font-size: 14px; } .stc .edb.sm { width: 25px; height: 26px; } .stz b { font-size: 20px; } .stz b small { font-size: 10px; } .stx { font-size: 12px; } .stc .tg { font-size: 9px; padding: 0 3px; } }
-  @media (min-width: 900px) { .stw { gap: 0 12px; } .stc { padding: 9px 14px 10px; } .stz, .sty { display: flex; align-items: center; } .stc .stz .stl, .stc .sty .stl { font-size: 13px; flex: 1; } .stc .tg { margin: 0 0 0 8px; font-size: 11px; } .stc .stu { margin-left: 8px; } .stx { font-size: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 6px; } .stc .stx .stl { font-size: 13px; margin-right: auto; } }
+  @media (min-width: 900px) { .stw { gap: 0 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); } .stc { padding: 9px 14px 10px; } .stz, .sty { display: flex; align-items: center; } .stc .stz .stl, .stc .sty .stl { font-size: 13px; flex: 1; } .stc .tg { margin: 0 0 0 8px; font-size: 11px; } .stc .stu { margin-left: 8px; } .stx { font-size: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 6px; } .stc .stx .stl { font-size: 13px; margin-right: auto; } }
   .stkb .hr.hrh { background: #eaf2fb; color: #111; border: 0; border-radius: 7px; padding: 6px; font-size: 12px; font-weight: 900; -webkit-text-stroke: .3px currentColor; } .stkb .hrh span:nth-child(n+3) { text-align: right; } .stkb .hrh + .hr { border-top: 0; } .stkb .hr { padding-left: 6px; padding-right: 6px; }
   .tyw .dvn { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; } .tyw .dvn small { display: block; margin: 0; font-size: 11px; line-height: 1.3; color: var(--faint); } .tyw .kdr input { width: 76px; } .tyw .kdr input.p { width: 48px; } .tyw .kdr .u { flex: none; min-width: 20px; } .tyw .tyg { background: #eaf2fb; color: #111; font-size: 13px; font-weight: 900; border-radius: 7px; padding: 5px 9px; margin: 10px 0 8px; }
   .stkb .hr > span { word-break: keep-all; overflow-wrap: anywhere; } .stkb .hr { font-size: 14px; padding-top: 8px; padding-bottom: 8px; } .stkb .hr .k { font-size: 12px; line-height: 20px; padding: 0 7px; } .stkb .hr .qv, .stkb .hr .z { font-size: 15px; } .stkb .hr.hrh span { font-size: 12px; } .mvw .mvl small { display: block; font-size: 11px; color: var(--faint); } .mvw .mvl small:empty { display: none; }
@@ -1969,8 +1969,8 @@
   //   解凍（作業の行）・アメスクの納品・【在庫】の「使った」→ 引く／仕入の行・【在庫】の「入った」→ 足す
   //   今日までの分だけ計算し、先の日の仕入・納品は「予定」として表示だけする
   // ============================================================
-  var STOCK = [{ name: '鶏もも200up', low: 85 }, { name: '鶏もも260/280', low: 85 }, { name: '鶏もも53/58', low: 75 }];
-  var TY = [['a', '鶏もも260/280'], ['b', '鶏もも53/58'], ['c', '鶏もも200up']];   // 天柳事業所で使った鶏もも（入力欄）
+  var STOCK = [{ name: '鶏もも200up', low: 85 }, { name: '鶏もも260/280', low: 85 }, { name: '鶏もも280/300', low: 0 }, { name: '鶏もも53/58', low: 75 }];   // low＝この数以下で「少ない」（280/300 は決まっていないので 0 の時だけ・2026-12-29）
+  var TY = [['a', '鶏もも260/280'], ['b', '鶏もも53/58'], ['c', '鶏もも200up'], ['d', '鶏もも280/300']];   // 天柳事業所で使った鶏もも（入力欄）
   // c/s の数を「45」「45+3p」で（6分の1の倍数でない時はそのまま）
   function cpTxt(v) { v = +v; if (isNaN(v)) { return ''; } var c = Math.floor(v + 1e-6), p = Math.round((v - c) * 6); if (p === 6) { c++; p = 0; } return p && Math.abs(v - c - p / 6) < 0.011 ? c + '+' + p + 'p' : String(Math.round(v * 100) / 100); }
   function qtyOf(s, name) {
@@ -1978,7 +1978,7 @@
     var m = s.slice(i + name.length).match(/^[^、。,]{0,12}?(\d+(?:\.\d+)?)\s*c\/s(?:\s*[+＋]\s*(\d+)\s*p)?/);
     return m ? Math.round((+m[1] + (m[2] ? +m[2] / 6 : 0)) * 100) / 100 : NaN;   // NaN＝品目はあるが c/s で書かれていない（回転数など）
   }
-  var TY_SEP = ['鶏もも260/280', '鶏もも53/58', '鶏もも200up'];   // 天柳事業所用の枠がある品目（分けた数を入れられる）
+  var TY_SEP = ['鶏もも260/280', '鶏もも53/58', '鶏もも200up', '鶏もも280/300'];   // 天柳事業所用の枠がある品目（分けた数を入れられる）
   // アプリで「天柳事業所用に分ける」と入れた分（tenryu の記録の m＋キー）：{ date, qty, memo }
   function tyMoves(name) {
     var y = TY.filter(function (z) { return z[1] === name; })[0], tyd = (S.data && S.data.tenryu) || {}, out = [];
@@ -2974,7 +2974,7 @@
   function stkHelp() {
     kgHelpBox(STK_IC + '<b>鶏もも在庫の使い方</b>', [['在庫', '今日の解凍を引いたあとの数です。単位は c/s（1c/s＝6p）です'], ['計算', '今日の解凍・仕入などを足し引きした式です（例：215 −解凍36 ＝ 179）。「分けた」は天柳事業所用に分けた数です'], ['仕入', '次に入ってくる日と数です'], ['赤い枠（少ない）', '在庫が少なくなった品目です'], ['天柳事業所用', '在庫から天柳事業所用に分けてある数の残りです。今日使った数がある日は、下に出ます'],
       ['今日の数量を直す', '品目名の右の編集ボタンを押すと、今日の「解凍した数」と、天柳事業所の「分けた数」「使った数」を入れられます。ない所は空のまま「完了」を押します。解凍を直すと、カレンダーと今日の作業、次のカットの数も変わります。ミーティングで「解凍：なし」だった日に入れると、入れた数に変わります'],
-      ['ほかの日・仕入などを直す', '下の「在庫の動きを見る・直す」を押すと、過去1週間の動きと先の予定が出ます。上の「200up」「260/280」「53/58」で品目を切り替えます。鉛筆の絵が付いた行を押すと、前の日の分や先の予定、仕入などを直せます'], ['「すべての動き」のボタン', '最初からの動きを、月・動きで絞り込んで見られます。エクセルにも出せます']]);
+      ['ほかの日・仕入などを直す', '下の「在庫の動きを見る・直す」を押すと、過去1週間の動きと先の予定が出ます。上の「200up」「260/280」「280/300」「53/58」で品目を切り替えます。鉛筆の絵が付いた行を押すと、前の日の分や先の予定、仕入などを直せます'], ['「すべての動き」のボタン', '最初からの動きを、月・動きで絞り込んで見られます。エクセルにも出せます']]);
   }
   function stkMvHelp() {
     kgHelpBox(STK_IC + '<b>在庫の動きの使い方</b>', [['計算のしかた', '「棚卸し」で数えた数から、あとの動きを自動で足し引きします。先の日の分は、届いた日・使った日になってから計算します'], ['引くもの', '解凍・アメスク納品・天柳事業所用追加・使った分'], ['足すもの', '仕入・入った分'],
@@ -3336,7 +3336,7 @@
         sec('🚛', '納品数を変更する（実際に納品した数を入れる）', ul(['納品数は、ふだんは自動の数です。実際に納品した数が違った時だけ変更します', 'ホームの「納品数」の枠の ' + EDIT_MK + '、または過去の数量で日の行を押す → 「<b>納品数</b>」（直近1週間）', '野田・厚木の数を入れて「<b>完了</b>」。枠に「変更した数」、過去の数量の編集の画面に変更した人と時刻が出ます', '不足・残り・製造数・歩留も、変更した数で計算し直します', '「<b>自動の数に戻す</b>」で、自動の計算に戻ります']), { man: ['kged'] }) +
         sec('📈', '過去の数量の見方（注文数・納品数・製造数・歩留）', ul(['「からあげ数量」の左下の「<b>過去の数量を見る・直す</b>」を押すと、表が開きます。<b>閉じるときは、右上の×を押します</b>', '表を横に動かすと、完成・箱詰め未完・後貼り・明後日分・アークランド・天柳事業所・半端・前日残りが見られます（日付は左に残ります）', '赤い行は足りなかった日です。「翌日直送」は次の日に店舗直送する分、「直送済み」は入力が終わった分です', '日付の行を押すと、その日の編集の画面が出ます（直近1週間）', '一番下の「<b>さらに1週間分を読み込む</b>」で、1週間ずつ前の分が増えます（前の分は見るだけ）', '<b>製造数</b>：その日に製造した全部の数（アークランド＋天柳事業所。天柳事業所の kg も c/s・p に直して足します）。<b>アークランド</b>：入力した数 − 前日の残り。<b>歩留</b>：製造数 ÷（回転数 × 198kg）× 100', '回転数は、その日の議事録の ToDo の「タンブリング：3回転」から自動で読みます。違う時は、過去の数量の日付の行 →「<b>タンブリング</b>」で直せます。回転数がない日・製造数が出ない日は「—」', '題名の右の「？」でも、使い方が見られます（「からあげ数量」の「？」も同じです）'])) +
         sec('🚚', '店舗直送の数を入れる', ul(['MESCAに出ない店舗直送（からやま各店）の数を入れます', '<b>今日の分</b>：「注文数」の枠の ' + EDIT_MK + ' を押します（注文数そのものを直すボタンではありません）。納品がない<b>火曜日も同じ</b>です', '<b>足りない日</b>：赤い帯の「<b>＋ 明日の店舗直送に入れる</b>」を押すと、足りない数が入った状態で明日の分が開きます', '日付を確かめて、店舗を選び、数（c/s）を入れて「<b>完了</b>」。店舗が2つ以上の時は「＋ 店舗を追加」', '入れた数は、その日の「<b>注文数</b>」と「<b>納品数</b>」、今日の作業の「<b>納品</b>」に店ごとに出ます', '火曜日に前からの残りで足りない時は、店舗直送のあとの「<b>不足</b>」が赤い枠で出ます。その分は、今日製造した分から納品します', 'その日のからあげ数量を入れる時は、直送した分を<b>含めず</b>、<b>出したあとに残っている数</b>だけを入れます（製造数は自動で計算します）']), { man: ['kd'] }) +
-        sec('🐔', '鶏ももの今日の数量（解凍・天柳事業所）を直す', ul(['「鶏もも在庫」で、品目の枠（200up・260/280・53/58）の右上の ' + EDIT_MK + ' を押します。直せるのは今日の分だけです', '<b>解凍した数</b>（在庫から引く）、<b>分けた数</b>（在庫から天柳事業所用へ）、<b>使った数</b>（天柳事業所用から引く）を入れます', 'ない所は空のまま「<b>完了</b>」。同じ日にもう一度入れると上書き', '解凍を直すと、カレンダーと今日の作業、次のカットの数も変わります', 'ミーティングで「解凍：なし」「0c/s」だった日に入れると、今日の作業は入れた数に変わります']), { man: ['tymv'] }) +
+        sec('🐔', '鶏ももの今日の数量（解凍・天柳事業所）を直す', ul(['「鶏もも在庫」で、品目の枠（200up・260/280・280/300・53/58）の右上の ' + EDIT_MK + ' を押します。直せるのは今日の分だけです', '<b>解凍した数</b>（在庫から引く）、<b>分けた数</b>（在庫から天柳事業所用へ）、<b>使った数</b>（天柳事業所用から引く）を入れます', 'ない所は空のまま「<b>完了</b>」。同じ日にもう一度入れると上書き', '解凍を直すと、カレンダーと今日の作業、次のカットの数も変わります', 'ミーティングで「解凍：なし」「0c/s」だった日に入れると、今日の作業は入れた数に変わります']), { man: ['tymv'] }) +
         sec('🐔', '在庫の動きを直す（解凍・仕入・アメスク納品）', ul(['解凍の数は「<b>c/s ＋ p</b>」で入れられます（1c/s＝6p。6p以上は c/s に繰り上げ）。カレンダーには「40c/s+3p」と書かれ、在庫の数にも入ります', '「鶏もも在庫」の下の「<b>在庫の動きを見る・直す</b>」を押し、上の品目を選びます。いつ・誰が入れたかも確認できます', '' + EDIT_MK + ' が付いた行を押すと、先の予定と今日・過去1週間の動きの数を直したり、動きを足したりできます', '動きの名前は「仕入」「解凍」「アメスク納品」「天柳事業所用追加」「天柳事業所用使用」「棚卸し」です。「＋ 動きを追加」のプルダウンも同じ名前です', '仕入の行（足すときも）は下の「🚚 仕入先」の欄に仕入先（例：SE）を入れられます。カレンダーは「仕入：SE：品目 数」の形になります', '「<b>完了</b>」を押すと、カレンダーの文字と、ホームの「今日の作業」の数も一緒に変わります（全員の画面に出ます）', '<b>解凍の数</b>を変えると、次の日（その後の一番近い日）の同じ肉の「<b>カット</b>」の数も、同じだけ変わります（例：解凍 45→40c/s なら、次の日のカット 45→40c/s）', '「すべての動き」で、最初からの動きを月・種類で絞り込んで見られます（エクセルにも出せます）']), { man: ['mv'] })) +
       grp('ord', '🥩', '注文（天柳事業所管理）', '注文数・製造・集計・配送',
         sec('🥩', '製造タブの見方（注文数・工程・解凍・配送）', ul(['<b>🥩 注文数</b>：肉の種類ごとの数。天柳事業所（配送一覧）とほかの納品先（エクセルの注文）を1つの表にまとめています。上の納品先のボタンで、天柳事業所だけ・ほかだけにもできます。「▼ 品目」で品目ごとの数が開きます', '<b>🏭 製造</b>：作る品目を規格ごとに（チョップ・カット・挽肉などで絞り込み）。種類分けと順番は一番下の「⚙️ 製造の設定」', '<b>🚚 配送</b>：納品先ごとの個口数とkg。数のある欄を押すと中身が出ます。オレンジの「納品日」は、納品日なのにまだ注文がない日', 'パソコンの「天柳事業所 管理」のエクセルから自動で読み込みます（新しい注文は1分ほどで入ります）']), { man: ['ord'] }) +
@@ -4584,6 +4584,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
+    { id: 'st280-1229', tab: 'home', d: '2026-12-29', t: '🐔 鶏もも在庫に280/300を追加', s: 'ホームの「鶏もも在庫」に鶏もも280/300の枠が増えました。解凍した数や天柳事業所の数も、ほかの品目と同じように編集ボタンから入れられます。スマホでは2つずつ並びます', man: 'tymv' },
     { id: 'wkb-1229', tab: 'home', d: '2026-12-29', t: '🏭 今日の作業の見た目をそろえました', s: '「昨日の残り」は「昨日の作業」に名前が変わりました。昨日・今日・明日の作業の色と文字の大きさを、からあげ数量・鶏もも在庫と同じにしました。昨日と今日の作業は、題名の右に「残り○件」、その下に「済み○／○件」と緑の棒が出ます（作業・納品・仕入・記録・メモを全部数えます）。題名の右の「？」で使い方が見られます。チェックの付け方は今までと同じです', man: 'ck' },
     { id: 'sun-1228', tab: 'kanri', d: '2026-12-28', t: '📋 管理の「予定」に日曜日も入れられます', s: '日曜の列がいつも出るようになりました。作業も解凍も日曜に入れられます。解凍が自動で入る日は今までどおり作業日の前日です（前日が日曜の時は土曜）。日曜に解凍する時は、解凍を日曜へ動かしてください' },
     { id: 'stmv-1228', tab: 'home', d: '2026-12-28', t: '🐔 鶏もも在庫の動きは、下のボタンで開きます', s: '「鶏もも在庫」の下の「在庫の動きを見る・直す」を押すと、動きの表が開きます。上で品目を切り替え、鉛筆の絵が付いた行を押すと直せます。品目の枠を押して開く方法はなくなりました', man: 'mv' },
