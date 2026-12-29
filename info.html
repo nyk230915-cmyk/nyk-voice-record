@@ -236,6 +236,7 @@
   .tmi input { width: 52px; } .tmcut { border-top: 0; padding-top: 6px; } .tmcut .tmn { color: #8a5a00; } .tmcut .tmc { white-space: normal; font-size: 11px; } .tmv { font-size: 12px; color: var(--faint); font-weight: 700; width: 92px; flex: none; } .tmv b { font-size: 15px; color: var(--text); font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; }
   .tmc { font-size: 12px; color: var(--faint); font-weight: 700; white-space: nowrap; } .tmc b { font-size: 15px; color: var(--text); font-family: Montserrat, "Zen Kaku Gothic New", sans-serif; }
   .tmt .tmc { white-space: normal; } .tmt .tmc b { color: var(--blue); }
+  .thq { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .thb { flex: none; height: 32px; padding: 0 10px; border: 1px solid var(--blue); border-radius: 9px; background: #fff; color: #1f4f86; font: 700 13px "Zen Kaku Gothic New", sans-serif; cursor: pointer; } .thw .kdr { gap: 6px; } .thw .kdr input { width: 58px; } .thw .kdr input.p { width: 42px; } .thw .kdr .u { min-width: 0; } @media (max-width: 350px) { .thw .kdr { gap: 4px; } .thw .thb { padding: 0 6px; font-size: 12px; } .thw .kdr input { width: 46px; padding-left: 4px; padding-right: 4px; } .thw .kdr input.p { width: 34px; } } .thr { text-align: right; } .thr .m { color: #c0392b; }
   .tmf { font-size: 11px; color: var(--faint); margin-top: 4px; }
   .kgg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
   .kgr { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; padding: 3px 0; border-top: 1px solid var(--soft); min-width: 0; }
@@ -1603,12 +1604,45 @@
   }
   // 作業の行の中身（決まった形でない行は ''）
   // タンブリングの回転数をアプリで直した日は、作業の文もその回転数で出す（元の文は変えない・チェックもそのまま）（2026-12-25）
-  function rotTx(d, s) { var tv = S.data && (S.data.tumble || {})[d]; return !tv || tv.rot == null || tv.rot === '' ? s : String(s).replace(/(タンブリング[^0-9０-９]{0,8})[0-9０-９]+(\s*回転)/, function (m, a, b) { return a + tv.rot + b; }); }
+  //  数が空の「タンブリング：」「解凍：」は、記録された数で出す（2026-12-29）
+  var TMB_OUT = 16;   // 1回転の完成数（c/s）
+  function tmbTx(d, no) {
+    var n = kgRot(d); if (!n) { return ''; }
+    // 残数＝製造の前に残っている数（ミーティングの計算 worklines.js の kgRest と同じ）。足りない日はマイナス。土曜は日曜の納品分も引く
+    var v = tmbRest(d), su = toDate(d).getDay() === 6 ? kgDelivP(addDays(d, 1)) : 0;
+    if (v !== null && su) { v -= su; }
+    return no + 'タンブリング：' + n + '回転（' + n * TMB_OUT + 'c/s' + (v === null || su === null ? '' : '+残数' + kgPTx(v)) + '）';
+  }
+  function tmbRest(d) {
+    var all = S.data.karaage || {};
+    for (var i = 1; i <= 4; i++) {
+      var e = addDays(d, -i), r = all[e]; if (kgZero(r)) { continue; } if (kgEmpty(r)) { if (kgRot(e)) { return null; } continue; }   // 製造した日の数がまだなら、残数は出さない
+      var av = kgRecP(r); for (var j = i - 1; j >= 0; j--) { var q = kgDelivP(addDays(d, -j)); if (q == null) { return null; } av -= j && q > av + 0.001 ? kgWhole(av) : q; }
+      return av;
+    }
+    return null;
+  }
+  function kgPTx(v) { var a = Math.round(Math.abs(v) * KG_PKG * 100) / 100, c = Math.floor(a / 12 + 1e-9), p, g; a = Math.round((a - c * 12) * 100) / 100; p = Math.floor(a / KG_PKG + 1e-9); g = Math.round((a - p * KG_PKG) * 100) / 100;
+    var t = [c ? c + 'c/s' : '', p ? p + 'p' : '', g ? g + 'kg' : ''].filter(Boolean).join('+') || '0c/s'; return (v < -0.001 ? '-' : '') + t; }
+  // 「解凍しない」と書いてある行か（コード.js の thawNone_ と同じ）。blank＝数も品目も空の行だけ
+  function thawNone(s, blank) {
+    s = String(s || '').normalize('NFKC').replace(/^\s*(?:\d+\s*[.、)]?\s*)?(?:❓\s*)?/, ''); var m = s.match(/^(?:鶏もも)?解凍\s*:\s*(.*)$/); if (!m) { return false; }
+    var b = m[1].replace(/\([^()]*\)/g, '').trim(); if (!b) { return true; } if (blank) { return false; }
+    if (/^(?:なし|無し|休み)(?:\s|$|[、。,(])/.test(b)) { return true; }
+    var q = b.match(/\d+(?:\.\d+)?\s*(?:c\/s|p|kg)/g); return !!q && q.every(function (x) { return parseFloat(x) === 0; });
+  }
+  // 解凍記録は入力完了・品目はまだ、の時の解凍数（p）。ほかは 0
+  function thawWait(d, s) { var kt = (S.data && S.data.kt) || {}; return kt.date === d && kt.st === 'done' && +kt.q > 0 && thawNone(s) && ktWorkThaw(d) == null ? +kt.q : 0; }
+  function rotTx(d, s) { s = String(s); var bl = s.match(/^\s*((?:[①-⑳]|\d+[.．、])?\s*)タンブリング[：:]\s*$/); if (bl) { return tmbTx(d, bl[1]) || s; }
+    if (thawNone(s, true)) { var kt = (S.data && S.data.kt) || {}, q = thawWait(d, s); if (q) { return s.trim() + ktCP(q / 6) + '（品目を選んでください）'; } if (kt.date === d && kt.st === 'done' && kt.q === 0) { return s.trim() + 'なし'; } return s; }
+    var tv = S.data && (S.data.tumble || {})[d]; return !tv || tv.rot == null || tv.rot === '' ? s : String(s).replace(/(タンブリング[^0-9０-９]{0,8})[0-9０-９]+(\s*回転)/, function (m, a, b) { return a + tv.rot + b; }); }
   // 入力保存（途中）がある日は、タンブリングの行に入れている人の名前
   function kgWip(d) { return S.data && (S.data.kgdraft || {})[d] || null; }
   function kgWipTx(w) { return '✎ ' + esc(w.n || '') + 'さんが入力中（' + esc(kgSameDay(w.t, today()) ? String(w.t).split(' ').pop() : mdT(w.t)) + ' 保存）'; }
   function kgWipRow(d, s) { var w = /タンブリング/.test(s) && !isDone(checkKey(d, 'work', s)) && kgWip(d); return w ? '<div class="kgwip">' + kgWipTx(w) + '</div>' : ''; }
   function workBody(date, text, extra) {
+    var tw = thawWait(date, text), tn = String(text).match(/^\s*([①-⑳]|\d+[.．、])/);
+    if (tw) { return custHead('解凍', extra, tn && tn[1]) + '<div class="wl thq"><b>' + ktCP(tw / 6) + '</b><button type="button" class="thb" data-th="open" data-d="' + date + '" data-q="' + tw + '">品目を選ぶ ›</button></div>'; }
     text = rotTx(date, text);
     var tb = String(text).match(/^([①-⑳]|\d+[.．、])?\s*(タンブリング)[：:]\s*(\d+回転)(.*)$/);
     if (tb) { return custHead(tb[2], extra, tb[1]) + '<div class="wl"><b>' + esc(tb[3]) + '</b>' + esc(tb[4]) + '</div>'; }
@@ -2495,7 +2529,7 @@
     if (k === 'left') { kgHelpBox(WK_IC.left + '<b>昨日の作業の使い方</b>', [['出るもの', '前の作業日にチェックが付かなかった作業・納品・仕入・記録です。全部にチェックが付くと、この枠は消えます'], ['進み具合', '題名の右が残りの件数、その下が「済み○／○件」と緑の棒です。今日の作業とちがい、解凍・メモと、注文から出している納品は、ここには出ないので数えません'], ['チェックを付ける', '終わっているものは□を押します。名前と時刻が全員に見えます。もう一度押すと外れます'], ['□を押しても付かないもの', '天柳事業所は、集計で「全て完了」してエクセルに入ると自動で付きます。鶏もも解凍記録と「解凍：鶏もも…」は、記録の「入力完了」で自動で付きます'], row]); return; }
     if (k === 'tom') { kgHelpBox(WK_IC.tom + '<b>明日の作業の使い方</b>', [['出るもの', '明日の作業・納品・仕入・記録・メモです。納品は、注文の数で出ます'], row, ['新規の印', '前回のミーティングで新しく入ったものです。次のミーティングで消えます']]); return; }
     kgHelpBox(WK_IC.today + '<b>今日の作業の使い方</b>', [['チェックを付ける', '作業が終わったら、その都度□を押します。名前と時刻が全員に見えます。もう一度押すと外れます（ほかの人が付けたものは確認が出ます）'], ['進み具合', '題名の右が残りの件数、その下が「済み○／○件」と緑の棒です。□のある行を全部数えます（作業・納品・仕入・記録・メモ）。「次は」には、まだ終わっていない一番上の作業が出ます'],
-      ['□を押しても付かないもの', '天柳事業所は、集計で「全て完了」してエクセルに入ると自動で付きます。鶏もも解凍記録と「解凍：鶏もも…」は、記録の「入力完了」で自動で付きます'], row, ['数量', '注文管理（エクセル）の数です。注文管理にない浜宏・美舟・かれんどは、カレンダー・議事録の数です']]);
+      ['□を押しても付かないもの', '天柳事業所は、集計で「全て完了」してエクセルに入ると自動で付きます。鶏もも解凍記録と「解凍：鶏もも…」は、記録の「入力完了」で自動で付きます'], ['数が空のタンブリング・解凍', 'ミーティングで数を決めていない日は、記録すると数が出ます。タンブリングは「からあげ数量」で回転数を入れた時、解凍は「鶏もも解凍記録」を両方の作業場が入力完了して、解凍した品目を選んだ時です'], row, ['数量', '注文管理（エクセル）の数です。注文管理にない浜宏・美舟・かれんどは、カレンダー・議事録の数です']]);
   }
   function kgHelpBox(ttl, li) {
     $('layer').innerHTML = '<div class="mask" data-kgmask="1"><div class="kgtw kgwin khpw"><div class="kgtt">' + ttl + '<button type="button" class="x" data-dlg="0" aria-label="閉じる">✕</button></div><dl class="khhl">' +
@@ -2867,6 +2901,53 @@
       render(); toast('保存しました');
     }).catch(function (e) { S.tySaving = false; tyDraw(); onErr(e); toast((tyDone ? '天柳事業所の数は保存しましたが、解凍の数は' : '') + '保存できませんでした。電波を確認してもう一度「完了」を押してください', true); });
   }
+  // 解凍記録が入力完了した時：どの鶏ももを解凍したか（作業の「解凍」と在庫に入れる・2026-12-29）
+  function thawAsk(d, q) {
+    if (!S.data || !(q > 0) || ktWorkThaw(d) > 0 || S.ktEdit) { return; }   // もう品目と数が入っている日は聞かない
+    S.thEdit = { d: d, q: q, v: STOCK.map(function () { return ['', '']; }) }; thDraw();
+  }
+  function thSum() { return S.thEdit.v.reduce(function (a, x) { return a + (+x[0] || 0) * 6 + (+x[1] || 0); }, 0); }
+  function thRest() { var r = S.thEdit.q - thSum(); return r > 0 ? 'あと <b>' + ktCP(r / 6) + '</b>' : r < 0 ? '<b class="m">' + ktCP(-r / 6) + ' 多い</b>' : '✓ 解凍記録と同じ数です'; }
+  function thDraw() {
+    var e = S.thEdit, dis = S.thSaving ? ' disabled' : '';
+    $('layer').innerHTML = '<div class="mask"><div class="kdw kgwin tyw thw"><div class="kgtt"><b>解凍した品目を選ぶ</b><button type="button" class="x" data-th="x" aria-label="閉じる">✕</button></div>' +
+      '<div class="kgtn">' + esc(md(e.d)) + ' 解凍記録の合計 <b>' + ktCP(e.q / 6) + '</b></div><div class="tyg">解凍した品目と数</div>' +
+      STOCK.map(function (st, i) { var n = st.name.replace(/^鶏もも/, ''), a = function (j, u) { return '<input data-thi="' + i + '" data-j="' + j + '" value="' + esc(e.v[i][j]) + '" inputmode="numeric" autocomplete="off"' + (j ? ' class="p"' : '') + ' aria-label="' + esc(n) + '（' + u + '）"><span class="u">' + u + '</span>'; };
+        return '<div class="kdr"><span class="dvn">' + esc(n) + '</span><button type="button" class="thb" data-th="all" data-i="' + i + '">残り全部</button>' + a(0, 'c/s') + a(1, 'p') + '</div>'; }).join('') +
+      '<div class="kdsum thr">' + thRest() + '</div><div class="kdft"><button type="button" data-th="x"' + dis + '>あとで</button><button type="button" class="pri" data-th="save"' + (S.thSaving ? ' disabled>保存中…' : '>完了') + '</button></div>' +
+      '<div class="tmf">※完了を押すと、作業の「解凍」に品目と数が入り、鶏もも在庫から引かれます。「あとで」を押しても、今日の作業の「品目を選ぶ」から入れられます</div></div></div>';
+  }
+  function thSave() {
+    var e = S.thEdit; if (!e || S.thSaving) { return; }
+    if (thSum() !== e.q) { toast('合計を解凍記録と同じ ' + ktCP(e.q / 6) + ' にしてください', true); return; }
+    if (ktWorkThaw(e.d) > 0) { S.thEdit = null; $('layer').innerHTML = ''; render(); toast('ほかの人がもう解凍の品目を入れました'); return; }
+    var l = e.v.map(function (x, i) { var a = mvP(x[0] || '0', x[1]); return { it: STOCK[i].name, q: a[0], p: a[1] }; }).filter(function (x) { return +x.q || x.p; });
+    var row = (S.cal.days[e.d] || []).filter(function (x) { return x.t === 'work' && thawNone(x.s); })[0], calls;
+    if (row) {   // カレンダーの「解凍：」の行に、いつもの書き方で入れる
+      var no = (String(row.s).match(/^\s*((?:[①-⑳]|\d+[.．、])\s*)/) || ['', ''])[1];
+      calls = [[l[0].it, [{ date: e.d, sec: e.d, t: 'work', s: row.s, q: '0', ns: no + '解凍：' + l.map(function (x) { return x.it + ' ' + x.q + 'c/s' + (x.p ? '+' + x.p + 'p' : ''); }).join('、') }]]];
+    } else { calls = l.map(function (x) { var a = { date: e.d, add: '解凍', q: x.q }; if (x.p) { a.p = x.p; } return [x.it, [a]]; }); }
+    S.thSaving = true; thDraw(); var nf = false;
+    calls.reduce(function (p, c) { return p.then(function () { return nf ? null : api('setMoves', [S.key, c[0], c[1], S.name]).then(function (r) { if (r.nf) { nf = true; } else { mvTake(r); } }); }); }, Promise.resolve()).then(function () {
+      S.thSaving = false; S.thEdit = null; $('layer').innerHTML = '';
+      if (nf) { toast('カレンダーが新しくなっていました。読み直したので、もう一度「品目を選ぶ」から入れてください', true); load(); return; }
+      workOf(e.d).forEach(function (x) { var k = checkKey(e.d, 'work', x.t); if (isThawWork(x.t) && !isDone(k)) { saveCheck(k, true); } });   // 解凍記録は完了しているので、チェックも付ける
+      render(); toast('作業の「解凍」と鶏もも在庫に入れました');
+    }).catch(function (er) { S.thSaving = false; thDraw(); onErr(er); toast('保存できませんでした。電波を確認してもう一度「完了」を押してください', true); });
+  }
+  document.addEventListener('input', function (ev) {
+    var el = ev.target; if (!S.thEdit || !el.hasAttribute || !el.hasAttribute('data-thi')) { return; }
+    var j = +el.getAttribute('data-j'), v = el.value.normalize('NFKC').replace(j ? /[^0-5]/g : /[^\d]/g, '').slice(0, j ? 1 : 3); if (v !== el.value) { el.value = v; }
+    S.thEdit.v[+el.getAttribute('data-thi')][j] = v; var r = $('layer').querySelector('.thr'); if (r) { r.innerHTML = thRest(); }
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-th]'); if (!b) { return; } var a = b.getAttribute('data-th'); ev.stopPropagation();
+    if (a === 'open') { thawAsk(b.getAttribute('data-d'), +b.getAttribute('data-q')); return; }
+    if (!S.thEdit || S.thSaving) { return; }
+    if (a === 'x') { S.thEdit = null; $('layer').innerHTML = ''; return; }
+    if (a === 'save') { thSave(); return; }
+    if (a === 'all') { var i = +b.getAttribute('data-i'), x = S.thEdit.v[i], n = Math.max(0, S.thEdit.q - thSum() + (+x[0] || 0) * 6 + (+x[1] || 0)), c = Math.floor(n / 6); S.thEdit.v[i] = [c ? String(c) : '', n % 6 ? String(n % 6) : '']; thDraw(); }
+  }, true);
   // 在庫の動きを直す（カレンダーの文字を書き換える）
   var MV_KINDS = ['仕入', '解凍', 'アメスク納品', '天柳事業所用追加', '天柳事業所用使用', '棚卸し'];
   // 在庫の動きの名前（表示だけ・2026-12-07）。カレンダーの文字は今までの書き方のまま（数えた・天柳事業所用 など）
@@ -3354,7 +3435,7 @@
         sec('🍖', '使用原料の見方・使う肉の変え方', ul(['製造タブの「<b>📒 台帳</b>」→「<b>納品先・品目から</b>」で、納品先と品目ごとに使う肉が見られます。「納品先」「品目」「肉の種類」のどれかを選び、鶏・豚・牛・加工・他でも絞り込めます（もう一度押すと外れます）', '画面いっぱいに開きます。左上の「<b>＜</b>」で製造タブに戻ります', '肉のボタンを押すと、一番上に今の肉（<b>使用</b>）、その下に「なければ、この順番で使う」肉が出ます。順番は▲▼で入れ替え、✕で外せます', '<b>肉を変えるとき</b>：肉を選ぶ → いつの納品分からか → どこまで変えるか → 下の青いボタン。変えた直後は「もどす」、始まる前の予定は「取り消す」で戻せます', '「肉の種類」で絞ると、✓を付けた品目をまとめて別の肉に変えられます', '右上の<b>ベル</b>に赤い丸が付いたら、新しい注文に種類（鶏・豚・牛など）が決まっていない肉があります。押してその場で選んでください。全部の種類は歯車から直せます', 'ここで変えても、<b>エクセルの注文や解凍表の肉は変わりません</b>（エクセルも直してください）。はじめの肉はエクセルの注文から自動で入ります'])) +
         sec('🎙️', '集計の付け方（完了・目方・全て完了）', ul(['「🎙️ 集計」で納品日を選ぶ（「明日」「2日分」か、日付を選ぶ）', '終わった行の「<b>完了</b>」を押す。黄色の欄は目方（kg）を入れる', '最後に「<b>✅ 全て完了</b>」。漏れがあると番号と赤い枠で教えてくれます。漏れが無ければエクセルに入り、ホームの作業にもチェックが付きます', '「🎤 音声で集計する」で、声でも付けられます（話し方は集計の一番下の「設定・使い方」）', '18時を過ぎても目方がエクセルに入っていないと、ホームに「天柳事業所 目方未入力」が出ます']), { man: ['ordt'] })) +
       grp('rec', '📋', '記録（鶏もも解凍記録）', '毎日の解凍の条件と朝の肉の状態',
-        sec('🧊', '鶏もも解凍記録の入れ方', ul(['第1・第2作業場の<b>解凍数</b>は「○c/s ＋ ○p」で入れられます（1c/s＝6p。p がなければ空白のまま）。表とエクセルには「32c/s+4p」と出ます', '右上の「<b>📋 記録</b>」を開くと、「<b>第1作業場</b>」「<b>第2作業場</b>」のボタンが2つあります（ホームの今日の作業の「鶏もも解凍記録」からも開けます）。<b>それぞれの作業場の人が、自分の作業場の分だけ</b>を入れます', '朝の肉の状態・カット時芯温・解凍終了時間・解凍数・解凍条件・パック数・備考は、<b>作業場ごと</b>に入れます。朝の肉の状態・芯温は、前の日にその作業場で解凍した時だけ必須です', 'その作業場で今夜解凍しない時は「<b>今夜は○○作業場で解凍しない</b>」を押して「入力完了」', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。解凍数・解凍条件・パック数は、明日の行に出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。<b>第1・第2作業場の両方が入力完了すると、その日の記録が完了</b>します（今日の作業のチェックも付きます）。直すときは作業場のボタンか、表の行を押して作業場を選ぶ', '<b>第1・第2作業場の解凍数の合計が、今日の作業の「解凍」の数と違うと入力完了できません</b>（あとから入力完了する方で確かめます。先に入れる方は、作業の数より多い時だけ止まります）', '片方の作業場だけ入力完了した日・必須が空の日は、表の日付の横に「<b>未完了</b>」と出ます', '18時を過ぎても両方の作業場が入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
+        sec('🧊', '鶏もも解凍記録の入れ方', ul(['作業の「解凍」に数が入っていない日は、両方の作業場が入力完了すると「<b>解凍した品目を選ぶ</b>」の画面が出ます。品目と数を入れて「完了」を押すと、今日の作業と鶏もも在庫に入ります。1品目だけの時は「残り全部」を押すと数が入ります', '第1・第2作業場の<b>解凍数</b>は「○c/s ＋ ○p」で入れられます（1c/s＝6p。p がなければ空白のまま）。表とエクセルには「32c/s+4p」と出ます', '右上の「<b>📋 記録</b>」を開くと、「<b>第1作業場</b>」「<b>第2作業場</b>」のボタンが2つあります（ホームの今日の作業の「鶏もも解凍記録」からも開けます）。<b>それぞれの作業場の人が、自分の作業場の分だけ</b>を入れます', '朝の肉の状態・カット時芯温・解凍終了時間・解凍数・解凍条件・パック数・備考は、<b>作業場ごと</b>に入れます。朝の肉の状態・芯温は、前の日にその作業場で解凍した時だけ必須です', 'その作業場で今夜解凍しない時は「<b>今夜は○○作業場で解凍しない</b>」を押して「入力完了」', '「必須」は入れないと入力完了できません。青い「自動」は前回の内容が入っています（変えて記録すると次回からその内容）。解凍数・解凍条件・パック数は、明日の行に出ます', '入れた所までその都度自動で保存されます。途中で閉じても「○○さんが記録中」と出て、続きから入れられます', '全部入れたら「<b>入力完了</b>」で表に入ります。<b>第1・第2作業場の両方が入力完了すると、その日の記録が完了</b>します（今日の作業のチェックも付きます）。直すときは作業場のボタンか、表の行を押して作業場を選ぶ', '<b>第1・第2作業場の解凍数の合計が、今日の作業の「解凍」の数と違うと入力完了できません</b>（あとから入力完了する方で確かめます。先に入れる方は、作業の数より多い時だけ止まります）', '片方の作業場だけ入力完了した日・必須が空の日は、表の日付の横に「<b>未完了</b>」と出ます', '18時を過ぎても両方の作業場が入力完了していないと、ホームに「鶏もも解凍記録 未完了」が出ます']), { man: ['kt'] }) +
         sec('📊', '表の見方・エクセル', ul(['行の日付＝カットした日。第1作業場・第2作業場の列が分かれていて、朝の肉の状態・カット時芯温・前日解凍終了時間・解凍時間・備考はその日の内容、<b>解凍数・解凍条件・パック数は前の日に入れた解凍の内容</b>です（前の日の記録で直します）。外気温は1日1つです', '外気温は「前日解凍終了時間」から10:00まで1時間ごと（赤＝その日の最高・青＝最低）。気象庁（アメダス）の実際の温度で、まだの時間は薄い字の予想', '第1・第2作業場の<b style="color:#d0311f">赤い字</b>は、解凍の条件（換気扇〜暖房風向き）が前の日から変わったところ（エクセルも同じ）', '積算温度＝外気温の合計、平均温度＝外気温の平均、解凍時間＝前日解凍終了時間〜10:00', '‹ › で前の月も見られます', '1か月分終わると、パソコンが翌月1日に「3_衛生管理・温度記録 ＞ 記録・表」へ「鶏もも解凍記録_2026年11月.xlsx」のように自動で書き出します（表と同じ並び・パソコンの電源が入っている時）']))) +
       grp('cal', '🗓', 'カレンダー・議事録・検索', '予定と過去のミーティングを見る',
         sec('📝', '議事録・カレンダーの見方', ul(['上の日付の帯を<b>横にスクロール</b>して、見たい日を押す（🗣＝ミーティングがあった日）', '下の「‹ ○○の議事録」で前後のミーティングへ', '<b>カレンダー</b>は灰色の7日分を押すと「今日から7日間」、それより前や先の日を押すと、その日の情報だけが出ます', '新しい議事録が入ると、「ℹ️ 情報」の「議事録」に <b style="color:#e0342a">●</b> が付きます'])) +
@@ -3600,9 +3681,10 @@
   function ktLate(d, r) { if (!r || d < '2026-12-01') { return false; } var a = ktGStat(d, r, 'w1'), b = ktGStat(d, r, 'w2'); if (a === 'draft' || b === 'draft') { return false; } return a === 'part' || b === 'part' || (a === 'done') !== (b === 'done'); }
   function ktStLab(d, r, g) { var st = ktGStat(d, r, g), w = ktW(r, g); return st === 'draft' ? '✎ ' + esc(w.by || '') + 'さんが記録中' : st === 'part' ? '⚠ 必須が足りません' : st === 'done' ? (!ktGHas(r, g) ? '使っていない日' : w.none === '1' ? '✓ 今夜は解凍なし' : '✓ 入力完了') : 'まだ'; }
   // ホームに出す今日の状態（サーバーの kaitouDay_ と同じ形）
+  function ktSumP(r) { return Math.round((ktNP(r, 'w1') + ktNP(r, 'w2')) * 6); }   // 2つの作業場の解凍数の合計（p）
   function ktDayLocal(d, r) {
     if (!r || !(ktGHas(r, 'w1') || ktGHas(r, 'w2'))) { return { date: d, st: '', by: '' }; }
-    if (ktFullD(d, r)) { return { date: d, st: 'done', by: S.name }; }
+    if (ktFullD(d, r)) { return { date: d, st: 'done', by: S.name, q: ktSumP(r) }; }
     var dr = [], rest = []; ['w1', 'w2'].forEach(function (g) { var w = ktW(r, g); if (w.dr && w.by) { dr.push(w.by); } if (ktGStat(d, r, g) !== 'done') { rest.push(KT_G[g]); } });
     return { date: d, st: 'draft', by: dr.join('・'), rest: rest.join('・') };
   }
@@ -3960,7 +4042,7 @@
     if (S.data && e.d === today()) { S.data.kt = ktDayLocal(e.d, loc); }
     var full = ktFullD(e.d, loc);
     S.ktEdit = null; $('layer').innerHTML = '';
-    ktSend(e, v).then(function (r) { S.kt = r; try { store.set('nykKt', JSON.stringify(r)); } catch (x) {} if (S.screen === 'rec' && !S.ktEdit) { render(); } ktFillNight(); })
+    ktSend(e, v).then(function (r) { S.kt = r; try { store.set('nykKt', JSON.stringify(r)); } catch (x) {} if (S.screen === 'rec' && !S.ktEdit) { render(); } ktFillNight(); if (full) { thawAsk(e.d, ktSumP(loc)); } })
       .catch(function () { S.ktEdit = e; ktDraw('保存できませんでした。電波を確認して、もう一度「入力完了」を押してください'); toast('保存できませんでした。電波を確認してください', true); });
     (function () {
       // 「自動」の項目を手で変えて記録したら、その内容を次からの自動入力にする（空にしただけの時・解凍しない日の解凍の欄は変えない）
@@ -4591,6 +4673,7 @@
   }
   // 🆕 新しい機能のお知らせ（更新のお知らせが出ていないときに出す）
   var FEATS = [
+    { id: 'rec2wk-1229', tab: 'home', d: '2026-12-29', t: '🏭 タンブリングと解凍は、記録すると作業に数が出ます', s: 'ミーティングで数を決めていない日の「タンブリング：」「解凍：」に、記録した数が出ます。タンブリングは「今日の数量を入力」で回転数を入れた時。解凍は、解凍記録を両方の作業場が入力完了すると「解凍した品目を選ぶ」の画面が出るので、品目と数を入れてください。鶏もも在庫からも引かれます' },
     { id: 'mvn-1229', tab: 'home', d: '2026-12-29', t: '🐔 鶏もも在庫の動きの品目名を変えられます', s: '「在庫の動きを見る・直す」で直したい行を押すと、日付の下で品目（200up・260/280・280/300・53/58）を選び直せます。「完了」を押すと、その動きが選んだ品目に移り、カレンダーの文字と両方の在庫の数が変わります', man: 'mv' },
     { id: 'st280-1229', tab: 'home', d: '2026-12-29', t: '🐔 鶏もも在庫に280/300を追加', s: 'ホームの「鶏もも在庫」に鶏もも280/300の枠が増えました。解凍した数や天柳事業所の数も、ほかの品目と同じように編集ボタンから入れられます。スマホでは2つずつ並びます', man: 'tymv' },
     { id: 'wkb-1229', tab: 'home', d: '2026-12-29', t: '🏭 今日の作業の見た目をそろえました', s: '「昨日の残り」は「昨日の作業」に名前が変わりました。昨日・今日・明日の作業の色と文字の大きさを、からあげ数量・鶏もも在庫と同じにしました。昨日と今日の作業は、題名の右に「残り○件」、その下に「済み○／○件」と緑の棒が出ます（作業・納品・仕入・記録・メモを全部数えます）。題名の右の「？」で使い方が見られます。チェックの付け方は今までと同じです', man: 'ck' },
